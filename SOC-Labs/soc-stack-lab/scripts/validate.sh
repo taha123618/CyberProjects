@@ -16,9 +16,31 @@ check() {
 validate_yaml() {
   local path="$1"
   if python3 -c "import yaml" >/dev/null 2>&1; then
-    python3 -c 'import sys, yaml
+    python3 - "$path" <<'PY'
+import sys
+import yaml
+
+
+class ComposeSafeLoader(yaml.SafeLoader):
+    pass
+
+
+def _construct_compose_tag(loader, node):
+    if isinstance(node, yaml.ScalarNode):
+        return loader.construct_scalar(node)
+    if isinstance(node, yaml.SequenceNode):
+        return loader.construct_sequence(node)
+    if isinstance(node, yaml.MappingNode):
+        return loader.construct_mapping(node)
+    return None
+
+
+for _tag in ("!override", "!reset"):
+    ComposeSafeLoader.add_constructor(_tag, _construct_compose_tag)
+
 with open(sys.argv[1], "r", encoding="utf-8") as fh:
-    yaml.safe_load(fh)' "$path"
+    yaml.load(fh, Loader=ComposeSafeLoader)
+PY
   elif command -v ruby >/dev/null 2>&1; then
     ruby -ryaml -e '
       src = File.read(ARGV[0])
