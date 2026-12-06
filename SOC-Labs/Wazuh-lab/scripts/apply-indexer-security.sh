@@ -17,6 +17,7 @@ CACERT="$CONFIG_DIR/certs/root-ca.pem"
 KEY="$CONFIG_DIR/certs/admin-key.pem"
 CERT="$CONFIG_DIR/certs/admin.pem"
 export INSTALLATION_DIR CONFIG_DIR JAVA_HOME="$INSTALLATION_DIR/jdk"
+export PATH="$JAVA_HOME/bin:$PATH"
 
 ready=false
 for attempt in $(seq 1 60); do

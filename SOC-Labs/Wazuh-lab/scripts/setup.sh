@@ -195,7 +195,7 @@ if ! docker image inspect "$indexer_image" >/dev/null 2>&1; then
   docker pull "$indexer_image"
 fi
 admin_hash=$(docker run --rm --env-file "$ROOT/.env" --entrypoint bash "$indexer_image" \
-  -lc '/usr/share/wazuh-indexer/plugins/opensearch-security/tools/hash.sh -p "$WAZUH_ADMIN_PASSWORD"' |
+  -lc 'export JAVA_HOME=/usr/share/wazuh-indexer/jdk PATH="/usr/share/wazuh-indexer/jdk/bin:$PATH"; /usr/share/wazuh-indexer/plugins/opensearch-security/tools/hash.sh -p "$WAZUH_ADMIN_PASSWORD"' |
   python3 -c '
 import re, sys
 output = sys.stdin.read()
