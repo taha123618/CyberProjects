@@ -33,7 +33,10 @@ docker network inspect soc-net >/dev/null 2>&1 || docker network create soc-net
 mkdir -p vendor pcaps suricata/logs velociraptor/etc velociraptor/datastore
 
 [ -d vendor/wazuh-docker ] || git clone --depth 1 -b v4.14.7 https://github.com/wazuh/wazuh-docker.git vendor/wazuh-docker
-[ -d vendor/misp-docker ] || git clone --depth 1 https://github.com/MISP/misp-docker.git vendor/misp-docker
+[ -d vendor/misp-docker ] || git clone https://github.com/MISP/misp-docker.git vendor/misp-docker
+if [ -d vendor/misp-docker ]; then
+  (cd vendor/misp-docker && git fetch --depth 1 origin e440a17fd5f86a6cf6df51d06ce115a223fb40f0 && git checkout e440a17fd5f86a6cf6df51d06ce115a223fb40f0)
+fi
 
 W=vendor/wazuh-docker/single-node
 cp wazuh/docker-compose.override.yml "$W/"

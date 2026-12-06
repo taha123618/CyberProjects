@@ -38,9 +38,9 @@ flowchart LR
 
 | Tool | URL | Login |
 |---|---|---|
-| Wazuh | https://localhost | admin / SecretPassword (vendor default, change it) |
+| Wazuh | https://localhost | admin / value shown by vendor setup (change after first login) |
 | Kibana | http://localhost:5601 | elastic / `ELASTIC_PASSWORD` |
-| TheHive | http://localhost:9000 | admin@thehive.local / secret (change it) |
+| TheHive | http://localhost:9000 | initial vendor credential (rotate after first login) |
 | MISP | https://localhost:8443 | admin@admin.test / `MISP_ADMIN_PASSWORD` |
 | Velociraptor | https://localhost:8889 | admin / `VELOCIRAPTOR_PASSWORD` |
 

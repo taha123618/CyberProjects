@@ -122,7 +122,7 @@ To also enable the optional 10-minute firewall-drop response for MISP-matched
 IP alerts, run:
 
 ```sh
-bash scripts/configure-wazuh.sh --active-response
+SOC_LAB_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK bash scripts/configure-wazuh.sh --active-response
 ```
 
 See [purple-team walkthrough](./purple-team.md) for what the response does and

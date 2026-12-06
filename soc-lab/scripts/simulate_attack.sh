@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # Harmless detection test. Run only on a lab VM you own.
 set -u
-[ "${1:-}" = "--yes" ] || { echo "Usage: $0 --yes   (lab VM only)"; exit 1; }
+[ "${1:-}" = "--yes" ] || { echo "Usage: $0 --yes   (isolated lab VM only)"; exit 1; }
+[ "${SOC_LAB_AUTHORIZED:-}" = "I_OWN_THIS_LAB" ] || {
+  echo "Set SOC_LAB_AUTHORIZED=I_OWN_THIS_LAB before running this lab-only simulation."
+  exit 1
+}
+command -v curl >/dev/null || { echo "curl is required"; exit 1; }
+command -v ssh >/dev/null || { echo "ssh is required"; exit 1; }
 MARK=/etc/cron.d/soc_lab_test
 echo "[1/4] FIM: marker file in /etc/cron.d (comment only, runs nothing)"
 echo "# SOC lab test marker" | sudo tee "$MARK" >/dev/null

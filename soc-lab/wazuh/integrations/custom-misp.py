@@ -2,14 +2,13 @@
 """Look up alert indicators in MISP. A hit is sent back to Wazuh as a new event."""
 import ipaddress
 import json
+import os
 import socket
 import sys
 
 import requests
-import urllib3
-
-urllib3.disable_warnings()  # lab only: MISP uses a self-signed certificate
 QUEUE = "/var/ossec/queue/sockets/queue"
+CA_BUNDLE = "/etc/ssl/certs/misp.crt"
 
 
 def indicators(alert):
@@ -47,6 +46,8 @@ def send(alert, event):
 
 def main():
     alert_path, api_key, hook_url = sys.argv[1], sys.argv[2], sys.argv[3]
+    if not os.path.isfile(CA_BUNDLE):
+        raise RuntimeError(f"MISP CA bundle is missing: {CA_BUNDLE}")
     with open(alert_path) as fh:
         alert = json.load(fh)
     for value in indicators(alert):
@@ -54,7 +55,7 @@ def main():
                           headers={"Authorization": api_key, "Accept": "application/json"},
                           json={"returnFormat": "json", "value": value,
                                 "published": True, "to_ids": True},
-                          verify=False, timeout=10)
+                          verify=CA_BUNDLE, timeout=10)
         r.raise_for_status()
         hits = r.json().get("response", {}).get("Attribute", [])
         if not hits:

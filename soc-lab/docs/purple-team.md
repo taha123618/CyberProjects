@@ -4,7 +4,8 @@
 Create an event, add attribute `ip-dst` = `198.51.100.42` with the IDS flag on, then **publish**.
 
 ## Run
-On a lab Linux VM whose traffic the sensor can see: `bash simulate_attack.sh --yes`
+On a lab Linux VM whose traffic the sensor can see:
+`SOC_LAB_AUTHORIZED=I_OWN_THIS_LAB bash simulate_attack.sh --yes`
 
 A VM's traffic is visible only if it passes the capture interface (host itself, bridged with port mirroring, or routed through the host).
 
@@ -26,7 +27,8 @@ Suricata alerts are low level in Wazuh, so they do not create TheHive alerts by 
 3. Open `pcaps/capture.pcap*` in Wireshark: `ip.addr == 198.51.100.42`
 
 ## Active response
-`bash scripts/configure-wazuh.sh --active-response` blocks MISP-matched IPs for 600 s **on the agent that reported the event**.
+`SOC_LAB_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK bash scripts/configure-wazuh.sh --active-response`
+blocks MISP-matched IPs for 600 s **on the agent that reported the event**.
 Events from the central sensor belong to the manager, so the block lands in the manager container and does not protect endpoints.
 To test real blocking, run Suricata on the endpoint and uncomment the `localfile` block in the agent snippet.
 Check with `sudo iptables -L -n` and `/var/ossec/logs/active-responses.log`.

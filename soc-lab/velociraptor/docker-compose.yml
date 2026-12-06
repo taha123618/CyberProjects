@@ -7,7 +7,7 @@ services:
       - VELOCIRAPTOR_HOSTNAME=${DOCKER_HOST_IP}
       - VELOCIRAPTOR_INITIAL_ADMIN_PASSWORD=${VELOCIRAPTOR_PASSWORD}
     ports:
-      - "8000:8000"
+      - "${DOCKER_HOST_IP}:8000:8000"
       - "127.0.0.1:8889:8889"
     volumes:
       - ./etc:/etc/velociraptor

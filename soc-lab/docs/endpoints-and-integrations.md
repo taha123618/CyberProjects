@@ -83,7 +83,7 @@ the optional active response.
 To also enable the 600-second `firewall-drop` response, run:
 
 ```sh
-bash scripts/configure-wazuh.sh --active-response
+SOC_LAB_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK bash scripts/configure-wazuh.sh --active-response
 ```
 
 By default, the response runs on the agent associated with the matching event.

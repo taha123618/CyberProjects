@@ -23,6 +23,12 @@ docker exec "$C" chown wazuh:wazuh /var/ossec/etc/rules/local_rules.xml
 cat "$CONF.orig" > "$CONF"
 sed -e "s|__MISP_API_KEY__|$MISP_API_KEY|" -e "s|__THEHIVE_API_KEY__|$THEHIVE_API_KEY|" \
   wazuh/config/integrations.xml.tpl >> "$CONF"
-if [ "${1:-}" = "--active-response" ]; then cat wazuh/config/active-response.xml >> "$CONF"; fi
+if [ "${1:-}" = "--active-response" ]; then
+  [ "${SOC_LAB_ACTIVE_RESPONSE:-}" = "I_UNDERSTAND_THE_RISK" ] || {
+    echo "Set SOC_LAB_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK to enable firewall-blocking."
+    exit 1
+  }
+  cat wazuh/config/active-response.xml >> "$CONF"
+fi
 (cd "$W" && docker compose restart wazuh.manager)
 echo "Done. Check: docker exec $C tail -n 50 /var/ossec/logs/ossec.log"
