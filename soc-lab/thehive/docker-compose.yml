@@ -1,0 +1,47 @@
+name: soc-thehive
+services:
+  cassandra:
+    image: cassandra:4.1
+    container_name: soc-cassandra
+    environment:
+      - CASSANDRA_CLUSTER_NAME=TheHive
+      - MAX_HEAP_SIZE=1G
+      - HEAP_NEWSIZE=256M
+    volumes: [cassandra-data:/var/lib/cassandra]
+    networks: [internal]
+  index:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.0
+    container_name: soc-thehive-index
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false   # reachable only on the internal network
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    volumes: [index-data:/usr/share/elasticsearch/data]
+    networks: [internal]
+  thehive:
+    image: strangebee/thehive:5.8
+    container_name: soc-thehive
+    depends_on: [cassandra, index]
+    environment:
+      - JVM_OPTS=-Xms1g -Xmx2g
+    command:
+      - --secret
+      - ${THEHIVE_SECRET}
+      - --cql-hostnames
+      - cassandra
+      - --es-hostnames
+      - index
+      - --storage-directory
+      - /data/files
+      - --no-config-cortex
+    ports: ["127.0.0.1:9000:9000"]
+    volumes: [thehive-files:/data/files]
+    restart: on-failure
+    networks: [internal, soc-net]
+volumes:
+  cassandra-data:
+  index-data:
+  thehive-files:
+networks:
+  internal:
+  soc-net: {external: true}

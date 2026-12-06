@@ -1,0 +1,1 @@
+alert ip any any -> 198.51.100.42 any (msg:"LAB purple-team test IP contacted"; sid:1000001; rev:1;)

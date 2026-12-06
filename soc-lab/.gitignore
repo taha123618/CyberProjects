@@ -1,0 +1,9 @@
+.env
+vendor/
+pcaps/
+suricata/logs/
+velociraptor/etc/
+velociraptor/datastore/
+*.pcap*
+__pycache__/
+*.pyc

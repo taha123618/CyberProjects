@@ -1,0 +1,20 @@
+<ossec_config>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/log/suricata/eve.json</location>
+  </localfile>
+  <integration>
+    <name>custom-misp.py</name>
+    <hook_url>https://misp-nginx:443</hook_url>
+    <api_key>__MISP_API_KEY__</api_key>
+    <group>suricata,syscheck,sysmon_event3,</group>
+    <alert_format>json</alert_format>
+  </integration>
+  <integration>
+    <name>custom-thehive.py</name>
+    <hook_url>http://soc-thehive:9000/api/v1/alert</hook_url>
+    <api_key>__THEHIVE_API_KEY__</api_key>
+    <level>10</level>
+    <alert_format>json</alert_format>
+  </integration>
+</ossec_config>

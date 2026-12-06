@@ -1,0 +1,13 @@
+<!-- Append to /var/ossec/etc/ossec.conf on the Linux endpoint, then restart wazuh-agent -->
+<ossec_config>
+  <syscheck>
+    <directories realtime="yes" check_all="yes">/etc/cron.d</directories>
+  </syscheck>
+  <!-- Only if Suricata runs on this endpoint (needed for active response) -->
+  <!--
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/log/suricata/eve.json</location>
+  </localfile>
+  -->
+</ossec_config>

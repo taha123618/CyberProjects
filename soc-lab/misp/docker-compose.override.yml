@@ -1,0 +1,8 @@
+services:
+  misp-nginx:
+    networks:
+      default:
+      soc-net:
+        aliases: [misp-nginx]
+networks:
+  soc-net: {external: true}

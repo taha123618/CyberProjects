@@ -1,0 +1,36 @@
+<group name="misp,threat_intel,">
+  <rule id="100500" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="integration">^misp$</field>
+    <description>MISP match: $(misp.value) in event $(misp.event_id) ($(misp.category))</description>
+  </rule>
+  <rule id="100501" level="14">
+    <if_sid>100500</if_sid>
+    <field name="misp.type">^sha256$|^sha1$|^md5$</field>
+    <description>Known malicious hash $(misp.value) (MISP event $(misp.event_id))</description>
+    <mitre><id>T1204</id></mitre>
+  </rule>
+  <rule id="100502" level="12">
+    <if_sid>100500</if_sid>
+    <field name="misp.type">^ip-</field>
+    <description>Known malicious IP $(misp.value) (MISP event $(misp.event_id))</description>
+    <mitre><id>T1071</id></mitre>
+  </rule>
+</group>
+
+<group name="sysmon,windows,attack,">
+  <rule id="100600" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\s-(e|ec|enc|encodedcommand)\s|iex\s*\(|downloadstring)</field>
+    <description>Suspicious or encoded PowerShell execution</description>
+    <mitre><id>T1059.001</id></mitre>
+  </rule>
+  <rule id="100601" level="14">
+    <if_sid>61612</if_sid>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)\\lsass\.exe$</field>
+    <field name="win.eventdata.grantedAccess" type="pcre2">(?i)^0x(1010|1410|1438|143a|1fffff)$</field>
+    <description>Possible LSASS credential dumping by $(win.eventdata.sourceImage)</description>
+    <mitre><id>T1003.001</id></mitre>
+  </rule>
+</group>

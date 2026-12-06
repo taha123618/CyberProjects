@@ -1,0 +1,7 @@
+services:
+  wazuh.manager:
+    volumes:
+      - ${SOC_ROOT}/suricata/logs:/var/log/suricata:ro
+    networks: [default, soc-net]
+networks:
+  soc-net: {external: true}

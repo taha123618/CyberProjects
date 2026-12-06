@@ -1,0 +1,19 @@
+filebeat.inputs:
+  - type: filestream
+    id: suricata
+    paths: [/suricata/eve.json]
+    parsers: [{ndjson: {target: suricata}}]
+    fields: {source: suricata}
+  - type: filestream
+    id: wazuh
+    paths: [/wazuh-logs/alerts/alerts.json]
+    parsers: [{ndjson: {target: wazuh}}]
+    fields: {source: wazuh}
+
+setup.ilm.enabled: false
+setup.template.enabled: false
+output.elasticsearch:
+  hosts: ["http://soc-elasticsearch:9200"]
+  username: elastic
+  password: "${ELASTIC_PASSWORD}"
+  index: "soc-%{[fields.source]}-%{+yyyy.MM.dd}"

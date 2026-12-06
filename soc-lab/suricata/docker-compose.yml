@@ -1,0 +1,24 @@
+name: soc-suricata
+services:
+  suricata:
+    image: jasonish/suricata:latest
+    container_name: soc-suricata
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    command: -i ${CAPTURE_IFACE} -s /rules/local.rules
+    volumes:
+      - ./logs:/var/log/suricata
+      - ./local.rules:/rules/local.rules:ro
+      - suricata-rules:/var/lib/suricata
+    restart: unless-stopped
+  pcap:
+    image: nicolaka/netshoot:latest
+    container_name: soc-pcap
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW]
+    # ring buffer: 10 files of 100 MB
+    command: tcpdump -i ${CAPTURE_IFACE} -Z root -C 100 -W 10 -w /pcaps/capture.pcap
+    volumes: [../pcaps:/pcaps]
+    restart: unless-stopped
+volumes:
+  suricata-rules:

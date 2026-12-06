@@ -1,0 +1,69 @@
+name: soc-elastic
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.0
+    container_name: soc-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - ES_JAVA_OPTS=-Xms2g -Xmx2g
+    ports: ["127.0.0.1:9201:9200"]   # 9200 is taken by the Wazuh indexer
+    volumes: [es-data:/usr/share/elasticsearch/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -u elastic:$$ELASTIC_PASSWORD http://localhost:9200 >/dev/null"]
+      interval: 10s
+      retries: 30
+    networks: [soc-net]
+
+  setup:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.0
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+    environment:
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - KIBANA_PASSWORD=${KIBANA_PASSWORD}
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >
+        curl -sf -u "elastic:$$ELASTIC_PASSWORD" -H 'Content-Type: application/json'
+        -X POST http://soc-elasticsearch:9200/_security/user/kibana_system/_password
+        -d "{\"password\":\"$$KIBANA_PASSWORD\"}"
+    networks: [soc-net]
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.19.0
+    container_name: soc-kibana
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    environment:
+      - ELASTICSEARCH_HOSTS=http://soc-elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD}
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=${KIBANA_ENCRYPTION_KEY}
+    ports: ["127.0.0.1:5601:5601"]
+    networks: [soc-net]
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.19.0
+    container_name: soc-filebeat
+    user: root
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+    environment:
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+    command: ["--strict.perms=false"]
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ../suricata/logs:/suricata:ro
+      - wazuh-logs:/wazuh-logs:ro
+    networks: [soc-net]
+
+volumes:
+  es-data:
+  wazuh-logs:
+    external: true
+    name: single-node_wazuh_logs
+networks:
+  soc-net: {external: true}
