@@ -123,6 +123,11 @@ chmod 600 .env
 mkdir -p vendor
 if [ ! -d vendor/wazuh-docker ]; then
   git clone --depth 1 -b "${WAZUH_VERSION}" https://github.com/wazuh/wazuh-docker.git vendor/wazuh-docker
+else
+  cloned_tag="$(git -C vendor/wazuh-docker describe --tags --exact-match 2>/dev/null || true)"
+  if [ -n "$cloned_tag" ] && [ "$cloned_tag" != "$WAZUH_VERSION" ]; then
+    echo "Warning: vendor/wazuh-docker is at $cloned_tag, expected $WAZUH_VERSION." >&2
+  fi
 fi
 
 W=vendor/wazuh-docker/single-node
@@ -137,6 +142,7 @@ DASHBOARD_PORT=${WAZUH_DASHBOARD_PORT}
 WAZUH_ADMIN_PASSWORD=${WAZUH_ADMIN_PASSWORD}
 WAZUH_API_PASSWORD=${WAZUH_API_PASSWORD}
 EOF
+chmod 600 "$W/.env"
 
 python3 - "$W/docker-compose.yml" <<'PY'
 from pathlib import Path

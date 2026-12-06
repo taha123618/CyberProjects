@@ -18,6 +18,10 @@ for mod in "${mods[@]}"; do
       (cd vendor/wazuh-docker/single-node && docker compose restart wazuh.manager wazuh.dashboard)
       ;;
     target)
+      docker network inspect single-node_default >/dev/null 2>&1 || {
+        echo "Network single-node_default not found. Run scripts/up.sh wazuh first." >&2
+        exit 1
+      }
       docker compose --env-file .env -f docker-compose.yml up -d --build
       ;;
     *)

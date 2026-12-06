@@ -13,7 +13,7 @@ service rsyslog start
 
 SURICATA_INTERFACE="${SURICATA_INTERFACE:-eth0}"
 rm -f /run/suricata.pid /var/run/suricata.pid
-suricata_args=(-c /etc/suricata/suricata.yaml -i "$SURICATA_INTERFACE")
+suricata_args=(-c /etc/suricata/suricata.yaml -i "$SURICATA_INTERFACE" -k none)
 if [ -f /etc/suricata/wazuh-lab.rules ]; then
   suricata_args+=(-s /etc/suricata/wazuh-lab.rules)
 fi
