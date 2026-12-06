@@ -1,8 +1,19 @@
 #!/usr/bin/env bash
 # Stops containers. Data volumes are kept.
+set -euo pipefail
 cd "$(dirname "$0")/.."
+
+env_args=()
+if [ -f .env ]; then
+  env_args=(--env-file .env)
+elif [ -f .env.example ]; then
+  env_args=(--env-file .env.example)
+fi
+
 for m in elastic suricata thehive velociraptor; do
-  [ -f "$m/docker-compose.yml" ] && docker compose --env-file .env -f "$m/docker-compose.yml" down
+  if [ -f "$m/docker-compose.yml" ]; then
+    docker compose "${env_args[@]}" -f "$m/docker-compose.yml" down
+  fi
 done
 if [ -d vendor/wazuh-docker/single-node ]; then
   (cd vendor/wazuh-docker/single-node && docker compose down)
