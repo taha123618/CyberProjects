@@ -1,8 +1,8 @@
 # Wazuh Lab Target
 
 The target container is an Ubuntu 22.04 endpoint and Suricata sensor. It joins
-Wazuh's external Compose network and does not publish host ports. This project
-is separate from `soc-lab/`.
+Wazuh's external Compose network (`single-node_default`) and does not publish host ports. This project
+is separate from `SOC-Labs/soc-stack-lab/`.
 
 ## Start
 
@@ -32,21 +32,21 @@ Start the agent after installation:
 
 ## Configure monitoring
 
-After enrollment, run this from the `Wazuh-lab/` directory to configure `/etc`
-FIM, SSH authentication logs, and Suricata `eve.json` ingestion:
+After enrollment, run this from the `SOC-Labs/Wazuh-lab/` directory to configure `/etc`
+FIM (`<directories check_all="yes" realtime="yes">/etc</directories>`), SSH authentication logs, and Suricata `eve.json` ingestion:
 
 ```bash
 bash scripts/configure-target-agent.sh
 ```
 
 The command is idempotent and restarts the agent after changing its config.
-The target writes Suricata events to `/var/log/suricata/eve.json` and SSH logs
-to `/var/log/auth.log`.
+The target writes Suricata events to `/var/log/suricata/eve.json` (using `/etc/suricata/wazuh-lab.rules` `sid:1000002` alongside default Suricata rules) and SSH logs
+to `/var/log/auth.log`. On subsequent container restarts, `wazuh-lab-bootstrap` automatically starts `/var/ossec/bin/wazuh-control` if the agent is already installed.
 
 ## Exercises
 
-The exercise generates a FIM marker, sends ten failed SSH attempts to the
-target's local SSH service, and requests a public IDS test page. The HTTP step
+The exercise generates a FIM marker (`/etc/wazuh-lab-fim-test`), sends ten failed SSH attempts to the
+target's local SSH service, and requests `http://testmynids.org/uid/index.html`. The HTTP step
 needs DNS and outbound access; if it fails, check those before expecting a
 Suricata event. Run only in this lab, which you own or are authorized to test:
 

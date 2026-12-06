@@ -21,12 +21,15 @@ if syscheck.findtext("disabled") is None:
     ET.SubElement(syscheck, "disabled").text = "no"
 if syscheck.findtext("frequency") is None:
     ET.SubElement(syscheck, "frequency").text = "300"
-if not any(node.text == "/etc" for node in syscheck.findall("directories")):
-    ET.SubElement(
-        syscheck,
-        "directories",
-        {"check_all": "yes", "realtime": "yes"},
-    ).text = "/etc"
+etc_node = next(
+    (node for node in syscheck.findall("directories") if (node.text or "").strip() == "/etc"),
+    None,
+)
+if etc_node is None:
+    etc_node = ET.SubElement(syscheck, "directories")
+    etc_node.text = "/etc"
+etc_node.set("check_all", "yes")
+etc_node.set("realtime", "yes")
 
 for location, log_format in (
     ("/var/log/auth.log", "syslog"),

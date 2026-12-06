@@ -1,6 +1,6 @@
 # Wazuh Lab
 
-A separate, isolated Wazuh 4.14 single-node lab with an Ubuntu target/sensor.
+A separate, isolated four-container Wazuh 4.14 single-node lab (`wazuh.indexer`, `wazuh.manager`, `wazuh.dashboard`, and `wazuh-lab-target` running Ubuntu 22.04 with the Wazuh agent and Suricata).
 
 ## Requirements
 
@@ -12,14 +12,12 @@ A separate, isolated Wazuh 4.14 single-node lab with an Ubuntu target/sensor.
 ## Setup
 
 ```bash
-cd Wazuh-lab
+cd SOC-Labs/Wazuh-lab
 bash scripts/setup.sh
 bash scripts/up.sh
 ```
 
-This lab is independent of `soc-lab/`. Setup clones the official Wazuh Docker
-repository under `vendor/`, configures loopback-only host port bindings, and
-verifies certificate generation.
+This lab is independent of `SOC-Labs/soc-stack-lab/`. Setup clones the official Wazuh Docker repository under `vendor/`, configures loopback-only host port bindings, and verifies certificate generation.
 Setup may run one-shot helper containers to generate certificates and the
 admin password hash; it does not start the persistent lab services. The first
 Wazuh start applies the generated indexer security configuration before

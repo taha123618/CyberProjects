@@ -10,10 +10,17 @@ for command in docker git openssl python3; do
   }
 done
 docker compose version >/dev/null
+docker info >/dev/null 2>&1 || {
+  echo "Docker daemon is not running or unreachable." >&2
+  exit 1
+}
 
 if [ "$(uname -s)" = "Linux" ]; then
-  echo "vm.max_map_count=262144" | sudo tee /etc/sysctl.d/99-wazuh-lab.conf >/dev/null
-  sudo sysctl -w vm.max_map_count=262144
+  cur_map_count="$(sysctl -n vm.max_map_count 2>/dev/null || echo 0)"
+  if [ "$cur_map_count" -lt 262144 ]; then
+    echo "vm.max_map_count=262144" | sudo tee /etc/sysctl.d/99-wazuh-lab.conf >/dev/null
+    sudo sysctl -w vm.max_map_count=262144
+  fi
 else
   echo "macOS/Windows Docker Desktop: allocate at least 6 GB RAM."
 fi
@@ -221,11 +228,19 @@ PY
 WAZUH_API_PASSWORD="$WAZUH_API_PASSWORD" python3 - "$W/config/wazuh_dashboard/wazuh.yml" <<'PY'
 from pathlib import Path
 import os
+import re
 import sys
 
 path = Path(sys.argv[1])
 text = path.read_text()
-text = text.replace("MyS3cr37P450r.*-", os.environ["WAZUH_API_PASSWORD"])
+text, count = re.subn(
+    r'(?m)^(\s*password:\s*)"[^"]*"',
+    lambda m: m.group(1) + '"' + os.environ["WAZUH_API_PASSWORD"] + '"',
+    text,
+    count=1,
+)
+if count != 1:
+    raise SystemExit("Could not update the Wazuh dashboard API password in wazuh.yml.")
 path.write_text(text)
 PY
 
