@@ -1,107 +1,88 @@
 # Endpoint enrollment and integrations
 
-Complete the [Docker deployment](./docker-setup.md) first. Use only endpoints
-you own or are authorized to administer, preferably isolated lab VMs.
+Complete the [Docker deployment](./docker-setup.md) first. Enroll only endpoints you own or are authorized to administer, preferably isolated lab VMs.
 
 ## Wazuh agents
 
 ### Linux
 
-1. In the Wazuh dashboard, open **Deploy new agent** and choose the Linux
-   distribution and architecture.
-2. Follow the generated commands to install and register the agent with this
-   lab's Wazuh manager. Use the manager address reachable from the VM; do not
-   use `localhost` for a remote VM.
-3. Add the contents of [`linux-agent-snippet.xml`](../endpoints/linux-agent-snippet.xml)
-   inside the agent's existing `<ossec_config>` element. Do not append a
-   second XML root element. The snippet enables real-time monitoring of
-   `/etc/cron.d`.
-4. Restart the Wazuh agent service using the command for the endpoint's
-   distribution, then confirm the agent is **Active** in Wazuh.
+1. In the Wazuh dashboard (`https://localhost`), open **Deploy new agent** and select the endpoint's Linux distribution and architecture.
+2. Run the generated install and registration commands on the Linux VM. Use the Wazuh manager IP reachable from the VM (do not use `localhost` for a remote VM; if `wazuh/docker-compose.override.yml` restricts ports `1514`/`1515` to `127.0.0.1`, expose them on your lab interface or tunnel via SSH as appropriate for your isolated network).
+3. Merge the contents of [`linux-agent-snippet.xml`](../endpoints/linux-agent-snippet.xml) inside the agent's existing `<ossec_config>` block in `/var/ossec/etc/ossec.conf` (do not append a second root `<ossec_config>` element). This enables real-time FIM on `/etc/cron.d`.
+4. Restart the agent (`sudo systemctl restart wazuh-agent`) and verify it reports **Active** in Wazuh.
 
-The optional Suricata `localfile` section in that snippet applies only if
-Suricata runs on the endpoint and the endpoint should report those events
-directly. The central Docker Suricata feed is already mounted into the Wazuh
-manager by the Compose override.
+The commented `<localfile>` block in `linux-agent-snippet.xml` (`/var/log/suricata/eve.json`) is only needed when Suricata runs directly on the endpoint (for example, to trigger endpoint-local active response). The central Docker Suricata log directory (`SOC-Labs/soc-stack-lab/suricata/logs`) is already mounted into `wazuh.manager` at `/var/log/suricata` by [`wazuh/docker-compose.override.yml`](../wazuh/docker-compose.override.yml).
 
-### Windows and Sysmon
+### Windows and Sysmon (`eventchannel`)
 
-1. Install and register the Wazuh Windows agent first, following the Wazuh
-   dashboard's **Deploy new agent** instructions.
-2. Run PowerShell as Administrator and execute
-   [`install-sysmon.ps1`](../endpoints/install-sysmon.ps1).
-3. The script installs Sysmon, adds the Sysmon Operational event channel to
-   the existing Wazuh agent XML configuration if it is not already present,
-   backs up the original configuration, and restarts the agent.
-4. Confirm the Wazuh agent is active and Sysmon events arrive before relying
-   on the local detection rules.
+1. Install and register the Wazuh Windows agent via **Deploy new agent** in the Wazuh dashboard.
+2. Open PowerShell as **Administrator** and run [`install-sysmon.ps1`](../endpoints/install-sysmon.ps1):
+   - Creates `C:\Sysmon` and downloads `https://download.sysinternals.com/files/Sysmon.zip`.
+   - Downloads the SwiftOnSecurity configuration from `https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml` as `C:\Sysmon\sysmonconfig.xml`.
+   - Installs Sysmon with `.\Sysmon64.exe -accepteula -i sysmonconfig.xml`.
+   - Backs up `C:\Program Files (x86)\ossec-agent\ossec.conf` to `ossec.conf.bak`, appends `<localfile>` with `<location>Microsoft-Windows-Sysmon/Operational</location>` and `<log_format>eventchannel</log_format>` (if not already present), and restarts `WazuhSvc`.
+3. Confirm the Windows agent is **Active** in Wazuh and Sysmon events arrive before testing Windows detections.
 
-The custom Wazuh rules in `wazuh/rules/local_rules.xml` include suspicious
-PowerShell and LSASS access detections. The Sysmon configuration may not enable
-Process Access (event 10) by default; the LSASS rule requires that telemetry.
-Review and configure Sysmon collection deliberately before expecting that
-rule to fire.
+Note on Sysmon Event ID 10 (ProcessAccess): the default SwiftOnSecurity configuration logs little or no ProcessAccess telemetry. To trigger custom LSASS rule `100601`, add an explicit `TargetImage` include rule for `lsass.exe` in `C:\Sysmon\sysmonconfig.xml` and reload Sysmon (`Sysmon64.exe -c sysmonconfig.xml`).
 
 ## Velociraptor clients
 
-1. Open the Velociraptor GUI at `https://localhost:8889` from the Docker host.
-2. Use the server's client deployment/package workflow to generate or download
-   a client package and configuration for the target operating system.
-3. Ensure the client configuration's server URL uses the Docker host address
-   in `.env` (`DOCKER_HOST_IP`) and is reachable from the endpoint. Do not
-   distribute the server configuration or administrator credentials.
-4. Install the generated client package on the authorized Linux or Windows
-   endpoint using the service-install instructions supplied by that
-   Velociraptor version.
-5. Confirm the client appears online in the Velociraptor GUI before attempting
-   collection.
+The Velociraptor server container (`soc-velociraptor`) listens on `127.0.0.1:8889` for the admin GUI and `${DOCKER_HOST_IP}:8000` for client communications (`VELOCIRAPTOR_HOSTNAME=${DOCKER_HOST_IP}` in [`velociraptor/docker-compose.yml`](../velociraptor/docker-compose.yml)).
 
-The application exposes the client frontend on port 8000 and the GUI on
-localhost port 8889. Restrict access to the GUI and do not expose it directly
-to the public internet.
+1. Open the Velociraptor GUI at `https://localhost:8889` and log in as `admin` using `VELOCIRAPTOR_PASSWORD` from `.env`.
+2. Generate the client configuration (`client.config.yaml`) and confirm its `Client.server_urls` points to `https://<DOCKER_HOST_IP>:8000/` (replacing `<DOCKER_HOST_IP>` with your Docker host LAN IP from `.env`). Never distribute `server.config.yaml` or admin credentials to endpoints.
+3. Deploy the client package onto authorized endpoints:
+   - **Linux**: Download the Velociraptor Linux binary or `.deb`/`.rpm` package from the server's client-deployment page (or official release matching `0.77.3`) alongside `client.config.yaml`, then install as a service (for example `sudo ./velociraptor --config client.config.yaml service install` or `dpkg -i` / `rpm -i` for generated packages).
+   - **Windows**: Download the generated Windows MSI or `velociraptor.exe` + `client.config.yaml` from the Velociraptor GUI and install from an elevated prompt (`msiexec /i velociraptor-*.msi /quiet` or `velociraptor.exe --config client.config.yaml service install`).
+4. Confirm each endpoint appears online in the Velociraptor GUI before running artifact collections.
 
-## Wazuh integrations and rules
+Do not expose port `8889` to untrusted networks.
 
-The custom Wazuh integration scripts, MISP rules, and Sysmon rules are already
-in the repository. Activate them after the Wazuh, MISP, and TheHive services
-are running:
+## Wazuh integrations, rules, and active response
 
-1. Create a MISP Auth key and a TheHive API key for an analyst account.
-2. Put them in `.env` as `MISP_API_KEY` and `THEHIVE_API_KEY`.
-3. From the repository root, run:
+After Wazuh, MISP, and TheHive are running and `MISP_API_KEY` and `THEHIVE_API_KEY` are set in `SOC-Labs/soc-stack-lab/.env`, install the repository's Wazuh configuration from `SOC-Labs/soc-stack-lab/`:
 
-   ```sh
-   bash scripts/configure-wazuh.sh
-   ```
+```sh
+cd SOC-Labs/soc-stack-lab
+bash scripts/configure-wazuh.sh
+```
 
-This installs the scripts and rules in the running Wazuh manager and updates
-the manager configuration for Suricata ingestion, MISP enrichment, and
-TheHive alert forwarding. MISP matches are emitted as Wazuh events and
-classified by rules `100500`-`100502`; IP matches at rule `100502` can trigger
-the optional active response.
+`configure-wazuh.sh` copies [`custom-misp.py`](../wazuh/integrations/custom-misp.py), [`custom-thehive.py`](../wazuh/integrations/custom-thehive.py), and [`local_rules.xml`](../wazuh/rules/local_rules.xml) into the running `wazuh.manager` container, appends [`integrations.xml.tpl`](../wazuh/config/integrations.xml.tpl) (with API keys substituted) to `vendor/wazuh-docker/single-node/config/wazuh_cluster/wazuh_manager.conf`, and restarts `wazuh.manager`.
 
-To also enable the 600-second `firewall-drop` response, run:
+### Data flows configured by `integrations.xml.tpl`
+
+1. **Suricata -> Wazuh (`eve.json`)**: Wazuh reads `/var/log/suricata/eve.json` (`<log_format>json</log_format>`), which maps to `SOC-Labs/soc-stack-lab/suricata/logs/eve.json`.
+2. **Wazuh -> MISP (`custom-misp.py`)**: Triggered on alert groups `suricata,syscheck,sysmon_event3,`. Extracts file hashes (`syscheck.sha256_after`, `sha1_after`, `md5_after`) and non-private/non-loopback IPs (`win.eventdata.destinationIp`, `srcip`, `src_ip`, `dest_ip`, `dstip` — documentation ranges such as `198.51.100.0/24` are kept for lab testing), queries `POST https://misp-nginx:8443/attributes/restSearch` (`published: true`, `to_ids: true`, matching `misp-nginx` unprivileged internal HTTPS port `8443`) verified against `/etc/ssl/certs/misp.crt`, and sends hits back to `/var/ossec/queue/sockets/queue`. For `ip-*` attributes, it populates `srcip` so active response can act on the IP.
+3. **Wazuh -> TheHive (`custom-thehive.py`)**: Triggered on alerts at `<level>10</level>` and above. Posts alerts to `http://soc-thehive:9000/api/v1/alert` using Bearer auth (`THEHIVE_API_KEY`), mapping level `>= 12` to severity `4` and levels `10-11` to severity `3`, with IP (`srcip`, `src_ip`, `dest_ip`, `dstip`, `win.eventdata.destinationIp`) and hash (`sha256_after`, `sha1_after`, `md5_after`) observables and rule tags.
+
+### Custom Wazuh rules (`wazuh/rules/local_rules.xml`)
+
+| Rule ID | Level | Parent / Trigger | Description | MITRE ATT&CK |
+|---|---|---|---|---|
+| `100500` | 12 | `decoded_as: json`, `integration == "misp"` | Base MISP match (`$(misp.value)` in event `$(misp.event_id)`) | — |
+| `100501` | 14 | `if_sid: 100500`, `misp.type` is `sha256\|sha1\|md5` | Known malicious hash | `T1204` |
+| `100502` | 12 | `if_sid: 100500`, `misp.type` starts with `ip-` | Known malicious IP | `T1071` |
+| `100600` | 12 | `if_sid: 61603`, `powershell.exe`/`pwsh.exe` encoded or `iex`/`downloadstring` | Suspicious or encoded PowerShell execution | `T1059.001` |
+| `100601` | 14 | `if_sid: 61612`, `targetImage` `\lsass.exe`, `grantedAccess` `0x1010\|1410\|1438\|143a\|1fffff` | Possible LSASS credential dumping | `T1003.001` |
+
+### Optional active response (`active-response.xml`)
+
+To append [`wazuh/config/active-response.xml`](../wazuh/config/active-response.xml), run:
 
 ```sh
 SOC_LAB_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK bash scripts/configure-wazuh.sh --active-response
 ```
 
-By default, the response runs on the agent associated with the matching event.
-An event reported only by the central sensor can result in a block on the
-manager container, not the originating network endpoint. Validate the
-response location and test in an isolated lab before enabling it.
+`active-response.xml` enables:
+- `<command>firewall-drop</command>`
+- `<location>local</location>`
+- `<rules_id>100502</rules_id>`
+- `<timeout>600</timeout>`
+
+Active response targets `100502` (IP matches, where `custom-misp.py` supplies `srcip`), not `100500` or `100501`. Because `<location>local</location>` runs on whichever agent reported the event, alerts ingested via the central `wazuh.manager` Suricata feed execute `firewall-drop` inside the manager container rather than on the originating endpoint. Validate in an isolated lab before enabling.
 
 ## Safe lab verification
 
-For the scoped detection walkthrough, see
-[`purple-team.md`](./purple-team.md). Copy the repository's
-[`simulate_attack.sh`](../scripts/simulate_attack.sh) to an authorized Linux
-lab endpoint that has a Wazuh agent. The script requires the explicit
-`--yes` argument and creates only a comment marker under `/etc/cron.d`; it
-does not install a scheduled payload. Remove the marker after the test as
-described in the walkthrough.
+See [`purple-team.md`](./purple-team.md) for the end-to-end test using [`simulate_attack.sh`](../scripts/simulate_attack.sh). The script requires `--yes` and `SOC_LAB_AUTHORIZED=I_OWN_THIS_LAB`, and writes only a harmless comment marker under `/etc/cron.d/soc_lab_test`.
 
-Some expected detections depend on conditions such as the SSH service being
-available, traffic traversing the sensor interface, and the MISP test
-indicator being published. A static script/configuration check is not proof
-that these runtime integrations work.
+Live detections depend on runtime conditions (running `sshd`, sensor visibility over test traffic, published MISP indicators with `to_ids` enabled, and custom Sysmon Event 10 rules for `100601`). Static checks in `scripts/validate.sh` do not test live containers.
