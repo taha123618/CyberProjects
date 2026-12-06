@@ -18,7 +18,7 @@ This guide deploys the Docker-based SOC stack under `SOC-Labs/soc-stack-lab/`. I
 | Elastic Security & Filebeat | [elastic/docker-compose.yml](../elastic/docker-compose.yml) | `soc-elasticsearch`, `soc-kibana`, `soc-filebeat` (`8.19.0`) | `127.0.0.1:5601` (Kibana), `127.0.0.1:9201:9200` (ES; `9200` is used by Wazuh indexer) |
 | Suricata & PCAP capture | [suricata/docker-compose.yml](../suricata/docker-compose.yml) | `soc-suricata` (`jasonish/suricata:8.0.1`), `soc-pcap` (`nicolaka/netshoot:v0.13`) | `network_mode: host`; writes `suricata/logs/eve.json` and `pcaps/capture.pcap*` |
 | TheHive 5 | [thehive/docker-compose.yml](../thehive/docker-compose.yml) | `soc-thehive` (`strangebee/thehive:5.8`), `soc-cassandra` (`cassandra:4.1`), `soc-thehive-index` (`elasticsearch:8.19.0`) | `soc-net`, `127.0.0.1:9000:9000`; attachments stored in volume `thehive-files` (`/data/files`, no MinIO container) |
-| MISP | `vendor/misp-docker` + [misp override](../misp/docker-compose.override.yml) | Upstream `MISP/misp-docker` (pinned commit `e440a17fd5f86a6cf6df51d06ce115a223fb40f0`) | `soc-net` (`misp-nginx`), `127.0.0.1:8080:80`, `127.0.0.1:8443:443` |
+| MISP | `vendor/misp-docker` + [misp override](../misp/docker-compose.override.yml) | Upstream `MISP/misp-docker` (pinned commit `e440a17fd5f86a6cf6df51d06ce115a223fb40f0`) | `soc-net` (`misp-nginx`), `127.0.0.1:8080:8080`, `127.0.0.1:8443:8443` |
 | Velociraptor | [velociraptor/docker-compose.yml](../velociraptor/docker-compose.yml) | `soc-velociraptor` (`ghcr.io/velocidex/velociraptor-server:0.77.3`) | `soc-net`, `${DOCKER_HOST_IP}:8000:8000` (clients), `127.0.0.1:8889:8889` (GUI) |
 
 ## 1. Start Docker and check prerequisites

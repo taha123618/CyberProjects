@@ -93,7 +93,7 @@ cd SOC-Labs/soc-stack-lab
 
 TheHive may require a free Community license; see StrangeBee's licensing documentation.
 
-Repository-defined Web UIs bind to `127.0.0.1` (and `${DOCKER_HOST_IP}:8000` for Velociraptor client traffic). Note that upstream `wazuh-docker` and `misp-docker` Compose files are merged with this repository's overrides and may still expose upstream port mappings unless restricted. Keep the host on an isolated lab network; from another machine, access localhost-bound UIs via `ssh -L`.
+Web UIs defined in the Compose files and in the Wazuh/MISP overrides (via `!override`) bind to `127.0.0.1` (and `${DOCKER_HOST_IP}:8000` for Velociraptor client traffic). Keep the host on an isolated lab network; from another machine, access localhost-bound UIs via `ssh -L`.
 
 ## Endpoints
 
