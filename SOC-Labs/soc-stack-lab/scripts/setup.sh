@@ -69,7 +69,12 @@ if [ ! -f "$M/ssl/cert.pem" ]; then
   openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=localhost" \
     -addext "subjectAltName=DNS:localhost,DNS:misp-nginx,IP:127.0.0.1" \
     -keyout "$M/ssl/key.pem" -out "$M/ssl/cert.pem"
-  sudo chgrp 101 "$M/ssl/key.pem"
-  chmod 640 "$M/ssl/key.pem"
+  if [ "$(uname -s)" = "Linux" ]; then
+    sudo chgrp 101 "$M/ssl/key.pem"
+    chmod 640 "$M/ssl/key.pem"
+  else
+    # GID 101 does not exist on macOS /etc/group; Docker Desktop handles bind-mount permissions
+    chmod 644 "$M/ssl/key.pem"
+  fi
 fi
 echo "Setup complete. Run scripts/up.sh"
