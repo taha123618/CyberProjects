@@ -1,3 +1,11 @@
 .env
 vendor/
 *.log
+pcaps/
+suricata/logs/
+velociraptor/etc/
+velociraptor/datastore/
+*.pcap*
+__pycache__/
+*.pyc
+.DS_Store
