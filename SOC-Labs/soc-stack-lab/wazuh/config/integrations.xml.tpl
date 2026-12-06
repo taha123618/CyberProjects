@@ -5,7 +5,7 @@
   </localfile>
   <integration>
     <name>custom-misp.py</name>
-    <hook_url>https://misp-nginx:443</hook_url>
+    <hook_url>https://misp-nginx:8443</hook_url>
     <api_key>__MISP_API_KEY__</api_key>
     <group>suricata,syscheck,sysmon_event3,</group>
     <alert_format>json</alert_format>
