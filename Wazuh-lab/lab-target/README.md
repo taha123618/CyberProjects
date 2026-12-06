@@ -1,0 +1,62 @@
+# Wazuh Lab Target
+
+The target container is an Ubuntu 22.04 endpoint and Suricata sensor. It joins
+Wazuh's external Compose network and does not publish host ports. This project
+is separate from `soc-lab/`.
+
+## Start
+
+Start Wazuh and then the target:
+
+```bash
+bash scripts/up.sh wazuh
+bash scripts/up.sh target
+```
+
+## Enroll the Wazuh agent
+
+Open `https://127.0.0.1:<dashboard-port>` and use **Endpoints > Deploy new
+agent**. Choose the Linux package matching the target architecture (amd64 or
+arm64) and enter `wazuh.manager` as the server address. Run the generated
+installation command inside the target shell:
+
+```bash
+docker exec -it wazuh-lab-target bash
+```
+
+Start the agent after installation:
+
+```bash
+/var/ossec/bin/wazuh-control start
+```
+
+## Configure monitoring
+
+After enrollment, run this from the `Wazuh-lab/` directory to configure `/etc`
+FIM, SSH authentication logs, and Suricata `eve.json` ingestion:
+
+```bash
+bash scripts/configure-target-agent.sh
+```
+
+The command is idempotent and restarts the agent after changing its config.
+The target writes Suricata events to `/var/log/suricata/eve.json` and SSH logs
+to `/var/log/auth.log`.
+
+## Exercises
+
+The exercise generates a FIM marker, sends ten failed SSH attempts to the
+target's local SSH service, and requests a public IDS test page. The HTTP step
+needs DNS and outbound access; if it fails, check those before expecting a
+Suricata event. Run only in this lab, which you own or are authorized to test:
+
+```bash
+docker exec wazuh-lab-target \
+  bash -lc 'WAZUH_LAB_AUTHORIZED=I_OWN_THIS_LAB /usr/local/bin/wazuh-lab-exercises'
+```
+
+Remove the FIM marker after reviewing the resulting alert:
+
+```bash
+docker exec wazuh-lab-target rm -f /etc/wazuh-lab-fim-test
+```

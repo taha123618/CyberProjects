@@ -1,0 +1,58 @@
+# Wazuh Lab
+
+A separate, isolated Wazuh 4.14 single-node lab with an Ubuntu target/sensor.
+
+## Requirements
+
+- Docker Engine or Docker Desktop
+- Docker Compose v2
+- 6 GB RAM minimum for Docker Desktop
+- Linux host: setup sets `vm.max_map_count=262144` (requires `sudo`)
+
+## Setup
+
+```bash
+cd Wazuh-lab
+bash scripts/setup.sh
+bash scripts/up.sh
+```
+
+This lab is independent of `soc-lab/`. Setup clones the official Wazuh Docker
+repository under `vendor/`, configures loopback-only host port bindings, and
+verifies certificate generation.
+Setup may run one-shot helper containers to generate certificates and the
+admin password hash; it does not start the persistent lab services. The first
+Wazuh start applies the generated indexer security configuration before
+restarting the manager and dashboard.
+
+Only Wazuh service ports are published, and they bind to `127.0.0.1`; the
+target publishes no host ports. Do not change the services to host networking.
+
+Access the dashboard at `https://127.0.0.1:<dashboard-port>` (default `443`)
+with username `admin` and the generated `WAZUH_ADMIN_PASSWORD` from `.env`.
+Keep `.env` private; it is excluded from Git and setup sets mode `600`.
+Setup also generates the Wazuh API service password. If retaining an existing
+`.env`, both non-empty passwords must meet Wazuh's complexity requirements;
+leave them blank only for a new lab to have setup generate new credentials.
+
+## Target and exercises
+
+Follow [lab-target/README.md](lab-target/README.md) to enroll the Wazuh agent,
+configure `/etc` FIM, read Suricata `eve.json`, and run:
+
+- SSH brute-force detection
+- File integrity monitoring
+- Network IDS detection
+
+Validate repository files and resolved Compose configuration without starting
+containers or pulling images:
+
+```bash
+bash scripts/validate.sh
+```
+
+Stop the lab:
+
+```bash
+bash scripts/down.sh
+```

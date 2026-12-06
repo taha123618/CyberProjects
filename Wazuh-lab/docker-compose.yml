@@ -1,0 +1,33 @@
+name: wazuh-lab
+
+services:
+  lab-target:
+    build:
+      context: ./lab-target
+    container_name: wazuh-lab-target
+    hostname: wazuh-lab-target
+    tty: true
+    stdin_open: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      WAZUH_MANAGER: wazuh.manager
+      WAZUH_AGENT_NAME: wazuh-lab-target
+      SURICATA_INTERFACE: eth0
+    volumes:
+      - wazuh-agent-var:/var/ossec
+      - wazuh-agent-etc:/var/ossec/etc
+      - suricata-logs:/var/log/suricata
+    networks:
+      - single-node_default
+    restart: unless-stopped
+
+volumes:
+  wazuh-agent-var:
+  wazuh-agent-etc:
+  suricata-logs:
+
+networks:
+  single-node_default:
+    external: true

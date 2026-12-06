@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+[ -f .env ] || { echo "Missing .env. Run scripts/setup.sh first."; exit 1; }
+mods=("$@")
+[ "${#mods[@]}" -gt 0 ] || mods=(wazuh target)
+
+for mod in "${mods[@]}"; do
+  case "$mod" in
+    wazuh)
+      [ -f vendor/wazuh-docker/single-node/.wazuh-lab-configured ] || {
+        echo "Wazuh stack is not configured. Run scripts/setup.sh first." >&2
+        exit 1
+      }
+      (cd vendor/wazuh-docker/single-node && docker compose up -d)
+      bash scripts/apply-indexer-security.sh
+      (cd vendor/wazuh-docker/single-node && docker compose restart wazuh.manager wazuh.dashboard)
+      ;;
+    target)
+      docker compose --env-file .env -f docker-compose.yml up -d --build
+      ;;
+    *)
+      echo "Unknown module: $mod" >&2
+      exit 1
+      ;;
+  esac
+done
