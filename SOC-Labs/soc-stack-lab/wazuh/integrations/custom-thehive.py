@@ -2,6 +2,7 @@
 """Create a TheHive alert from a Wazuh alert."""
 import json
 import sys
+import uuid
 
 import requests
 
@@ -52,7 +53,7 @@ def build(alert):
     return {
         "type": "wazuh",
         "source": "wazuh",
-        "sourceRef": str(alert.get("id") or alert.get("timestamp") or "unknown"),
+        "sourceRef": str(alert.get("id") or uuid.uuid4()),
         "title": f"[Wazuh L{level}] {rule.get('description', 'Security alert')}"[:500],
         "description": (f"Agent: {agent.get('name')} ({agent.get('ip')})\n\n"
                         f"```json\n{json.dumps(alert, indent=2)[:20000]}\n```"),
