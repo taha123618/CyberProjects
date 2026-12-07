@@ -1,0 +1,8 @@
+<ossec_config>
+  <active-response>
+    <command>firewall-drop</command>
+    <location>local</location>
+    <rules_id>100411</rules_id>
+    <timeout>300</timeout>
+  </active-response>
+</ossec_config>

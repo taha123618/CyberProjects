@@ -1,0 +1,11 @@
+# Enterprise SOC auditd baseline for external Linux hosts.
+-w /etc/passwd -p wa -k identity_tamper
+-w /etc/group -p wa -k identity_tamper
+-w /etc/shadow -p rwa -k shadow_access
+-w /etc/sudoers -p wa -k priv_esc_config
+-w /etc/sudoers.d/ -p wa -k priv_esc_config
+-w /etc/ssh/sshd_config -p wa -k sshd_config_change
+-w /home/ -p wa -k home_persistence
+-a always,exit -F arch=b64 -S execve -C uid!=euid -F euid=0 -k setuid_exec
+-a always,exit -F arch=b64 -S execve -F dir=/tmp -k volatile_exec
+-a always,exit -F arch=b64 -S execve -F dir=/dev/shm -k volatile_exec

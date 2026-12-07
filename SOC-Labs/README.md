@@ -12,6 +12,7 @@ Modular, Docker-based Security Operations Center (SOC) and Digital Forensics & I
 | 2 · Intermediate | **[Wazuh-labs/intermediate-lab](Wazuh-labs/intermediate-lab/README.md)** | Multi-endpoint correlation, custom rules (`100200`–`100242`), CDB IP lists, Nginx probing, plus Windows (Sysmon) & macOS targets | Wazuh `v4.14.7` + `wazuh-interm-web` (`nginx`) + `wazuh-interm-sensor` (`suricata`) + optional Win/macOS agents | `6 GB+` RAM | [intermediate-lab/README.md](Wazuh-labs/intermediate-lab/README.md) |
 | 3 · Advanced | **[Wazuh-labs/advanced-lab](Wazuh-labs/advanced-lab/README.md)** | Hash/IP IOC CDB matching, frequency rules, Python SOAR webhook, `firewall-drop` active response, plus Windows & macOS tracks | Wazuh `v4.14.7` + `wazuh-adv-target` + `wazuh-adv-soar` + `wazuh-adv-redteam` + optional Win/macOS agents | `6 GB+` RAM | [advanced-lab/README.md](Wazuh-labs/advanced-lab/README.md) |
 | 4 · Full Stack | **[soc-stack-lab](soc-stack-lab/README.md)** | Full detection, threat intel, case management, and live DFIR stack | Wazuh `v4.14.7`, Elastic Security & Filebeat `8.19.0`, Suricata `8.0.1` + `tcpdump` PCAP ring, TheHive `5.8`, MISP, Velociraptor `0.77.3` | `24–32 GB` RAM, `100 GB` disk (Linux recommended for host PCAP capture) | [soc-stack-lab/README.md](soc-stack-lab/README.md) |
+| 5 · Enterprise Hardened | **[enterprise-soc-lab](enterprise-soc-lab/README.md)** | Hardened Wazuh + mTLS SOAR + `authd` password + `auditd` + key-only SSH + pinned digests + Linux/Windows/macOS tracks | Wazuh `v4.14.7`, internal mTLS `wazuh-ent-soar`, `wazuh-ent-target`, `wazuh-ent-redteam`, external Win/macOS/Linux endpoints | `6 GB+` RAM | [enterprise-soc-lab/README.md](enterprise-soc-lab/README.md) |
 
 ## Progression Overview
 
@@ -20,6 +21,7 @@ flowchart LR
   L1["1. Beginner<br/>Wazuh-labs/beginner-lab"] --> L2["2. Intermediate<br/>Wazuh-labs/intermediate-lab<br/>(Nginx + CDB + 2 Targets)"]
   L2 --> L3["3. Advanced<br/>Wazuh-labs/advanced-lab<br/>(Hash IOCs + Webhook SOAR + Active Response)"]
   L3 --> L4["4. Full SOC Stack<br/>soc-stack-lab<br/>(Elastic + Suricata + TheHive + MISP + Velociraptor)"]
+  L4 --> L5["5. Enterprise Hardened<br/>enterprise-soc-lab<br/>(mTLS SOAR + authd + auditd + Cross-Platform)"]
 ```
 
 ## Quick Start
@@ -112,11 +114,12 @@ SOC-Labs/
 │   ├── beginner-lab/                 # Starter 4-container Wazuh + Ubuntu/Suricata lab
 │   ├── intermediate-lab/             # Multi-endpoint web + sensor lab with custom rules & CDB IPs
 │   └── advanced-lab/                 # Hash/IP IOC CDBs, custom SOAR webhook & firewall-drop active response
-└── soc-stack-lab/                    # Full Wazuh + Elastic + Suricata + TheHive + MISP + Velociraptor stack
+├── soc-stack-lab/                    # Full Wazuh + Elastic + Suricata + TheHive + MISP + Velociraptor stack
+└── enterprise-soc-lab/               # Standalone hardened Wazuh lab (mTLS SOAR, auditd, key-only SSH, cross-platform)
 ```
 
 ## Validation & Safety Notes
 
 - **Static & Compose validation**: Run `bash scripts/validate.sh` inside any lab directory to verify shell syntax, YAML/Compose configs, XML rules/templates, Python scripts, CDB lists, `.env` permissions/keys, and documentation links without starting containers.
 - **Credential & network hygiene**: All labs generate random secrets into gitignored `.env` files (`chmod 600`) and bind web UIs to `127.0.0.1`. Keep lab hosts on isolated networks and never expose management interfaces to untrusted networks.
-- **Authorized testing only**: Exercise scripts require explicit authorization flags (`WAZUH_LAB_AUTHORIZED`, `WAZUH_INTERM_AUTHORIZED`, `WAZUH_ADV_AUTHORIZED`, or `SOC_LAB_AUTHORIZED`) and should only be executed inside isolated VMs or containers you own.
+- **Authorized testing only**: Exercise scripts require explicit authorization flags (`WAZUH_LAB_AUTHORIZED`, `WAZUH_INTERM_AUTHORIZED`, `WAZUH_ADV_AUTHORIZED`, `WAZUH_ENT_AUTHORIZED`, or `SOC_LAB_AUTHORIZED`) and should only be executed inside isolated VMs or containers you own.

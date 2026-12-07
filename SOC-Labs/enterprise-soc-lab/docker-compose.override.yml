@@ -1,0 +1,9 @@
+services:
+  wazuh.manager:
+    networks:
+      - default
+      - enterprise-siem-internal
+
+networks:
+  enterprise-siem-internal:
+    external: true

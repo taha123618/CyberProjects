@@ -1,0 +1,21 @@
+<ossec_config>
+  <auth>
+    <disabled>no</disabled>
+    <port>1515</port>
+    <use_password>yes</use_password>
+    <force>
+      <enabled>no</enabled>
+    </force>
+  </auth>
+  <ruleset>
+    <list>etc/lists/ioc-ips</list>
+    <list>etc/lists/ioc-hashes</list>
+  </ruleset>
+  <integration>
+    <name>custom-mtls-webhook.py</name>
+    <hook_url>https://wazuh-ent-soar:8443/alerts</hook_url>
+    <api_key>read-from-secret-file</api_key>
+    <level>10</level>
+    <alert_format>json</alert_format>
+  </integration>
+</ossec_config>

@@ -1,0 +1,162 @@
+<group name="enterprise,linux,auditd,fim,">
+  <rule id="100400" level="10">
+    <if_group>audit</if_group>
+    <field name="audit.key">^volatile_exec$|^setuid_exec$</field>
+    <description>Enterprise SOC (Linux auditd): High-risk execution detected (key=$(audit.key), exe=$(audit.exe))</description>
+    <mitre><id>T1059.004</id></mitre>
+  </rule>
+
+  <rule id="100401" level="12">
+    <if_group>audit</if_group>
+    <field name="audit.key">^shadow_access$|^priv_esc_config$|^sshd_config_change$</field>
+    <description>Enterprise SOC (Linux auditd): Sensitive credential or privilege file accessed ($(audit.key))</description>
+    <mitre><id>T1003.008</id></mitre>
+  </rule>
+
+  <rule id="100402" level="10">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">^/etc/(sudoers|sudoers\.d/|ssh/sshd_config)</field>
+    <description>Enterprise SOC (Linux FIM): Privilege or SSH daemon policy modified ($(syscheck.path))</description>
+    <mitre><id>T1548.003</id></mitre>
+  </rule>
+
+  <rule id="100403" level="10">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">^(/tmp|/dev/shm)/.*\.(sh|py|elf|bin)$</field>
+    <description>Enterprise SOC (Linux FIM): Script or binary dropped in volatile directory ($(syscheck.path))</description>
+    <mitre><id>T1059.004</id></mitre>
+  </rule>
+
+  <rule id="100404" level="14">
+    <if_group>syscheck</if_group>
+    <list field="syscheck.sha256_after" lookup="match_key">etc/lists/ioc-hashes</list>
+    <description>Enterprise SOC CRITICAL: Known malicious SHA-256 hash detected ($(syscheck.path))</description>
+    <mitre><id>T1204</id></mitre>
+  </rule>
+
+  <rule id="100409" level="0">
+    <if_sid>100403</if_sid>
+    <field name="syscheck.path" type="pcre2">^/tmp/\.X11-unix/</field>
+    <description>Enterprise SOC Tuning: Suppress known benign temporary system socket path noise</description>
+  </rule>
+</group>
+
+<group name="enterprise,network,correlation,">
+  <rule id="100410" level="12">
+    <if_group>suricata</if_group>
+    <list field="dest_ip" lookup="address_match_key">etc/lists/ioc-ips</list>
+    <description>Enterprise SOC (NIDS): Outbound traffic to CDB IOC IP $(dest_ip)</description>
+    <mitre><id>T1071</id></mitre>
+  </rule>
+
+  <rule id="100411" level="12" frequency="5" timeframe="60">
+    <if_matched_sid>5710,5716</if_matched_sid>
+    <same_source_ip />
+    <description>Enterprise SOC: High-confidence SSH authentication brute-force burst from $(srcip)</description>
+    <mitre><id>T1110</id></mitre>
+  </rule>
+
+  <rule id="100412" level="13">
+    <if_sid>31100,31101,31108</if_sid>
+    <regex type="pcre2">(?i)(cmd=|/bin/sh|/bin/bash|curl(%20|\s)+http)</regex>
+    <description>Enterprise SOC CRITICAL: Web application command-injection probe</description>
+    <mitre><id>T1190</id></mitre>
+  </rule>
+</group>
+
+<group name="enterprise,windows,sysmon,">
+  <rule id="100420" level="14">
+    <if_sid>61612</if_sid>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)\\lsass\.exe$</field>
+    <field name="win.eventdata.grantedAccess" type="pcre2">(?i)^0x(1010|1410|1438|143a|1fffff)$</field>
+    <description>Enterprise SOC CRITICAL (Windows): Potential LSASS credential dumping by $(win.eventdata.sourceImage)</description>
+    <mitre><id>T1003.001</id></mitre>
+  </rule>
+
+  <rule id="100421" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\s-(e|ec|enc|encodedcommand)\s|iex\s*\(|downloadstring)</field>
+    <description>Enterprise SOC (Windows): Suspicious or encoded PowerShell execution</description>
+    <mitre><id>T1059.001</id></mitre>
+  </rule>
+
+  <rule id="100422" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)(certutil|mshta|rundll32)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(-urlcache|-split|javascript:|http://|https://)</field>
+    <description>Enterprise SOC (Windows): Suspicious LOLBin execution ($(win.eventdata.image))</description>
+    <mitre><id>T1218</id></mitre>
+  </rule>
+
+  <rule id="100423" level="11">
+    <if_sid>61615</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\Software\\Microsoft\\Windows\\CurrentVersion\\Run(Once)?\\</field>
+    <description>Enterprise SOC (Windows): Run/RunOnce registry persistence modified ($(win.eventdata.targetObject))</description>
+    <mitre><id>T1547.001</id></mitre>
+  </rule>
+
+  <rule id="100424" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
+    <description>Enterprise SOC (Windows): Scheduled task creation detected</description>
+    <mitre><id>T1053.005</id></mitre>
+  </rule>
+
+  <rule id="100425" level="12">
+    <if_sid>61605</if_sid>
+    <list field="win.eventdata.destinationIp" lookup="address_match_key">etc/lists/ioc-ips</list>
+    <description>Enterprise SOC (Windows): Sysmon outbound connection to CDB IOC IP $(win.eventdata.destinationIp)</description>
+    <mitre><id>T1071</id></mitre>
+  </rule>
+
+  <rule id="100426" level="11">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">(?i)\\Temp\\.*\.(ps1|bat|exe|vbs|js)$</field>
+    <description>Enterprise SOC (Windows): Script or binary dropped in Temp directory ($(syscheck.path))</description>
+    <mitre><id>T1059.001</id></mitre>
+  </rule>
+
+  <rule id="100429" level="0">
+    <if_sid>100420</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)^C:\\Windows\\System32\\svchost\.exe$</field>
+    <description>Enterprise SOC Tuning: Suppress known baseline system svchost access noise</description>
+  </rule>
+</group>
+
+<group name="enterprise,macos,">
+  <rule id="100430" level="11">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">^(/Users/Shared/|/Library/Application Support/).*\.(sh|py|scpt|dylib)$</field>
+    <description>Enterprise SOC (macOS): Script or library dropped in shared/support directory ($(syscheck.path))</description>
+    <mitre><id>T1059.002</id></mitre>
+  </rule>
+
+  <rule id="100431" level="12">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">^(/Library/LaunchAgents/|/Library/LaunchDaemons/|/Users/[^/]+/Library/LaunchAgents/).*\.plist$</field>
+    <description>Enterprise SOC (macOS): LaunchAgent/LaunchDaemon persistence modified ($(syscheck.path))</description>
+    <mitre><id>T1543.001</id></mitre>
+  </rule>
+
+  <rule id="100432" level="12" frequency="5" timeframe="60">
+    <if_group>authentication_failed</if_group>
+    <regex type="pcre2">(?i)(sudo:|authentication error|incorrect password|failed password)</regex>
+    <description>Enterprise SOC (macOS/Linux): High-frequency authentication failure burst</description>
+    <mitre><id>T1110</id></mitre>
+  </rule>
+
+  <rule id="100433" level="11">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">^/etc/sudoers(\.d/)?</field>
+    <description>Enterprise SOC (macOS): Sudoers privilege configuration modified ($(syscheck.path))</description>
+    <mitre><id>T1548.003</id></mitre>
+  </rule>
+
+  <rule id="100439" level="0">
+    <if_sid>100431</if_sid>
+    <field name="syscheck.path" type="pcre2">^/Library/LaunchDaemons/com\.wazuh\.agent\.plist$</field>
+    <description>Enterprise SOC Tuning: Suppress expected Wazuh agent LaunchDaemon installer plist</description>
+  </rule>
+</group>

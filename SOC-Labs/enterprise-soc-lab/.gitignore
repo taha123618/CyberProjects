@@ -1,0 +1,9 @@
+.env
+secrets/
+certs/
+backups/
+vendor/
+__pycache__/
+.pytest_cache/
+*.bak
+*.orig
