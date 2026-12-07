@@ -2,7 +2,7 @@
 
 The target container is an Ubuntu 22.04 endpoint and Suricata sensor. It joins
 Wazuh's external Compose network (`single-node_default`) and does not publish host ports. This project
-is separate from `SOC-Labs/soc-stack-lab/`.
+is separate from [soc-stack-lab](../../../soc-stack-lab/README.md).
 
 ## Start
 
@@ -32,7 +32,7 @@ Start the agent after installation:
 
 ## Configure monitoring
 
-After enrollment, run this from the `SOC-Labs/Wazuh-lab/` directory to configure `/etc`
+After enrollment, run this from the `SOC-Labs/Wazuh-labs/beginner-lab/` directory to configure `/etc`
 FIM (`<directories check_all="yes" realtime="yes">/etc</directories>`), SSH authentication logs, and Suricata `eve.json` ingestion:
 
 ```bash

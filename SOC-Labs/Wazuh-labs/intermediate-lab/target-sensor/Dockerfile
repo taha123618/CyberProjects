@@ -10,10 +10,12 @@ RUN apt-get update \
     && mkdir -p /run/sshd \
     && sed -i '/imklog/s/^/#/' /etc/rsyslog.conf
 
-COPY rules/wazuh-lab.rules /etc/suricata/wazuh-lab.rules
-COPY scripts/bootstrap.sh /usr/local/bin/wazuh-lab-bootstrap
-COPY scripts/run-exercises.sh /usr/local/bin/wazuh-lab-exercises
+COPY rules/intermediate-suricata.rules /etc/suricata/intermediate-suricata.rules
+COPY scripts/bootstrap.sh /usr/local/bin/wazuh-interm-sensor-bootstrap
 COPY sshd_config.d/wazuh-lab.conf /etc/ssh/sshd_config.d/99-wazuh-lab.conf
-RUN chmod 755 /usr/local/bin/wazuh-lab-bootstrap /usr/local/bin/wazuh-lab-exercises
+RUN chmod 755 /usr/local/bin/wazuh-interm-sensor-bootstrap
 
-CMD ["/usr/local/bin/wazuh-lab-bootstrap"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD test -f /tmp/wazuh-interm-sensor-ready
+
+CMD ["/usr/local/bin/wazuh-interm-sensor-bootstrap"]

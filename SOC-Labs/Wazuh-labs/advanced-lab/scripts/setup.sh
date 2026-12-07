@@ -256,5 +256,5 @@ path.write_text(text)
 PY
 
 touch "$W/.wazuh-lab-configured"
-echo "Wazuh-advanced-lab setup complete."
+echo "Wazuh advanced-lab setup complete."
 echo "Run: bash scripts/up.sh"

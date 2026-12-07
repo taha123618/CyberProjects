@@ -12,7 +12,7 @@ Complete [README.md](../README.md) setup, enroll both `wazuh-interm-web` and `wa
 
 ## Run All Exercises
 
-From `SOC-Labs/Wazuh-intermediate-lab/` (authorized lab environment only):
+From `SOC-Labs/Wazuh-labs/intermediate-lab/` (authorized lab environment only):
 
 ```sh
 WAZUH_INTERM_AUTHORIZED=I_OWN_THIS_LAB bash scripts/run-exercises.sh --yes

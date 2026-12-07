@@ -1,6 +1,6 @@
 # SOC Labs
 
-Modular, Docker-based Security Operations Center (SOC) and Digital Forensics & Incident Response (DFIR) home labs. Progress from a starter single-endpoint Wazuh lab through multi-endpoint custom detections, automated SOAR webhooks and active response, up to the full six-tool enterprise SOC stack.
+Modular, Docker-based Security Operations Center (SOC) and Digital Forensics & Incident Response (DFIR) home labs. Progress from the three-tier Wazuh labs under [Wazuh-labs/](Wazuh-labs/README.md) up to the full six-tool enterprise SOC stack.
 
 > All labs bind management UIs to `127.0.0.1` by default and share upstream `wazuh-docker` (`single-node`) host ports (`443`, `1514`, `1515`, `9200`, `55000`). Stop the active lab with `bash scripts/down.sh` before starting another.
 
@@ -8,26 +8,26 @@ Modular, Docker-based Security Operations Center (SOC) and Digital Forensics & I
 
 | Level | Lab | Focus | Core Stack | Recommended Resources | Guide |
 |---|---|---|---|---|---|
-| 1 · Starter | **[Wazuh-lab](Wazuh-lab/README.md)** | SIEM fundamentals, `/etc` FIM, SSH brute force & NIDS | Wazuh `v4.14.7` (Indexer, Manager, Dashboard) + Ubuntu `22.04` target (`sshd`, `rsyslogd`, Suricata) | `6 GB+` RAM | [Wazuh-lab/README.md](Wazuh-lab/README.md) |
-| 2 · Intermediate | **[Wazuh-intermediate-lab](Wazuh-intermediate-lab/README.md)** | Multi-endpoint correlation, custom rules (`100200`–`100221`), CDB IP lists, Nginx probing | Wazuh `v4.14.7` + `wazuh-interm-web` (`nginx`) + `wazuh-interm-sensor` (`suricata`) | `6 GB+` RAM | [Wazuh-intermediate-lab/README.md](Wazuh-intermediate-lab/README.md) |
-| 3 · Advanced | **[Wazuh-advanced-lab](Wazuh-advanced-lab/README.md)** | Hash/IP IOC CDB matching, frequency rules, custom Python SOAR webhook & `firewall-drop` active response | Wazuh `v4.14.7` + `wazuh-adv-target` (`nginx`, `suricata`, `iptables`) + `wazuh-adv-soar` (Python webhook) | `6 GB+` RAM | [Wazuh-advanced-lab/README.md](Wazuh-advanced-lab/README.md) |
+| 1 · Beginner | **[Wazuh-labs/beginner-lab](Wazuh-labs/beginner-lab/README.md)** | SIEM fundamentals, `/etc` FIM, SSH brute force & NIDS | Wazuh `v4.14.7` (Indexer, Manager, Dashboard) + Ubuntu `22.04` target (`sshd`, `rsyslogd`, Suricata) | `6 GB+` RAM | [beginner-lab/README.md](Wazuh-labs/beginner-lab/README.md) |
+| 2 · Intermediate | **[Wazuh-labs/intermediate-lab](Wazuh-labs/intermediate-lab/README.md)** | Multi-endpoint correlation, custom rules (`100200`–`100221`), CDB IP lists, Nginx probing | Wazuh `v4.14.7` + `wazuh-interm-web` (`nginx`) + `wazuh-interm-sensor` (`suricata`) | `6 GB+` RAM | [intermediate-lab/README.md](Wazuh-labs/intermediate-lab/README.md) |
+| 3 · Advanced | **[Wazuh-labs/advanced-lab](Wazuh-labs/advanced-lab/README.md)** | Hash/IP IOC CDB matching, frequency rules, custom Python SOAR webhook & `firewall-drop` active response | Wazuh `v4.14.7` + `wazuh-adv-target` (`nginx`, `suricata`, `iptables`) + `wazuh-adv-soar` (Python webhook) | `6 GB+` RAM | [advanced-lab/README.md](Wazuh-labs/advanced-lab/README.md) |
 | 4 · Full Stack | **[soc-stack-lab](soc-stack-lab/README.md)** | Full detection, threat intel, case management, and live DFIR stack | Wazuh `v4.14.7`, Elastic Security & Filebeat `8.19.0`, Suricata `8.0.1` + `tcpdump` PCAP ring, TheHive `5.8`, MISP, Velociraptor `0.77.3` | `24–32 GB` RAM, `100 GB` disk (Linux recommended for host PCAP capture) | [soc-stack-lab/README.md](soc-stack-lab/README.md) |
 
 ## Progression Overview
 
 ```mermaid
 flowchart LR
-  L1["1. Starter<br/>Wazuh-lab"] --> L2["2. Intermediate<br/>Wazuh-intermediate-lab<br/>(Nginx + CDB + 2 Targets)"]
-  L2 --> L3["3. Advanced<br/>Wazuh-advanced-lab<br/>(Hash IOCs + Webhook SOAR + Active Response)"]
+  L1["1. Beginner<br/>Wazuh-labs/beginner-lab"] --> L2["2. Intermediate<br/>Wazuh-labs/intermediate-lab<br/>(Nginx + CDB + 2 Targets)"]
+  L2 --> L3["3. Advanced<br/>Wazuh-labs/advanced-lab<br/>(Hash IOCs + Webhook SOAR + Active Response)"]
   L3 --> L4["4. Full SOC Stack<br/>soc-stack-lab<br/>(Elastic + Suricata + TheHive + MISP + Velociraptor)"]
 ```
 
 ## Quick Start
 
-### 1. Starter Lab (`Wazuh-lab/`)
+### 1. Beginner Lab (`Wazuh-labs/beginner-lab/`)
 
 ```sh
-cd SOC-Labs/Wazuh-lab
+cd SOC-Labs/Wazuh-labs/beginner-lab
 bash scripts/validate.sh
 bash scripts/setup.sh
 bash scripts/up.sh
@@ -40,12 +40,12 @@ bash scripts/configure-target-agent.sh
 docker exec wazuh-lab-target bash -lc 'WAZUH_LAB_AUTHORIZED=I_OWN_THIS_LAB /usr/local/bin/wazuh-lab-exercises'
 ```
 
-- Guides: [Wazuh-lab/README.md](Wazuh-lab/README.md) · [Wazuh-lab/lab-target/README.md](Wazuh-lab/lab-target/README.md)
+- Guides: [beginner-lab/README.md](Wazuh-labs/beginner-lab/README.md) · [beginner-lab/lab-target/README.md](Wazuh-labs/beginner-lab/lab-target/README.md)
 
-### 2. Intermediate Lab (`Wazuh-intermediate-lab/`)
+### 2. Intermediate Lab (`Wazuh-labs/intermediate-lab/`)
 
 ```sh
-cd SOC-Labs/Wazuh-intermediate-lab
+cd SOC-Labs/Wazuh-labs/intermediate-lab
 bash scripts/validate.sh
 bash scripts/setup.sh
 bash scripts/up.sh
@@ -58,12 +58,12 @@ bash scripts/configure-lab.sh
 WAZUH_INTERM_AUTHORIZED=I_OWN_THIS_LAB bash scripts/run-exercises.sh --yes
 ```
 
-- Guides: [Wazuh-intermediate-lab/README.md](Wazuh-intermediate-lab/README.md) · [Wazuh-intermediate-lab/exercises/README.md](Wazuh-intermediate-lab/exercises/README.md)
+- Guides: [intermediate-lab/README.md](Wazuh-labs/intermediate-lab/README.md) · [intermediate-lab/exercises/README.md](Wazuh-labs/intermediate-lab/exercises/README.md)
 
-### 3. Advanced Lab (`Wazuh-advanced-lab/`)
+### 3. Advanced Lab (`Wazuh-labs/advanced-lab/`)
 
 ```sh
-cd SOC-Labs/Wazuh-advanced-lab
+cd SOC-Labs/Wazuh-labs/advanced-lab
 bash scripts/validate.sh
 bash scripts/setup.sh
 bash scripts/up.sh
@@ -76,7 +76,7 @@ bash scripts/configure-lab.sh
 WAZUH_ADV_AUTHORIZED=I_OWN_THIS_LAB bash scripts/run-exercises.sh --yes
 ```
 
-- Guides: [Wazuh-advanced-lab/README.md](Wazuh-advanced-lab/README.md) · [Wazuh-advanced-lab/exercises/README.md](Wazuh-advanced-lab/exercises/README.md)
+- Guides: [advanced-lab/README.md](Wazuh-labs/advanced-lab/README.md) · [advanced-lab/exercises/README.md](Wazuh-labs/advanced-lab/exercises/README.md)
 
 ### 4. Full Enterprise Stack (`soc-stack-lab/`)
 
@@ -107,9 +107,11 @@ bash scripts/configure-wazuh.sh
 ```text
 SOC-Labs/
 ├── README.md
-├── Wazuh-lab/                        # Starter 4-container Wazuh + Ubuntu/Suricata lab
-├── Wazuh-intermediate-lab/           # Multi-endpoint web + sensor lab with custom rules & CDB IPs
-├── Wazuh-advanced-lab/               # Hash/IP IOC CDBs, custom SOAR webhook & firewall-drop active response
+├── Wazuh-labs/
+│   ├── README.md                     # 3-tier Wazuh lab progression guide
+│   ├── beginner-lab/                 # Starter 4-container Wazuh + Ubuntu/Suricata lab
+│   ├── intermediate-lab/             # Multi-endpoint web + sensor lab with custom rules & CDB IPs
+│   └── advanced-lab/                 # Hash/IP IOC CDBs, custom SOAR webhook & firewall-drop active response
 └── soc-stack-lab/                    # Full Wazuh + Elastic + Suricata + TheHive + MISP + Velociraptor stack
 ```
 

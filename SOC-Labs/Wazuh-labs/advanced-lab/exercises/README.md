@@ -14,7 +14,7 @@ Complete [README.md](../README.md) setup, enroll `wazuh-adv-target`, and run `ba
 
 ## Run All Exercises
 
-From `SOC-Labs/Wazuh-advanced-lab/` (authorized lab environment only):
+From `SOC-Labs/Wazuh-labs/advanced-lab/` (authorized lab environment only):
 
 ```sh
 WAZUH_ADV_AUTHORIZED=I_OWN_THIS_LAB bash scripts/run-exercises.sh --yes

@@ -49,7 +49,21 @@ check_env_example_keys() {
 
 check_no_path_drift() {
   local path="$1"
-  ! grep -qE "\bsoc-lab/" "$path"
+  ! grep -qE "(\bsoc-lab/|SOC-Labs/Wazuh-(lab|intermediate-lab|advanced-lab)(/|$|[[:space:]\`]))" "$path"
+}
+
+check_markdown_links() {
+  python3 - "$@" <<'PY'
+import re, sys
+from pathlib import Path
+
+for raw in sys.argv[1:]:
+    md = Path(raw)
+    for target in re.findall(r"\[[^\]]+\]\(([^)#]+)", md.read_text(encoding="utf-8")):
+        if target.startswith(("http://", "https://", "mailto:")):
+            continue
+        assert (md.parent / target).resolve().exists(), f"Missing link target {target} in {md}"
+PY
 }
 
 check_env_mode() {
@@ -128,6 +142,7 @@ check check_env_example_keys
 for path in README.md lab-target/README.md; do
   check check_no_path_drift "$path"
 done
+check check_markdown_links README.md lab-target/README.md
 
 for path in \
   .env.example \
@@ -151,8 +166,8 @@ for path in \
 done
 
 if [ "$fail" -eq 0 ]; then
-  echo "Wazuh-lab repository validation passed."
+  echo "Wazuh beginner-lab repository validation passed."
 else
-  echo "Wazuh-lab repository validation failed."
+  echo "Wazuh beginner-lab repository validation failed."
   exit 1
 fi

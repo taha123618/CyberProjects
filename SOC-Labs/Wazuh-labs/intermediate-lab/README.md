@@ -1,6 +1,6 @@
 # Wazuh Intermediate Lab
 
-A multi-endpoint intermediate Wazuh `v4.14.7` lab building on `SOC-Labs/Wazuh-lab/`. It adds custom detection rules, CDB threat-intel lists, Nginx web attack telemetry, and cross-container attack correlation across two monitored Ubuntu `22.04` endpoints.
+A multi-endpoint intermediate Wazuh `v4.14.7` lab building on [beginner-lab](../beginner-lab/README.md). It adds custom detection rules, CDB threat-intel lists, Nginx web attack telemetry, and cross-container attack correlation across two monitored Ubuntu `22.04` endpoints.
 
 ## Architecture
 
@@ -17,7 +17,7 @@ A multi-endpoint intermediate Wazuh `v4.14.7` lab building on `SOC-Labs/Wazuh-la
 ## Setup & Deployment
 
 ```sh
-cd SOC-Labs/Wazuh-intermediate-lab
+cd SOC-Labs/Wazuh-labs/intermediate-lab
 bash scripts/validate.sh
 bash scripts/setup.sh
 bash scripts/up.sh
@@ -36,3 +36,5 @@ bash scripts/up.sh
 ```sh
 bash scripts/down.sh
 ```
+
+Next tier: [Wazuh Advanced Lab](../advanced-lab/README.md).

@@ -1,6 +1,6 @@
 # Wazuh Advanced Lab
 
-An advanced Wazuh `v4.14.7` detection engineering, SOAR webhook integration, and automated active-response lab building on `SOC-Labs/Wazuh-lab/` and `SOC-Labs/Wazuh-intermediate-lab/`.
+An advanced Wazuh `v4.14.7` detection engineering, SOAR webhook integration, and automated active-response lab building on [beginner-lab](../beginner-lab/README.md) and [intermediate-lab](../intermediate-lab/README.md).
 
 ## Architecture
 
@@ -17,7 +17,7 @@ An advanced Wazuh `v4.14.7` detection engineering, SOAR webhook integration, and
 ## Setup & Deployment
 
 ```sh
-cd SOC-Labs/Wazuh-advanced-lab
+cd SOC-Labs/Wazuh-labs/advanced-lab
 bash scripts/validate.sh
 bash scripts/setup.sh
 bash scripts/up.sh
@@ -40,3 +40,5 @@ bash scripts/up.sh
 ```sh
 bash scripts/down.sh
 ```
+
+Next tier: [Enterprise SOC Stack (soc-stack-lab)](../../soc-stack-lab/README.md).

@@ -82,14 +82,18 @@ check_env_example_keys() {
   for key in \
     WAZUH_VERSION WAZUH_DASHBOARD_PORT WAZUH_MANAGER_PORT \
     WAZUH_REGISTRATION_PORT WAZUH_SYSLOG_PORT WAZUH_API_PORT \
-    INDEXER_PORT WAZUH_ADMIN_PASSWORD WAZUH_API_PASSWORD; do
+    INDEXER_PORT WAZUH_ADMIN_PASSWORD WAZUH_API_PASSWORD SOAR_WEBHOOK_TOKEN; do
     grep -qE "^${key}=" .env.example || return 1
   done
 }
 
+check_template_placeholder() {
+  grep -q "__SOAR_WEBHOOK_TOKEN__" wazuh/config/manager-advanced.xml.tpl
+}
+
 check_no_path_drift() {
   local path="$1"
-  ! grep -qE "\bsoc-lab/" "$path"
+  ! grep -qE "(\bsoc-lab/|SOC-Labs/Wazuh-(lab|intermediate-lab|advanced-lab)(/|$|[[:space:]\`]))" "$path"
 }
 
 check_env_mode() {
@@ -144,16 +148,22 @@ check_vendor_no_default_creds() {
   fi
 }
 
-for path in scripts/*.sh target-web/scripts/*.sh target-sensor/scripts/*.sh; do
+for path in scripts/*.sh target/scripts/*.sh; do
   check bash -n "$path"
 done
+
+check python3 -m py_compile soar-webhook/server.py
+check python3 -m py_compile wazuh/integrations/custom-webhook.py
 
 check validate_yaml docker-compose.yml
 check validate_yaml docker-compose.override.yml
 check docker compose --env-file .env.example -f docker-compose.yml config --quiet
-check validate_xml fragment wazuh/rules/intermediate_rules.xml
-check validate_xml document wazuh/config/manager-cdb.xml
-check validate_cdb wazuh/lists/malicious-ips
+check validate_xml fragment wazuh/rules/advanced_rules.xml
+check validate_xml document wazuh/config/manager-advanced.xml.tpl
+check validate_xml document wazuh/config/active-response.xml
+check validate_cdb wazuh/lists/ioc-ips
+check validate_cdb wazuh/lists/ioc-hashes
+check check_template_placeholder
 
 if [ -d vendor/wazuh-docker/single-node ]; then
   check check_vendor_certs
@@ -174,16 +184,18 @@ for path in \
   docker-compose.yml \
   docker-compose.override.yml \
   exercises/README.md \
-  target-web/Dockerfile \
-  target-web/scripts/bootstrap.sh \
-  target-web/sshd_config.d/wazuh-lab.conf \
-  target-sensor/Dockerfile \
-  target-sensor/rules/intermediate-suricata.rules \
-  target-sensor/scripts/bootstrap.sh \
-  target-sensor/sshd_config.d/wazuh-lab.conf \
-  wazuh/config/manager-cdb.xml \
-  wazuh/lists/malicious-ips \
-  wazuh/rules/intermediate_rules.xml \
+  soar-webhook/Dockerfile \
+  soar-webhook/server.py \
+  target/Dockerfile \
+  target/rules/advanced-suricata.rules \
+  target/scripts/bootstrap.sh \
+  target/sshd_config.d/wazuh-lab.conf \
+  wazuh/config/active-response.xml \
+  wazuh/config/manager-advanced.xml.tpl \
+  wazuh/integrations/custom-webhook.py \
+  wazuh/lists/ioc-hashes \
+  wazuh/lists/ioc-ips \
+  wazuh/rules/advanced_rules.xml \
   scripts/apply-indexer-security.sh \
   scripts/configure-lab.sh \
   scripts/down.sh \
@@ -195,8 +207,8 @@ for path in \
 done
 
 if [ "$fail" -eq 0 ]; then
-  echo "Wazuh-intermediate-lab repository validation passed."
+  echo "Wazuh advanced-lab repository validation passed."
 else
-  echo "Wazuh-intermediate-lab repository validation failed."
+  echo "Wazuh advanced-lab repository validation failed."
   exit 1
 fi

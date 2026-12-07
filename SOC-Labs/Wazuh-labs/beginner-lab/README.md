@@ -12,12 +12,12 @@ A separate, isolated four-container Wazuh 4.14 single-node lab (`wazuh.indexer`,
 ## Setup
 
 ```bash
-cd SOC-Labs/Wazuh-lab
+cd SOC-Labs/Wazuh-labs/beginner-lab
 bash scripts/setup.sh
 bash scripts/up.sh
 ```
 
-This lab is independent of `SOC-Labs/soc-stack-lab/`. Setup clones the official Wazuh Docker repository under `vendor/`, configures loopback-only host port bindings, and verifies certificate generation.
+This lab is independent of [soc-stack-lab](../../soc-stack-lab/README.md) and the other tiers in [Wazuh-labs](../README.md). Setup clones the official Wazuh Docker repository under `vendor/`, configures loopback-only host port bindings, and verifies certificate generation.
 Setup may run one-shot helper containers to generate certificates and the
 admin password hash; it does not start the persistent lab services. The first
 Wazuh start applies the generated indexer security configuration before
@@ -46,7 +46,7 @@ configure `/etc` FIM, read Suricata `eve.json`, and run:
 
 1. Finish setup and start all four containers (`wazuh.indexer`, `wazuh.manager`, `wazuh.dashboard`, `wazuh-lab-target`):
    ```sh
-   cd SOC-Labs/Wazuh-lab
+   cd SOC-Labs/Wazuh-labs/beginner-lab
    bash scripts/setup.sh
    bash scripts/up.sh
    ```
@@ -69,3 +69,5 @@ Stop the lab:
 ```bash
 bash scripts/down.sh
 ```
+
+Next tier: [Wazuh Intermediate Lab](../intermediate-lab/README.md).
