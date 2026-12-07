@@ -50,7 +50,7 @@ fi
 W=vendor/wazuh-docker/single-node
 cp wazuh/docker-compose.override.yml "$W/"
 printf 'SOC_ROOT=%s\n' "$ROOT" > "$W/.env"
-[ -d "$W/config/wazuh_indexer_ssl_certs" ] || (cd "$W" && docker compose -f generate-indexer-certs.yml run --rm generator)
+[ -s "$W/config/wazuh_indexer_ssl_certs/root-ca.pem" ] || (cd "$W" && docker compose -f generate-indexer-certs.yml run --rm generator)
 
 M=vendor/misp-docker
 cp misp/docker-compose.override.yml "$M/"

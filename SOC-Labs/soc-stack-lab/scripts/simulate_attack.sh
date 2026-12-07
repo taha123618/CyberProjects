@@ -16,6 +16,7 @@ fi
 }
 command -v curl >/dev/null || { echo "curl is required" >&2; exit 1; }
 command -v ssh >/dev/null || { echo "ssh is required" >&2; exit 1; }
+[ -d /etc/cron.d ] || { echo "Expected /etc/cron.d on a Linux lab VM." >&2; exit 1; }
 
 echo "[1/4] FIM: marker file in /etc/cron.d (comment only, runs nothing)"
 echo "# SOC lab test marker" | sudo tee "$MARK" >/dev/null

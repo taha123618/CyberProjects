@@ -5,7 +5,16 @@ services:
     container_name: soc-suricata
     network_mode: host
     cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
-    command: -i ${CAPTURE_IFACE} -s /rules/local.rules
+    environment:
+      - CAPTURE_IFACE=${CAPTURE_IFACE}
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >
+        if [ -s /var/lib/suricata/rules/suricata.rules ]; then
+          exec /docker-entrypoint.sh -i "$$CAPTURE_IFACE" -s /rules/local.rules;
+        else
+          exec /docker-entrypoint.sh -i "$$CAPTURE_IFACE" -S /rules/local.rules;
+        fi
     volumes:
       - ./logs:/var/log/suricata
       - ./local.rules:/rules/local.rules:ro
