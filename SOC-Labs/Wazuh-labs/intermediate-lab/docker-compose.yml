@@ -8,9 +8,6 @@ services:
     hostname: wazuh-interm-web
     tty: true
     stdin_open: true
-    cap_add:
-      - NET_ADMIN
-      - NET_RAW
     environment:
       WAZUH_MANAGER: wazuh.manager
       WAZUH_AGENT_NAME: wazuh-interm-web

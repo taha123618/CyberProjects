@@ -53,4 +53,6 @@ bash scripts/up.sh
 bash scripts/down.sh
 ```
 
+> If upgrading from an older checkout where `adv-soar-data` was previously created under `root`, remove that volume once (`docker volume rm wazuh-advanced-lab_adv-soar-data`) so non-root `wazuh-adv-soar` owns `/data`.
+
 Next tier: [Enterprise SOC Stack (soc-stack-lab)](../../soc-stack-lab/README.md).

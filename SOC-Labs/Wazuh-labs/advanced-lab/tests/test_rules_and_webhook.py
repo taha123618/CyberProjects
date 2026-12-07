@@ -1,7 +1,10 @@
 import importlib.util
-import json
 from http.server import ThreadingHTTPServer
+import json
+import os
 from pathlib import Path
+import re
+import sys
 import tempfile
 import threading
 import unittest
@@ -12,6 +15,7 @@ import xml.etree.ElementTree as ET
 
 LAB_DIR = Path(__file__).resolve().parents[1]
 INTERM_DIR = LAB_DIR.parent / "intermediate-lab"
+SOC_STACK_DIR = LAB_DIR.parents[1] / "soc-stack-lab"
 
 
 def _load_module(name, path):
@@ -22,12 +26,14 @@ def _load_module(name, path):
 
 
 class TestRulesHygiene(unittest.TestCase):
-    def test_rules_have_unique_ids_and_mitre_metadata(self):
+    def test_rules_have_unique_ids_valid_levels_and_compilable_pcre2(self):
         seen_ids = set()
-        for rule_file in (
-            INTERM_DIR / "wazuh" / "rules" / "intermediate_rules.xml",
-            LAB_DIR / "wazuh" / "rules" / "advanced_rules.xml",
-        ):
+        rule_files = [
+            (INTERM_DIR / "wazuh" / "rules" / "intermediate_rules.xml", True),
+            (LAB_DIR / "wazuh" / "rules" / "advanced_rules.xml", True),
+            (SOC_STACK_DIR / "wazuh" / "rules" / "local_rules.xml", False),
+        ]
+        for rule_file, require_mitre in rule_files:
             root = ET.fromstring(f"<root>{rule_file.read_text(encoding='utf-8')}</root>")
             rules = root.findall(".//rule")
             self.assertGreater(len(rules), 0, f"No rules in {rule_file}")
@@ -36,10 +42,16 @@ class TestRulesHygiene(unittest.TestCase):
                 self.assertTrue(rid and rid.isdigit(), f"Invalid rule id in {rule_file}: {rid}")
                 self.assertNotIn(rid, seen_ids, f"Duplicate rule id {rid}")
                 seen_ids.add(rid)
+                level = int(rule.attrib.get("level", "-1"))
+                self.assertTrue(0 <= level <= 15, f"Out-of-range level {level} on rule {rid}")
                 desc = rule.findtext("description")
                 self.assertTrue(desc and desc.strip(), f"Missing description on rule {rid}")
-                mitre_ids = [el.text.strip() for el in rule.findall("./mitre/id") if el.text]
-                self.assertGreater(len(mitre_ids), 0, f"Missing MITRE ID on rule {rid}")
+                if require_mitre:
+                    mitre_ids = [el.text.strip() for el in rule.findall("./mitre/id") if el.text]
+                    self.assertGreater(len(mitre_ids), 0, f"Missing MITRE ID on rule {rid}")
+                for pattern_el in (*rule.findall("./field"), *rule.findall("./regex")):
+                    if pattern_el.attrib.get("type") == "pcre2" and pattern_el.text:
+                        re.compile(pattern_el.text)
 
 
 class TestWebhookNormalization(unittest.TestCase):
@@ -100,20 +112,24 @@ class TestWebhookNormalization(unittest.TestCase):
         self.assertIn("Run\\Test", payload["observables"]["registry_key"])
 
 
-class TestSoarWebhookServer(unittest.TestCase):
-    def test_auth_security_headers_and_rotation(self):
+class TestSoarWebhookEndToEnd(unittest.TestCase):
+    def test_auth_error_cases_rotation_and_webhook_cli_roundtrip(self):
         soar = _load_module("soar_server", LAB_DIR / "soar-webhook" / "server.py")
+        webhook = _load_module("custom_webhook_e2e", LAB_DIR / "wazuh" / "integrations" / "custom-webhook.py")
         with tempfile.TemporaryDirectory() as td:
             log_file = Path(td) / "webhooks.jsonl"
             soar.LOG_PATH = log_file
             soar.TOKEN = "unit-test-secret-token"
-            soar.MAX_LOG_BYTES = 220
+            soar.MAX_LOG_BYTES = 260
 
             server = ThreadingHTTPServer(("127.0.0.1", 0), soar.Handler)
             port = server.server_address[1]
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
+            old_no_proxy = os.environ.get("NO_PROXY")
+            old_argv = sys.argv
             try:
+                os.environ["NO_PROXY"] = "127.0.0.1"
                 base = f"http://127.0.0.1:{port}"
                 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
                 with opener.open(f"{base}/health", timeout=3) as resp:
@@ -121,33 +137,40 @@ class TestSoarWebhookServer(unittest.TestCase):
                     self.assertEqual(resp.headers.get("X-Content-Type-Options"), "nosniff")
                     self.assertEqual(resp.headers.get("Cache-Control"), "no-store")
 
-                unauth_req = urllib.request.Request(
-                    f"{base}/alerts",
-                    data=b'{"rule":{"id":"100301"}}',
-                    headers={"Content-Type": "application/json", "Authorization": "Bearer wrong"},
-                    method="POST",
+                for path, headers, body, expected_code in (
+                    ("/unknown", {}, b"", 404),
+                    ("/alerts", {"Authorization": "Bearer wrong", "Content-Type": "application/json"}, b"{}", 401),
+                    ("/alerts", {"Authorization": "Bearer unit-test-secret-token", "Content-Type": "application/json"}, b"not-json", 400),
+                ):
+                    req = urllib.request.Request(f"{base}{path}", data=body, headers=headers, method="POST")
+                    with self.assertRaises(urllib.error.HTTPError) as ctx:
+                        opener.open(req, timeout=3)
+                    self.assertEqual(ctx.exception.code, expected_code)
+                    ctx.exception.close()
+
+                alert_path = Path(td) / "alert.json"
+                alert_path.write_text(
+                    json.dumps(
+                        {
+                            "id": "1700000000.9",
+                            "rule": {"id": "100301", "level": 14, "description": "IOC test"},
+                            "agent": {"id": "002", "name": "macos-host"},
+                            "syscheck": {"path": "/tmp/adv_ioc_payload.sh"},
+                        }
+                    ),
+                    encoding="utf-8",
                 )
-                with self.assertRaises(urllib.error.HTTPError) as ctx:
-                    opener.open(unauth_req, timeout=3)
-                self.assertEqual(ctx.exception.code, 401)
-                ctx.exception.close()
-
-                for idx in range(3):
-                    ok_req = urllib.request.Request(
-                        f"{base}/alerts",
-                        data=json.dumps({"seq": idx, "msg": "x" * 60}).encode("utf-8"),
-                        headers={
-                            "Content-Type": "application/json",
-                            "Authorization": "Bearer unit-test-secret-token",
-                        },
-                        method="POST",
-                    )
-                    with opener.open(ok_req, timeout=3) as resp:
-                        self.assertEqual(resp.status, 202)
-
+                sys.argv = ["custom-webhook.py", str(alert_path), "unit-test-secret-token", f"{base}/alerts"]
+                webhook.main()
+                webhook.main()
                 self.assertTrue(log_file.exists())
                 self.assertTrue(Path(f"{log_file}.1").exists(), "Expected size-based JSONL rotation")
             finally:
+                sys.argv = old_argv
+                if old_no_proxy is None:
+                    os.environ.pop("NO_PROXY", None)
+                else:
+                    os.environ["NO_PROXY"] = old_no_proxy
                 server.shutdown()
                 server.server_close()
 
