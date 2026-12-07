@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import ssl
 import subprocess
 import sys
@@ -95,6 +96,9 @@ class TestEnterpriseRulesAndRepoHygiene(unittest.TestCase):
                 self.assertIn("no-new-privileges:true", svc["security_opt"])
                 self.assertTrue(svc["read_only"])
                 self.assertIn("pids_limit", svc)
+                self.assertEqual(svc["mem_limit"], svc["memswap_limit"])
+                self.assertEqual(svc["logging"]["driver"], "json-file")
+            self.assertEqual(target["logging"]["driver"], "json-file")
             self.assertTrue(data["networks"]["enterprise-siem-internal"]["external"])
         except ImportError:
             self.assertIn("enterprise-siem-internal", text)
@@ -285,6 +289,37 @@ class TestEnterpriseObservablesAndMTLS(unittest.TestCase):
                         os.environ[k] = v
                 server.shutdown()
                 server.server_close()
+
+
+class TestBackupAndRestoreIntegrity(unittest.TestCase):
+    def test_backup_and_restore_rejects_tampering(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "lab"
+            shutil.copytree(LAB_DIR / "scripts", root / "scripts")
+            shutil.copytree(LAB_DIR / "wazuh", root / "wazuh")
+            (root / ".env").write_text("WAZUH_VERSION=v4.14.7\n", encoding="utf-8")
+            (root / "secrets").mkdir()
+            (root / "secrets" / "soar_token").write_text("secret123\n", encoding="utf-8")
+
+            subprocess.run(["bash", "scripts/backup.sh"], cwd=root, check=True, capture_output=True)
+            archives = list((root / "backups").glob("enterprise-soc-backup-*.tar.gz"))
+            self.assertEqual(len(archives), 1)
+            arch = archives[0]
+            manifest = Path(f"{arch}.sha256")
+            self.assertTrue(manifest.is_file())
+
+            # Remove secret and verify restore succeeds cleanly when SHA-256 matches
+            (root / "secrets" / "soar_token").unlink()
+            subprocess.run(["bash", "scripts/restore.sh", str(arch)], cwd=root, check=True, capture_output=True)
+            self.assertEqual((root / "secrets" / "soar_token").read_text(encoding="utf-8"), "secret123\n")
+
+            # Corrupt 1 byte in archive and assert restore fails closed
+            raw = bytearray(arch.read_bytes())
+            raw[0] ^= 0xFF
+            arch.write_bytes(bytes(raw))
+            bad = subprocess.run(["bash", "scripts/restore.sh", str(arch)], cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("mismatch", bad.stderr.lower())
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
     <disabled>no</disabled>
     <port>1515</port>
     <use_password>yes</use_password>
+    <ciphers>HIGH:!ADH:!EXP:!MD5:!RC4:!3DES:!CAMELLIA:@STRENGTH</ciphers>
     <force>
       <enabled>no</enabled>
     </force>

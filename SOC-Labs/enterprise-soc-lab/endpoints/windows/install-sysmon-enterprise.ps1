@@ -1,4 +1,9 @@
 # Run as Administrator on a Windows endpoint enrolled with the Wazuh agent.
+param(
+  [string]$ExpectedSysmonZipSha256 = "",
+  [string]$ExpectedConfigSha256 = ""
+)
+
 $ErrorActionPreference = "Stop"
 $confItem = Get-Item "C:\Program Files (x86)\ossec-agent\ossec.conf", "C:\Program Files\ossec-agent\ossec.conf" -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $confItem) {
@@ -10,8 +15,20 @@ $conf = $confItem.FullName
 New-Item -ItemType Directory -Force -Path C:\Sysmon | Out-Null
 Set-Location C:\Sysmon
 Invoke-WebRequest "https://download.sysinternals.com/files/Sysmon.zip" -OutFile Sysmon.zip -UseBasicParsing
+if ($ExpectedSysmonZipSha256) {
+  $actualZipHash = (Get-FileHash -Path Sysmon.zip -Algorithm SHA256).Hash
+  if ($actualZipHash -ne $ExpectedSysmonZipSha256.ToUpperInvariant()) {
+    throw "Sysmon.zip SHA-256 mismatch: expected $ExpectedSysmonZipSha256, got $actualZipHash."
+  }
+}
 Expand-Archive Sysmon.zip -DestinationPath . -Force
 Invoke-WebRequest "https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml" -OutFile sysmonconfig.xml -UseBasicParsing
+if ($ExpectedConfigSha256) {
+  $actualCfgHash = (Get-FileHash -Path sysmonconfig.xml -Algorithm SHA256).Hash
+  if ($actualCfgHash -ne $ExpectedConfigSha256.ToUpperInvariant()) {
+    throw "sysmonconfig.xml SHA-256 mismatch: expected $ExpectedConfigSha256, got $actualCfgHash."
+  }
+}
 [xml]$sysmonCfg = Get-Content -Path sysmonconfig.xml -Raw
 if (-not $sysmonCfg.Sysmon) {
   throw "Downloaded sysmonconfig.xml is not a valid Sysmon XML configuration."

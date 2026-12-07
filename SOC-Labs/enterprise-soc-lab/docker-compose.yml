@@ -26,7 +26,13 @@ services:
       - no-new-privileges:true
     pids_limit: 256
     mem_limit: 1024m
+    memswap_limit: 1024m
     cpus: 1.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     environment:
       WAZUH_MANAGER: wazuh.manager
       WAZUH_AGENT_NAME: wazuh-ent-target
@@ -52,7 +58,13 @@ services:
     read_only: true
     pids_limit: 64
     mem_limit: 256m
+    memswap_limit: 256m
     cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=32m
     environment:
@@ -82,7 +94,13 @@ services:
     read_only: true
     pids_limit: 64
     mem_limit: 128m
+    memswap_limit: 128m
     cpus: 0.25
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=32m
       - /home/redteam/.ssh:rw,noexec,nosuid,size=8m

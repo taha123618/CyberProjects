@@ -1,0 +1,44 @@
+name: SOC-Labs Security Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "SOC-Labs/**"
+      - ".github/workflows/soc-labs-ci.yml"
+  pull_request:
+    paths:
+      - "SOC-Labs/**"
+      - ".github/workflows/soc-labs-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-labs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python3 -m pip install --no-cache-dir pyyaml
+
+      - name: Validate Wazuh beginner-lab
+        run: (cd SOC-Labs/Wazuh-labs/beginner-lab && bash scripts/validate.sh)
+
+      - name: Validate Wazuh intermediate-lab
+        run: (cd SOC-Labs/Wazuh-labs/intermediate-lab && bash scripts/validate.sh)
+
+      - name: Validate Wazuh advanced-lab
+        run: (cd SOC-Labs/Wazuh-labs/advanced-lab && bash scripts/validate.sh)
+
+      - name: Validate Enterprise SOC lab
+        run: (cd SOC-Labs/enterprise-soc-lab && bash scripts/validate.sh)
+
+      - name: Validate SOC stack lab
+        run: (cd SOC-Labs/soc-stack-lab && bash scripts/validate.sh)

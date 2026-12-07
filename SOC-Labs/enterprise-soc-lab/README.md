@@ -38,8 +38,8 @@ bash scripts/up.sh
 4. **Optional Cross-Platform Endpoints**:
    - **External Linux VM**: `sudo bash endpoints/linux/configure-linux-enterprise.sh`
    - **macOS (Docker host via `127.0.0.1`)**: `sudo bash endpoints/macos/configure-macos-enterprise.sh`
-   - **Windows VM (set `WAZUH_AGENT_BIND_IP` in `.env` before `setup.sh`, supply `WAZUH_REGISTRATION_PASSWORD` during agent install)**: run elevated PowerShell `.\endpoints\windows\install-sysmon-enterprise.ps1`
-5. Run exercises per [exercises/README.md](exercises/README.md) and test encrypted/restricted backups with `bash scripts/backup.sh`.
+   - **Windows VM (set `WAZUH_AGENT_BIND_IP` in `.env` before `setup.sh`, supply `WAZUH_REGISTRATION_PASSWORD` during agent install)**: run elevated PowerShell `.\endpoints\windows\install-sysmon-enterprise.ps1` (supports optional `-ExpectedSysmonZipSha256` and `-ExpectedConfigSha256` flags for deterministic pinning)
+5. Verify runtime segmentation, PKI, and container health with `bash scripts/healthcheck.sh`, run exercises per [exercises/README.md](exercises/README.md), and manage SHA-256 verified backups with `bash scripts/backup.sh` and `bash scripts/restore.sh <archive>`.
 
 ## Stop the Lab
 

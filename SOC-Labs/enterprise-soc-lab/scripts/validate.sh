@@ -87,6 +87,35 @@ check_secret_hygiene() {
     grep -q "https://wazuh-ent-soar:8443/alerts" wazuh/config/manager-enterprise.xml.tpl
 }
 
+check_ssh_hardening() {
+  grep -qE '^PasswordAuthentication no$' target/sshd_config.d/enterprise-sshd.conf &&
+    grep -qE '^PermitRootLogin no$' target/sshd_config.d/enterprise-sshd.conf &&
+    grep -qE '^PubkeyAuthentication yes$' target/sshd_config.d/enterprise-sshd.conf
+}
+
+check_compose_security_posture() {
+  python3 - <<'PY'
+from pathlib import Path
+
+try:
+    import yaml
+except ImportError:
+    raise SystemExit(0)
+
+data = yaml.safe_load(Path("docker-compose.yml").read_text(encoding="utf-8"))
+for name, svc in data["services"].items():
+    assert "ports" not in svc, f"Unexpected host port publish in {name}"
+    assert "no-new-privileges:true" in svc.get("security_opt", []), f"Missing no-new-privileges on {name}"
+    assert "ALL" in svc.get("cap_drop", []), f"Missing cap_drop ALL on {name}"
+    assert svc.get("pids_limit"), f"Missing pids_limit on {name}"
+    assert svc.get("mem_limit") and svc.get("memswap_limit"), f"Missing mem/swap limits on {name}"
+    assert svc.get("logging", {}).get("driver") == "json-file", f"Missing json-file logging on {name}"
+for name in ("ent-soar", "ent-redteam"):
+    assert data["services"][name].get("read_only") is True, f"{name} must use read_only rootfs"
+assert data["services"]["ent-soar"]["networks"] == ["enterprise-siem-internal"]
+PY
+}
+
 check_env_example_keys() {
   local key
   for key in \
@@ -179,9 +208,12 @@ check python3 -m unittest discover -s tests -p 'test_*.py'
 
 check validate_yaml docker-compose.yml
 check validate_yaml docker-compose.override.yml
+check validate_yaml ../../.github/workflows/soc-labs-ci.yml
 check validate_compose --env-file .env.example -f docker-compose.yml config --quiet
 check check_pinned_digests
 check check_secret_hygiene
+check check_ssh_hardening
+check check_compose_security_posture
 check validate_xml fragment wazuh/rules/enterprise_rules.xml
 check validate_xml document wazuh/config/manager-enterprise.xml.tpl
 check validate_xml document wazuh/config/active-response.xml
@@ -231,6 +263,8 @@ for path in \
   scripts/backup.sh \
   scripts/configure-lab.sh \
   scripts/down.sh \
+  scripts/healthcheck.sh \
+  scripts/restore.sh \
   scripts/run-exercises.sh \
   scripts/setup.sh \
   scripts/up.sh \

@@ -3,6 +3,25 @@ services:
     networks:
       - default
       - enterprise-siem-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  wazuh.indexer:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  wazuh.dashboard:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
 networks:
   enterprise-siem-internal:
