@@ -20,11 +20,11 @@ command -v ssh >/dev/null || { echo "ssh is required" >&2; exit 1; }
 echo "[1/4] FIM: marker file in /etc/cron.d (comment only, runs nothing)"
 echo "# SOC lab test marker" | sudo tee "$MARK" >/dev/null
 echo "[2/4] Suricata test signature"
-curl -s -m 5 http://testmynids.org/uid/index.html >/dev/null || true
+curl -s -m 5 -A "soc-lab-nids-test" http://testmynids.org/uid/index.html >/dev/null || true
 echo "[3/4] Connection attempt to MISP test IP (documentation range)"
 curl -s -m 3 http://198.51.100.42/ >/dev/null || true
 echo "[4/4] Failed SSH logins against localhost"
 for i in $(seq 1 10); do
-  ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=2 invalid_user@localhost true 2>/dev/null || true
+  ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=2 invalid_user@localhost true 2>/dev/null || true
 done
 echo "Done. Clean up with: sudo rm -f $MARK (or $0 --cleanup)"

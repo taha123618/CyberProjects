@@ -24,7 +24,7 @@ SOC_LAB_AUTHORIZED=I_OWN_THIS_LAB bash simulate_attack.sh --yes
 
 The script runs four benign checks:
 1. `[1/4]` FIM: creates `/etc/cron.d/soc_lab_test` containing only a comment (`# SOC lab test marker`).
-2. `[2/4]` Suricata test signature: `curl -s -m 5 http://testmynids.org/uid/index.html`.
+2. `[2/4]` Suricata test signature: `curl -s -m 5 -A "soc-lab-nids-test" http://testmynids.org/uid/index.html`.
 3. `[3/4]` MISP test IP: `curl -s -m 3 http://198.51.100.42/` (RFC 5737 documentation IP).
 4. `[4/4]` Brute force: 10 failed `ssh` attempts to `invalid_user@localhost`.
 
@@ -35,7 +35,7 @@ The script runs four benign checks:
 | Test step | Where to check | Expected detection |
 |---|---|---|
 | `[1/4]` FIM | Wazuh Dashboard (`https://localhost`) | `syscheck` alert for `/etc/cron.d/soc_lab_test` added (requires `linux-agent-snippet.xml`) |
-| `[2/4]` IDS | Wazuh & `SOC-Labs/soc-stack-lab/suricata/logs/eve.json` | Suricata alert for `testmynids.org` (`uid=0(root)`) |
+| `[2/4]` IDS | Wazuh & `SOC-Labs/soc-stack-lab/suricata/logs/eve.json` | Suricata alert `sid:1000002` (`LAB NIDS exercise HTTP test signature` from `suricata/local.rules`, or ET `testmynids.org` rule if enabled) |
 | `[3/4]` IDS | Wazuh & `suricata/logs/eve.json` | Custom Suricata rule `sid:1000001` (`LAB purple-team test IP contacted` from `suricata/local.rules`) |
 | `[4/4]` Brute force | Wazuh Dashboard | `sshd` invalid user / authentication failure alerts (requires `sshd` running on the VM) |
 
