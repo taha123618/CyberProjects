@@ -1,9 +1,10 @@
 # Run as Administrator on a Windows endpoint with the Wazuh agent installed.
 $ErrorActionPreference = "Stop"
-$conf = "C:\Program Files (x86)\ossec-agent\ossec.conf"
-if (-not (Test-Path $conf)) {
-  throw "Wazuh agent configuration not found at $conf. Install the Wazuh agent first."
+$confItem = Get-Item "C:\Program Files (x86)\ossec-agent\ossec.conf", "C:\Program Files\ossec-agent\ossec.conf" -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $confItem) {
+  throw "Wazuh agent configuration (ossec.conf) not found. Install the Wazuh agent first."
 }
+$conf = $confItem.FullName
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 New-Item -ItemType Directory -Force -Path C:\Sysmon | Out-Null
@@ -14,7 +15,8 @@ Expand-Archive Sysmon.zip -DestinationPath . -Force
 # and Event ID 10 (ProcessAccess targeting lsass.exe) required by rules 100330-100333.
 Invoke-WebRequest "https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml" -OutFile sysmonconfig.xml -UseBasicParsing
 
-$sysmonExe = switch ($env:PROCESSOR_ARCHITECTURE) {
+$arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
+$sysmonExe = switch ($arch) {
   "ARM64" { ".\Sysmon64a.exe" }
   "AMD64" { ".\Sysmon64.exe" }
   default { ".\Sysmon.exe" }
