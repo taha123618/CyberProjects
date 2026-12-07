@@ -1,0 +1,55 @@
+name: wazuh-intermediate-lab
+
+services:
+  interm-web:
+    build:
+      context: ./target-web
+    container_name: wazuh-interm-web
+    hostname: wazuh-interm-web
+    tty: true
+    stdin_open: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      WAZUH_MANAGER: wazuh.manager
+      WAZUH_AGENT_NAME: wazuh-interm-web
+    volumes:
+      - web-agent-var:/var/ossec
+      - web-agent-etc:/var/ossec/etc
+    networks:
+      - single-node_default
+    restart: unless-stopped
+
+  interm-sensor:
+    build:
+      context: ./target-sensor
+    container_name: wazuh-interm-sensor
+    hostname: wazuh-interm-sensor
+    tty: true
+    stdin_open: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      WAZUH_MANAGER: wazuh.manager
+      WAZUH_AGENT_NAME: wazuh-interm-sensor
+      SURICATA_INTERFACE: eth0
+    volumes:
+      - sensor-agent-var:/var/ossec
+      - sensor-agent-etc:/var/ossec/etc
+      - sensor-suricata-logs:/var/log/suricata
+    networks:
+      - single-node_default
+    restart: unless-stopped
+
+volumes:
+  web-agent-var:
+  web-agent-etc:
+  sensor-agent-var:
+  sensor-agent-etc:
+  sensor-suricata-logs:
+
+networks:
+  single-node_default:
+    external: true

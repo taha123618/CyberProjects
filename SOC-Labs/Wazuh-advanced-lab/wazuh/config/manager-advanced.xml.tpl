@@ -1,0 +1,13 @@
+<ossec_config>
+  <ruleset>
+    <list>etc/lists/ioc-ips</list>
+    <list>etc/lists/ioc-hashes</list>
+  </ruleset>
+  <integration>
+    <name>custom-webhook.py</name>
+    <hook_url>http://wazuh-adv-soar:8080/alerts</hook_url>
+    <api_key>__SOAR_WEBHOOK_TOKEN__</api_key>
+    <level>10</level>
+    <alert_format>json</alert_format>
+  </integration>
+</ossec_config>

@@ -1,0 +1,48 @@
+name: wazuh-advanced-lab
+
+services:
+  adv-target:
+    build:
+      context: ./target
+    container_name: wazuh-adv-target
+    hostname: wazuh-adv-target
+    tty: true
+    stdin_open: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      WAZUH_MANAGER: wazuh.manager
+      WAZUH_AGENT_NAME: wazuh-adv-target
+      SURICATA_INTERFACE: eth0
+    volumes:
+      - adv-agent-var:/var/ossec
+      - adv-agent-etc:/var/ossec/etc
+      - adv-suricata-logs:/var/log/suricata
+    networks:
+      - single-node_default
+    restart: unless-stopped
+
+  adv-soar:
+    build:
+      context: ./soar-webhook
+    container_name: wazuh-adv-soar
+    hostname: wazuh-adv-soar
+    environment:
+      SOAR_WEBHOOK_TOKEN: ${SOAR_WEBHOOK_TOKEN}
+      SOAR_LOG_FILE: /data/webhooks.jsonl
+    volumes:
+      - adv-soar-data:/data
+    networks:
+      - single-node_default
+    restart: unless-stopped
+
+volumes:
+  adv-agent-var:
+  adv-agent-etc:
+  adv-suricata-logs:
+  adv-soar-data:
+
+networks:
+  single-node_default:
+    external: true

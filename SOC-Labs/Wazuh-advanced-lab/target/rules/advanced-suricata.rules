@@ -1,0 +1,3 @@
+alert ip any any -> 198.51.100.42 any (msg:"Wazuh-adv C2 IOC IP contacted"; sid:1002001; rev:1;)
+alert ip any any -> 203.0.113.99 any (msg:"Wazuh-adv secondary IOC IP contacted"; sid:1002002; rev:1;)
+alert http any any -> any any (msg:"Wazuh-adv NIDS exercise HTTP signature"; flow:established,to_server; content:"wazuh-adv-nids-test"; sid:1002003; rev:1;)

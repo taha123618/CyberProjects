@@ -1,0 +1,38 @@
+<group name="advanced,fim,malware,">
+  <rule id="100300" level="10">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">^(/tmp|/dev/shm)/.*\.(sh|py|elf|bin)$</field>
+    <description>Advanced Lab: Executable or script dropped in volatile directory ($(syscheck.path))</description>
+    <mitre><id>T1059.004</id></mitre>
+  </rule>
+
+  <rule id="100301" level="14">
+    <if_group>syscheck</if_group>
+    <list field="syscheck.sha256_after" lookup="match_key">etc/lists/ioc-hashes</list>
+    <description>Advanced Lab CRITICAL: Known malicious SHA-256 hash detected ($(syscheck.path))</description>
+    <mitre><id>T1204</id></mitre>
+  </rule>
+</group>
+
+<group name="advanced,threat_intel,correlation,">
+  <rule id="100310" level="12">
+    <if_group>suricata</if_group>
+    <list field="data.dest_ip" lookup="address_match_key">etc/lists/ioc-ips</list>
+    <description>Advanced Lab: Traffic to CDB-listed IOC IP $(data.dest_ip)</description>
+    <mitre><id>T1071</id></mitre>
+  </rule>
+
+  <rule id="100311" level="12" frequency="5" timeframe="60">
+    <if_matched_sid>5710</if_matched_sid>
+    <same_source_ip />
+    <description>Advanced Lab: High-confidence SSH brute-force burst from $(srcip)</description>
+    <mitre><id>T1110</id></mitre>
+  </rule>
+
+  <rule id="100320" level="13">
+    <if_sid>31100,31101</if_sid>
+    <regex type="pcre2">(?i)(cmd=|/bin/sh|/bin/bash|curl(%20|\s)+http)</regex>
+    <description>Advanced Lab CRITICAL: Suspected web command-injection probe</description>
+    <mitre><id>T1190</id></mitre>
+  </rule>
+</group>

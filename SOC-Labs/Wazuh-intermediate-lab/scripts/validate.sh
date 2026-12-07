@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+fail=0
+check() {
+  if "$@"; then
+    echo "PASS $*"
+  else
+    echo "FAIL $*"
+    fail=1
+  fi
+}
+
+validate_yaml() {
+  local path="$1"
+  if python3 -c "import yaml" >/dev/null 2>&1; then
+    python3 - "$path" <<'PY'
+import sys, yaml
+with open(sys.argv[1], "r", encoding="utf-8") as fh:
+    yaml.safe_load(fh)
+PY
+  elif command -v ruby >/dev/null 2>&1; then
+    ruby -ryaml -e '
+      src = File.read(ARGV[0])
+      if YAML.method(:safe_load).parameters.any? { |_, name| name == :aliases }
+        YAML.safe_load(src, aliases: true)
+      else
+        YAML.safe_load(src)
+      end
+    ' "$path"
+  else
+    echo "Neither PyYAML nor ruby is available to validate YAML: $path" >&2
+    return 1
+  fi
+}
+
+validate_xml() {
+  local mode="$1"
+  local path="$2"
+  python3 - "$mode" "$path" <<'PY'
+import sys, xml.etree.ElementTree as ET
+from pathlib import Path
+
+mode, path = sys.argv[1], Path(sys.argv[2])
+if mode == "fragment":
+    ET.fromstring("<root>" + path.read_text(encoding="utf-8") + "</root>")
+else:
+    ET.parse(path)
+PY
+}
+
+validate_cdb() {
+  python3 - "$1" <<'PY'
+import sys
+from pathlib import Path
+lines = [l.strip() for l in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
+assert lines, "CDB list is empty"
+for line in lines:
+    assert ":" in line and line.split(":", 1)[0] and line.split(":", 1)[1], f"Invalid CDB line: {line}"
+PY
+}
+
+check_env_example_keys() {
+  local key
+  for key in \
+    WAZUH_VERSION WAZUH_DASHBOARD_PORT WAZUH_MANAGER_PORT \
+    WAZUH_REGISTRATION_PORT WAZUH_SYSLOG_PORT WAZUH_API_PORT \
+    INDEXER_PORT WAZUH_ADMIN_PASSWORD WAZUH_API_PASSWORD; do
+    grep -qE "^${key}=" .env.example || return 1
+  done
+}
+
+check_no_path_drift() {
+  local path="$1"
+  ! grep -qE "\bsoc-lab/" "$path"
+}
+
+check_env_mode() {
+  if [ -f .env ] && grep -q '^WAZUH_ADMIN_PASSWORD=' .env &&
+     ! grep -q '^WAZUH_ADMIN_PASSWORD=$' .env; then
+    local env_mode
+    env_mode=$(stat -f '%Lp' .env 2>/dev/null || stat -c '%a' .env)
+    [ "$env_mode" = 600 ] || {
+      echo ".env must have mode 600 (found $env_mode)." >&2
+      return 1
+    }
+  fi
+}
+
+check_vendor_certs() {
+  local cert_dir="vendor/wazuh-docker/single-node/config/wazuh_indexer_ssl_certs"
+  local cert
+  for cert in root-ca.pem admin.pem admin-key.pem wazuh.manager.pem \
+    wazuh.manager-key.pem wazuh.indexer.pem wazuh.indexer-key.pem \
+    wazuh.dashboard.pem wazuh.dashboard-key.pem root-ca-manager.pem; do
+    test -s "$cert_dir/$cert" || return 1
+  done
+  openssl verify -CAfile "$cert_dir/root-ca.pem" \
+    "$cert_dir/admin.pem" "$cert_dir/wazuh.manager.pem" \
+    "$cert_dir/wazuh.indexer.pem" "$cert_dir/wazuh.dashboard.pem" \
+    "$cert_dir/root-ca-manager.pem" >/dev/null
+}
+
+check_vendor_loopback_ports() {
+  (
+    cd vendor/wazuh-docker/single-node
+    docker compose config --format json | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+ports = [p for service in data["services"].values() for p in service.get("ports", [])]
+if not ports:
+    raise SystemExit("No Wazuh ports were configured")
+for port in ports:
+    if port.get("host_ip") != "127.0.0.1":
+        raise SystemExit(f"Non-loopback host binding: {port}")
+'
+  )
+}
+
+check_vendor_no_default_creds() {
+  if [ -f vendor/wazuh-docker/single-node/.wazuh-lab-configured ]; then
+    if grep -Fq 'SecretPassword' vendor/wazuh-docker/single-node/docker-compose.yml ||
+       grep -Fq 'MyS3cr37P450r.*-' vendor/wazuh-docker/single-node/docker-compose.yml ||
+       grep -Fq 'MyS3cr37P450r.*-' vendor/wazuh-docker/single-node/config/wazuh_dashboard/wazuh.yml; then
+      return 1
+    fi
+  fi
+}
+
+for path in scripts/*.sh target-web/scripts/*.sh target-sensor/scripts/*.sh; do
+  check bash -n "$path"
+done
+
+check validate_yaml docker-compose.yml
+check validate_yaml docker-compose.override.yml
+check docker compose --env-file .env.example -f docker-compose.yml config --quiet
+check validate_xml fragment wazuh/rules/intermediate_rules.xml
+check validate_xml document wazuh/config/manager-cdb.xml
+check validate_cdb wazuh/lists/malicious-ips
+
+if [ -d vendor/wazuh-docker/single-node ]; then
+  check check_vendor_certs
+  check check_vendor_loopback_ports
+  check check_vendor_no_default_creds
+fi
+
+check check_env_mode
+check check_env_example_keys
+check check_no_path_drift README.md
+check check_no_path_drift exercises/README.md
+
+for path in \
+  .env.example \
+  .gitignore \
+  README.md \
+  docker-compose.yml \
+  docker-compose.override.yml \
+  exercises/README.md \
+  target-web/Dockerfile \
+  target-web/scripts/bootstrap.sh \
+  target-web/sshd_config.d/wazuh-lab.conf \
+  target-sensor/Dockerfile \
+  target-sensor/rules/intermediate-suricata.rules \
+  target-sensor/scripts/bootstrap.sh \
+  target-sensor/sshd_config.d/wazuh-lab.conf \
+  wazuh/config/manager-cdb.xml \
+  wazuh/lists/malicious-ips \
+  wazuh/rules/intermediate_rules.xml \
+  scripts/apply-indexer-security.sh \
+  scripts/configure-lab.sh \
+  scripts/down.sh \
+  scripts/run-exercises.sh \
+  scripts/setup.sh \
+  scripts/up.sh \
+  scripts/validate.sh; do
+  check test -f "$path"
+done
+
+if [ "$fail" -eq 0 ]; then
+  echo "Wazuh-intermediate-lab repository validation passed."
+else
+  echo "Wazuh-intermediate-lab repository validation failed."
+  exit 1
+fi

@@ -1,40 +1,30 @@
 # SOC Labs
 
-Modular, Docker-based Security Operations Center (SOC) and Digital Forensics & Incident Response (DFIR) home labs. Choose the lightweight four-container Wazuh starter lab or the full six-tool enterprise SOC stack.
+Modular, Docker-based Security Operations Center (SOC) and Digital Forensics & Incident Response (DFIR) home labs. Progress from a starter single-endpoint Wazuh lab through multi-endpoint custom detections, automated SOAR webhooks and active response, up to the full six-tool enterprise SOC stack.
 
-> Both labs bind management UIs to `127.0.0.1` by default and share upstream `wazuh-docker` (`single-node`) host ports (`443`, `1514`, `1515`, `9200`, `55000`). Stop one lab with `bash scripts/down.sh` before starting the other.
+> All labs bind management UIs to `127.0.0.1` by default and share upstream `wazuh-docker` (`single-node`) host ports (`443`, `1514`, `1515`, `9200`, `55000`). Stop the active lab with `bash scripts/down.sh` before starting another.
 
 ## Labs at a Glance
 
-| Lab | Purpose | Core Stack | Recommended Resources | Guide |
-|---|---|---|---|---|
-| **[Wazuh-lab](Wazuh-lab/README.md)** | Focused SIEM, FIM, and NIDS starter lab | Wazuh `v4.14.7` (Indexer, Manager, Dashboard) + Ubuntu `22.04` target (`sshd`, `rsyslogd`, Suricata `6.0.4`, Wazuh agent) | `6 GB+` RAM | [Wazuh-lab/README.md](Wazuh-lab/README.md) |
-| **[soc-stack-lab](soc-stack-lab/README.md)** | Full detection, threat intel, case management, and live DFIR stack | Wazuh `v4.14.7`, Elastic Security & Filebeat `8.19.0`, Suricata `8.0.1` + `tcpdump` PCAP ring, TheHive `5.8` + Cassandra `4.1`, MISP, Velociraptor `0.77.3` | `24–32 GB` RAM, `100 GB` disk (Linux recommended for host packet capture) | [soc-stack-lab/README.md](soc-stack-lab/README.md) |
+| Level | Lab | Focus | Core Stack | Recommended Resources | Guide |
+|---|---|---|---|---|---|
+| 1 · Starter | **[Wazuh-lab](Wazuh-lab/README.md)** | SIEM fundamentals, `/etc` FIM, SSH brute force & NIDS | Wazuh `v4.14.7` (Indexer, Manager, Dashboard) + Ubuntu `22.04` target (`sshd`, `rsyslogd`, Suricata) | `6 GB+` RAM | [Wazuh-lab/README.md](Wazuh-lab/README.md) |
+| 2 · Intermediate | **[Wazuh-intermediate-lab](Wazuh-intermediate-lab/README.md)** | Multi-endpoint correlation, custom rules (`100200`–`100221`), CDB IP lists, Nginx probing | Wazuh `v4.14.7` + `wazuh-interm-web` (`nginx`) + `wazuh-interm-sensor` (`suricata`) | `6 GB+` RAM | [Wazuh-intermediate-lab/README.md](Wazuh-intermediate-lab/README.md) |
+| 3 · Advanced | **[Wazuh-advanced-lab](Wazuh-advanced-lab/README.md)** | Hash/IP IOC CDB matching, frequency rules, custom Python SOAR webhook & `firewall-drop` active response | Wazuh `v4.14.7` + `wazuh-adv-target` (`nginx`, `suricata`, `iptables`) + `wazuh-adv-soar` (Python webhook) | `6 GB+` RAM | [Wazuh-advanced-lab/README.md](Wazuh-advanced-lab/README.md) |
+| 4 · Full Stack | **[soc-stack-lab](soc-stack-lab/README.md)** | Full detection, threat intel, case management, and live DFIR stack | Wazuh `v4.14.7`, Elastic Security & Filebeat `8.19.0`, Suricata `8.0.1` + `tcpdump` PCAP ring, TheHive `5.8`, MISP, Velociraptor `0.77.3` | `24–32 GB` RAM, `100 GB` disk (Linux recommended for host PCAP capture) | [soc-stack-lab/README.md](soc-stack-lab/README.md) |
 
 ## Progression Overview
 
 ```mermaid
 flowchart LR
-  subgraph L1["1. Starter Lab (Wazuh-lab/)"]
-    W1[Wazuh Single-Node] <--> T1[Ubuntu Target + Suricata]
-  end
-
-  subgraph L2["2. Full SOC & DFIR Stack (soc-stack-lab/)"]
-    E[Endpoints] -->|Wazuh Agent| W2[Wazuh Manager]
-    E -->|Velociraptor Client| V[Velociraptor]
-    S[Suricata + tcpdump PCAPs] -->|eve.json| W2
-    W2 <-->|custom-misp.py| M[MISP]
-    W2 -->|level 10+ / custom-thehive.py| H[TheHive 5]
-    W2 --> F[Filebeat] --> K[Elasticsearch / Kibana]
-    S --> F
-  end
-
-  L1 -. "Scale up to full TI, IR & DFIR" .-> L2
+  L1["1. Starter<br/>Wazuh-lab"] --> L2["2. Intermediate<br/>Wazuh-intermediate-lab<br/>(Nginx + CDB + 2 Targets)"]
+  L2 --> L3["3. Advanced<br/>Wazuh-advanced-lab<br/>(Hash IOCs + Webhook SOAR + Active Response)"]
+  L3 --> L4["4. Full SOC Stack<br/>soc-stack-lab<br/>(Elastic + Suricata + TheHive + MISP + Velociraptor)"]
 ```
 
 ## Quick Start
 
-### Option A: Starter Lab (`Wazuh-lab/`)
+### 1. Starter Lab (`Wazuh-lab/`)
 
 ```sh
 cd SOC-Labs/Wazuh-lab
@@ -43,16 +33,52 @@ bash scripts/setup.sh
 bash scripts/up.sh
 ```
 
-Then enroll `wazuh-lab-target` from `https://127.0.0.1` (server `wazuh.manager`), configure monitoring, and run the three detection exercises (SSH brute force, real-time `/etc` FIM, and Suricata NIDS):
+Enroll `wazuh-lab-target` from `https://127.0.0.1` (server `wazuh.manager`), then configure monitoring and run the exercises:
 
 ```sh
 bash scripts/configure-target-agent.sh
 docker exec wazuh-lab-target bash -lc 'WAZUH_LAB_AUTHORIZED=I_OWN_THIS_LAB /usr/local/bin/wazuh-lab-exercises'
 ```
 
-- Detailed instructions: [Wazuh-lab/README.md](Wazuh-lab/README.md) · [Wazuh-lab/lab-target/README.md](Wazuh-lab/lab-target/README.md)
+- Guides: [Wazuh-lab/README.md](Wazuh-lab/README.md) · [Wazuh-lab/lab-target/README.md](Wazuh-lab/lab-target/README.md)
 
-### Option B: Full Enterprise Stack (`soc-stack-lab/`)
+### 2. Intermediate Lab (`Wazuh-intermediate-lab/`)
+
+```sh
+cd SOC-Labs/Wazuh-intermediate-lab
+bash scripts/validate.sh
+bash scripts/setup.sh
+bash scripts/up.sh
+```
+
+Enroll `wazuh-interm-web` and `wazuh-interm-sensor` from `https://127.0.0.1`, then apply custom rules/CDB lists and run the exercises:
+
+```sh
+bash scripts/configure-lab.sh
+WAZUH_INTERM_AUTHORIZED=I_OWN_THIS_LAB bash scripts/run-exercises.sh --yes
+```
+
+- Guides: [Wazuh-intermediate-lab/README.md](Wazuh-intermediate-lab/README.md) · [Wazuh-intermediate-lab/exercises/README.md](Wazuh-intermediate-lab/exercises/README.md)
+
+### 3. Advanced Lab (`Wazuh-advanced-lab/`)
+
+```sh
+cd SOC-Labs/Wazuh-advanced-lab
+bash scripts/validate.sh
+bash scripts/setup.sh
+bash scripts/up.sh
+```
+
+Enroll `wazuh-adv-target` from `https://127.0.0.1`, then install IOC lists, custom rules, SOAR webhook integration (plus optional `--active-response`), and run the exercises:
+
+```sh
+bash scripts/configure-lab.sh
+WAZUH_ADV_AUTHORIZED=I_OWN_THIS_LAB bash scripts/run-exercises.sh --yes
+```
+
+- Guides: [Wazuh-advanced-lab/README.md](Wazuh-advanced-lab/README.md) · [Wazuh-advanced-lab/exercises/README.md](Wazuh-advanced-lab/exercises/README.md)
+
+### 4. Full Enterprise Stack (`soc-stack-lab/`)
 
 ```sh
 cd SOC-Labs/soc-stack-lab
@@ -81,27 +107,14 @@ bash scripts/configure-wazuh.sh
 ```text
 SOC-Labs/
 ├── README.md
-├── Wazuh-lab/
-│   ├── README.md
-│   ├── docker-compose.yml              # Ubuntu 22.04 target + Suricata container
-│   ├── docker-compose.override.yml     # Wazuh Manager network attachment
-│   ├── lab-target/                     # Dockerfile, bootstrap, sshd config, Suricata rules, exercises
-│   └── scripts/                        # setup, up, down, apply-indexer-security, configure-target-agent, validate
-└── soc-stack-lab/
-    ├── README.md
-    ├── docs/                           # Architecture, integrations, hunting, dashboard, and report docs
-    ├── elastic/                        # Elasticsearch, Kibana, and Filebeat (8.19.0)
-    ├── endpoints/                      # Linux Wazuh snippet and Windows Sysmon installer
-    ├── misp/                           # Compose override for pinned MISP/misp-docker
-    ├── scripts/                        # setup, up, down, configure-wazuh, simulate_attack, validate
-    ├── suricata/                       # Suricata 8.0.1, local.rules, and netshoot tcpdump PCAP ring
-    ├── thehive/                        # TheHive 5.8, Cassandra 4.1, and Elasticsearch index
-    ├── velociraptor/                   # Velociraptor server 0.77.3
-    └── wazuh/                          # Compose override, custom rules, MISP/TheHive integrations, active response
+├── Wazuh-lab/                        # Starter 4-container Wazuh + Ubuntu/Suricata lab
+├── Wazuh-intermediate-lab/           # Multi-endpoint web + sensor lab with custom rules & CDB IPs
+├── Wazuh-advanced-lab/               # Hash/IP IOC CDBs, custom SOAR webhook & firewall-drop active response
+└── soc-stack-lab/                    # Full Wazuh + Elastic + Suricata + TheHive + MISP + Velociraptor stack
 ```
 
 ## Validation & Safety Notes
 
-- **Static & Compose validation**: Run `bash scripts/validate.sh` inside either lab directory to verify shell syntax, YAML/Compose configs, XML rules/templates, Python integrations, `.env` permissions/keys, and documentation links without starting containers.
-- **Credential & network hygiene**: Both labs generate strong random secrets into gitignored `.env` files (`chmod 600`) and bind web UIs to `127.0.0.1`. Keep lab hosts on isolated networks and never expose management interfaces to untrusted networks.
-- **Authorized testing only**: Simulation scripts require explicit authorization flags (`WAZUH_LAB_AUTHORIZED=I_OWN_THIS_LAB` or `SOC_LAB_AUTHORIZED=I_OWN_THIS_LAB`) and should only be executed inside VMs or containers you own.
+- **Static & Compose validation**: Run `bash scripts/validate.sh` inside any lab directory to verify shell syntax, YAML/Compose configs, XML rules/templates, Python scripts, CDB lists, `.env` permissions/keys, and documentation links without starting containers.
+- **Credential & network hygiene**: All labs generate random secrets into gitignored `.env` files (`chmod 600`) and bind web UIs to `127.0.0.1`. Keep lab hosts on isolated networks and never expose management interfaces to untrusted networks.
+- **Authorized testing only**: Exercise scripts require explicit authorization flags (`WAZUH_LAB_AUTHORIZED`, `WAZUH_INTERM_AUTHORIZED`, `WAZUH_ADV_AUTHORIZED`, or `SOC_LAB_AUTHORIZED`) and should only be executed inside isolated VMs or containers you own.

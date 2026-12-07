@@ -1,0 +1,5 @@
+<ossec_config>
+  <ruleset>
+    <list>etc/lists/malicious-ips</list>
+  </ruleset>
+</ossec_config>
