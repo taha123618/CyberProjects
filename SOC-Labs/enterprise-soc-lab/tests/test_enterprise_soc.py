@@ -64,6 +64,14 @@ class TestEnterpriseRulesAndRepoHygiene(unittest.TestCase):
         for suppress_id in ("100409", "100429", "100439"):
             self.assertEqual(ent_levels.get(suppress_id), 0, f"Missing level=0 tuning rule {suppress_id}")
 
+    def test_root_readme_markdown_links(self):
+        root_md = LAB_DIR.parent / "README.md"
+        text = root_md.read_text(encoding="utf-8")
+        for target in re.findall(r"\[[^\]]+\]\(([^)#]+)", text):
+            if target.startswith(("http://", "https://", "mailto:")):
+                continue
+            self.assertTrue((root_md.parent / target).resolve().exists(), f"Broken link {target} in {root_md}")
+
     def test_benign_ioc_hash_matches_cdb_list(self):
         payload = "# Wazuh enterprise lab benign IOC test payload\n"
         digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()

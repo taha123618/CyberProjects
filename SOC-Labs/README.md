@@ -104,6 +104,24 @@ bash scripts/configure-wazuh.sh
   - [Wireshark display filter cheat sheet](soc-stack-lab/docs/wireshark.md)
   - [Incident report template](soc-stack-lab/docs/incident-report-template.md)
 
+### 5. Enterprise Hardened Lab (`enterprise-soc-lab/`)
+
+```sh
+cd SOC-Labs/enterprise-soc-lab
+bash scripts/validate.sh
+bash scripts/setup.sh
+bash scripts/up.sh
+```
+
+Enroll `wazuh-ent-target` from `https://127.0.0.1` using `WAZUH_REGISTRATION_PASSWORD` from `.env`, install the enterprise rules (`100400`–`100439`), internal mTLS PKI, `authd.pass`, and `auditd` telemetry, then run the exercises:
+
+```sh
+bash scripts/configure-lab.sh
+WAZUH_ENT_AUTHORIZED=I_OWN_THIS_LAB bash scripts/run-exercises.sh --yes
+```
+
+- Guides: [enterprise-soc-lab/README.md](enterprise-soc-lab/README.md) · [architecture-and-hardening.md](enterprise-soc-lab/docs/architecture-and-hardening.md) · [exercises/README.md](enterprise-soc-lab/exercises/README.md)
+
 ## Repository Structure
 
 ```text
