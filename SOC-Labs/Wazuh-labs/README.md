@@ -9,8 +9,8 @@ Three progressive, isolated Wazuh `v4.14.7` Docker labs under `SOC-Labs/Wazuh-la
 | Tier | Lab | Focus | Containers Added | Guide |
 |---|---|---|---|---|
 | 1 · Beginner | **[beginner-lab](beginner-lab/README.md)** | Single-node SIEM basics, `/etc` real-time FIM, SSH brute force, and Suricata `eve.json` alerts | `wazuh-lab-target` (`sshd`, `rsyslogd`, Suricata, Wazuh agent) | [beginner-lab/README.md](beginner-lab/README.md) |
-| 2 · Intermediate | **[intermediate-lab](intermediate-lab/README.md)** | Multi-endpoint correlation, custom rules (`100200`–`100221`), CDB IP lists, and Nginx web probes | `wazuh-interm-web` (`nginx`), `wazuh-interm-sensor` (`suricata`) | [intermediate-lab/README.md](intermediate-lab/README.md) |
-| 3 · Advanced | **[advanced-lab](advanced-lab/README.md)** | SHA-256/IP IOC CDB matching, frequency rules, custom Python SOAR webhook, and opt-in `firewall-drop` active response | `wazuh-adv-target` (`nginx`, `suricata`, `iptables`), `wazuh-adv-soar` (Python webhook) | [advanced-lab/README.md](advanced-lab/README.md) |
+| 2 · Intermediate | **[intermediate-lab](intermediate-lab/README.md)** | Multi-endpoint correlation, custom rules (`100200`–`100242`), CDB IP lists, Nginx probes, plus optional Windows (Sysmon) & macOS targets | `wazuh-interm-web` (`nginx`), `wazuh-interm-sensor` (`suricata`), optional Win/macOS agents | [intermediate-lab/README.md](intermediate-lab/README.md) |
+| 3 · Advanced | **[advanced-lab](advanced-lab/README.md)** | SHA-256/IP IOC CDB matching, frequency rules, Python SOAR webhook, active response, plus optional Windows (Sysmon/LOLBins) & macOS tracks | `wazuh-adv-target` (`nginx`, `suricata`, `iptables`), `wazuh-adv-soar` (Python webhook), optional Win/macOS agents | [advanced-lab/README.md](advanced-lab/README.md) |
 
 ## Progression Architecture
 

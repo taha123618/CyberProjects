@@ -82,7 +82,7 @@ check_env_example_keys() {
   for key in \
     WAZUH_VERSION WAZUH_DASHBOARD_PORT WAZUH_MANAGER_PORT \
     WAZUH_REGISTRATION_PORT WAZUH_SYSLOG_PORT WAZUH_API_PORT \
-    INDEXER_PORT WAZUH_ADMIN_PASSWORD WAZUH_API_PASSWORD; do
+    INDEXER_PORT WAZUH_AGENT_BIND_IP WAZUH_ADMIN_PASSWORD WAZUH_API_PASSWORD; do
     grep -qE "^${key}=" .env.example || return 1
   done
 }
@@ -123,13 +123,24 @@ check_vendor_loopback_ports() {
     cd vendor/wazuh-docker/single-node
     docker compose config --format json | python3 -c '
 import json, sys
+from pathlib import Path
+
+agent_bind = "127.0.0.1"
+env_file = Path(".env")
+if env_file.exists():
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        if line.startswith("WAZUH_AGENT_BIND_IP=") and line.split("=", 1)[1].strip():
+            agent_bind = line.split("=", 1)[1].strip()
+
 data = json.load(sys.stdin)
 ports = [p for service in data["services"].values() for p in service.get("ports", [])]
 if not ports:
     raise SystemExit("No Wazuh ports were configured")
 for port in ports:
-    if port.get("host_ip") != "127.0.0.1":
-        raise SystemExit(f"Non-loopback host binding: {port}")
+    target = port.get("target")
+    expected = agent_bind if target in (1514, 1515) else "127.0.0.1"
+    if port.get("host_ip") != expected:
+        raise SystemExit(f"Unexpected host binding for port {target}: {port} (expected {expected})")
 '
   )
 }
@@ -144,7 +155,7 @@ check_vendor_no_default_creds() {
   fi
 }
 
-for path in scripts/*.sh target-web/scripts/*.sh target-sensor/scripts/*.sh; do
+for path in scripts/*.sh target-web/scripts/*.sh target-sensor/scripts/*.sh endpoints/macos/*.sh; do
   check bash -n "$path"
 done
 
@@ -174,6 +185,10 @@ for path in \
   docker-compose.yml \
   docker-compose.override.yml \
   exercises/README.md \
+  endpoints/windows/install-sysmon.ps1 \
+  endpoints/windows/run-windows-exercises.ps1 \
+  endpoints/macos/configure-macos-agent.sh \
+  endpoints/macos/run-macos-exercises.sh \
   target-web/Dockerfile \
   target-web/scripts/bootstrap.sh \
   target-web/sshd_config.d/wazuh-lab.conf \

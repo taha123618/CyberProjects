@@ -51,7 +51,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     *) echo "Invalid .env entry: $line" >&2; exit 1 ;;
   esac
   case "$key" in
-    WAZUH_VERSION|WAZUH_DASHBOARD_PORT|WAZUH_MANAGER_PORT|WAZUH_REGISTRATION_PORT|WAZUH_SYSLOG_PORT|WAZUH_API_PORT|INDEXER_PORT|WAZUH_ADMIN_PASSWORD|WAZUH_API_PASSWORD) ;;
+    WAZUH_VERSION|WAZUH_AGENT_BIND_IP|WAZUH_DASHBOARD_PORT|WAZUH_MANAGER_PORT|WAZUH_REGISTRATION_PORT|WAZUH_SYSLOG_PORT|WAZUH_API_PORT|INDEXER_PORT|WAZUH_ADMIN_PASSWORD|WAZUH_API_PASSWORD) ;;
     *) echo "Unsupported setting in .env: $key" >&2; exit 1 ;;
   esac
   if { [ "$key" = WAZUH_ADMIN_PASSWORD ] || [ "$key" = WAZUH_API_PASSWORD ]; } && [ -z "$value" ]; then
@@ -84,6 +84,11 @@ if [[ ! "$WAZUH_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "WAZUH_VERSION must be a version tag such as v4.14.7" >&2
   exit 1
 fi
+WAZUH_AGENT_BIND_IP="${WAZUH_AGENT_BIND_IP:-127.0.0.1}"
+python3 - "$WAZUH_AGENT_BIND_IP" <<'PY'
+import ipaddress, sys
+ipaddress.IPv4Address(sys.argv[1])
+PY
 for port in "$WAZUH_DASHBOARD_PORT" "$WAZUH_MANAGER_PORT" \
   "$WAZUH_REGISTRATION_PORT" "$WAZUH_SYSLOG_PORT" "$WAZUH_API_PORT" "$INDEXER_PORT"; do
   case "$port" in
@@ -133,6 +138,7 @@ fi
 W=vendor/wazuh-docker/single-node
 cp docker-compose.override.yml "$W/docker-compose.override.yml"
 cat > "$W/.env" <<EOF
+WAZUH_AGENT_BIND_IP=${WAZUH_AGENT_BIND_IP}
 WAZUH_MANAGER_PORT=${WAZUH_MANAGER_PORT}
 WAZUH_REGISTRATION_PORT=${WAZUH_REGISTRATION_PORT}
 WAZUH_SYSLOG_PORT=${WAZUH_SYSLOG_PORT}
@@ -151,17 +157,20 @@ import sys
 compose = Path(sys.argv[1])
 text = compose.read_text()
 ports = {
-    '"1514:1514"': '"127.0.0.1:${WAZUH_MANAGER_PORT:-1514}:1514"',
-    '"1515:1515"': '"127.0.0.1:${WAZUH_REGISTRATION_PORT:-1515}:1515"',
-    '"514:514/udp"': '"127.0.0.1:${WAZUH_SYSLOG_PORT:-514}:514/udp"',
-    '"55000:55000"': '"127.0.0.1:${WAZUH_API_PORT:-55000}:55000"',
-    '"9200:9200"': '"127.0.0.1:${INDEXER_PORT:-9200}:9200"',
-    '443:5601': '"127.0.0.1:${WAZUH_DASHBOARD_PORT:-443}:5601"',
+    ('"1514:1514"', '"127.0.0.1:${WAZUH_MANAGER_PORT:-1514}:1514"'): '"${WAZUH_AGENT_BIND_IP:-127.0.0.1}:${WAZUH_MANAGER_PORT:-1514}:1514"',
+    ('"1515:1515"', '"127.0.0.1:${WAZUH_REGISTRATION_PORT:-1515}:1515"'): '"${WAZUH_AGENT_BIND_IP:-127.0.0.1}:${WAZUH_REGISTRATION_PORT:-1515}:1515"',
+    ('"514:514/udp"',): '"127.0.0.1:${WAZUH_SYSLOG_PORT:-514}:514/udp"',
+    ('"55000:55000"',): '"127.0.0.1:${WAZUH_API_PORT:-55000}:55000"',
+    ('"9200:9200"',): '"127.0.0.1:${INDEXER_PORT:-9200}:9200"',
+    ('443:5601',): '"127.0.0.1:${WAZUH_DASHBOARD_PORT:-443}:5601"',
 }
-for source, replacement in ports.items():
-    if source not in text and replacement not in text:
-        raise SystemExit(f"Expected upstream port entry not found: {source}")
-    text = text.replace(source, replacement)
+for sources, replacement in ports.items():
+    if replacement in text:
+        continue
+    matched = next((s for s in sources if s in text), None)
+    if matched is None:
+        raise SystemExit(f"Expected upstream port entry not found: {sources[0]}")
+    text = text.replace(matched, replacement)
 compose.write_text(text)
 PY
 

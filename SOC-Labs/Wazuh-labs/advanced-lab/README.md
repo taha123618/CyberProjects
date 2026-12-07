@@ -1,12 +1,14 @@
 # Wazuh Advanced Lab
 
-An advanced Wazuh `v4.14.7` detection engineering, SOAR webhook integration, and automated active-response lab building on [beginner-lab](../beginner-lab/README.md) and [intermediate-lab](../intermediate-lab/README.md).
+An advanced Wazuh `v4.14.7` cross-platform detection engineering, SOAR webhook integration, and automated active-response lab building on [beginner-lab](../beginner-lab/README.md) and [intermediate-lab](../intermediate-lab/README.md). Covers Linux (`wazuh-adv-target`), **Windows** (Sysmon ProcessAccess LSASS, LOLBins, `Temp` FIM, Scheduled Tasks, NetworkConnect CDB IP), and **macOS** (Unified Log, `/tmp` SHA-256 CDB match, `/Users/Shared` drops, LaunchAgents/Daemons FIM).
 
 ## Architecture
 
-- **Wazuh Indexer, Manager, and Dashboard (`v4.14.7`)**: Core SIEM stack bound strictly to `127.0.0.1`.
+- **Wazuh Indexer, Manager, and Dashboard (`v4.14.7`)**: Core SIEM stack bound strictly to `127.0.0.1` (`443`, `514`, `9200`, `55000`); agent ingestion/enrollment ports (`1514`, `1515`) default to `127.0.0.1` and are configurable via `WAZUH_AGENT_BIND_IP` for LAN VMs.
 - **`wazuh-adv-target`**: Ubuntu `22.04` endpoint running `nginx`, `sshd`, `rsyslogd`, `suricata`, `iptables`, and the Wazuh agent.
 - **`wazuh-adv-soar`**: Internal Python SOAR webhook receiver (`http://wazuh-adv-soar:8080/alerts`, zero host ports published) that validates bearer tokens and records incoming Level 10+ alerts to `/data/webhooks.jsonl`.
+- **Native macOS Endpoint (optional, Docker host)**: Native macOS Wazuh agent enrolling via `127.0.0.1` using [configure-macos-agent.sh](endpoints/macos/configure-macos-agent.sh).
+- **Windows Endpoint / VM (optional, LAN/Bridge)**: Native Windows Wazuh MSI agent + Sysmon + `Temp` real-time FIM configured via [install-sysmon.ps1](endpoints/windows/install-sysmon.ps1).
 
 ## Requirements
 
@@ -25,7 +27,7 @@ bash scripts/up.sh
 
 1. Open `https://127.0.0.1` (`admin` / `WAZUH_ADMIN_PASSWORD` from `.env`).
 2. Under **Endpoints -> Deploy new agent**, enroll `wazuh-adv-target` (selecting `DEB amd64` or `arm64`, server `wazuh.manager`), and start `/var/ossec/bin/wazuh-control start` inside `wazuh-adv-target`.
-3. Install CDB IOC lists (`ioc-ips`, `ioc-hashes`), custom rules (`100300`–`100320`), `custom-webhook.py`, and target monitoring:
+3. Install CDB IOC lists (`ioc-ips`, `ioc-hashes`), custom rules (`100300`–`100342`), `custom-webhook.py`, and target monitoring:
    ```sh
    bash scripts/configure-lab.sh
    ```
@@ -33,7 +35,16 @@ bash scripts/up.sh
    ```sh
    WAZUH_ADV_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK bash scripts/configure-lab.sh --active-response
    ```
-4. Follow [exercises/README.md](exercises/README.md) to run the advanced exercises and inspect SOAR webhook payloads and active response logs.
+4. **Optional Native macOS & Windows Targets**:
+   - **macOS (Docker host)**: Install the official macOS Wazuh agent (`v4.14.7`), enroll it to `127.0.0.1`, and run:
+     ```sh
+     sudo bash endpoints/macos/configure-macos-agent.sh
+     ```
+   - **Windows (VM or separate LAN host)**: Set `WAZUH_AGENT_BIND_IP=<host-lan-ip>` in `.env` before `bash scripts/setup.sh`, re-run `bash scripts/up.sh`, install the official Windows Wazuh agent (`v4.14.7`) pointing to `<host-lan-ip>`, and run in an elevated PowerShell:
+     ```powershell
+     .\endpoints\windows\install-sysmon.ps1
+     ```
+5. Follow [exercises/README.md](exercises/README.md) to run the Linux, Windows, and macOS advanced exercises and inspect SOAR webhook payloads and active response logs.
 
 ## Stop the Lab
 

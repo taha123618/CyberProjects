@@ -6,9 +6,11 @@ Complete [README.md](../README.md) setup, enroll `wazuh-adv-target`, and run `ba
 
 | Artifact | Purpose | Rules / Trigger | MITRE ATT&CK |
 |---|---|---|---|
-| [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) + [ioc-hashes](../wazuh/lists/ioc-hashes) | Volatile `/tmp`/`/dev/shm` drop & CDB SHA-256 hash IOC match | `100300` (L10), `100301` (L14) | `T1059.004`, `T1204` |
+| [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) + [ioc-hashes](../wazuh/lists/ioc-hashes) | Volatile `/tmp`/`/dev/shm` drop, Windows `Temp` drop (`100302`), & CDB SHA-256 hash IOC match (`100301`) | `100300` (L10), `100301` (L14), `100302` (L11) | `T1059.004`, `T1204`, `T1059.001` |
 | [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) + [ioc-ips](../wazuh/lists/ioc-ips) | Suricata CDB threat-intel IP match (`198.51.100.42`, `203.0.113.99`) | `100310` (L12) | `T1071` |
 | [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) | High-confidence SSH brute-force burst (`frequency="5"` in `60s`) & web RCE probe | `100311` (L12), `100320` (L13) | `T1110`, `T1190` |
+| [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) + [install-sysmon.ps1](../endpoints/windows/install-sysmon.ps1) | Windows Sysmon LSASS access (`61612`), LOLBins (`61603`), CDB IP (`61605`), `schtasks` (`61603`) | `100330` (L14), `100331`–`100333` (L12) | `T1003.001`, `T1218`, `T1071`, `T1053.005` |
+| [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) + [configure-macos-agent.sh](../endpoints/macos/configure-macos-agent.sh) | macOS `/Users/Shared` drops, LaunchAgent/Daemon FIM, auth failure burst | `100340` (L11), `100341`–`100342` (L12) | `T1059.002`, `T1543.001`, `T1110` |
 | [custom-webhook.py](../wazuh/integrations/custom-webhook.py) + [manager-advanced.xml.tpl](../wazuh/config/manager-advanced.xml.tpl) | Forwards Level `10+` alerts via Bearer-authenticated JSON POST to `wazuh-adv-soar` | `<level>10</level>` | — |
 | [active-response.xml](../wazuh/config/active-response.xml) | Optional `firewall-drop` (`timeout 300`, `location: local`) | `rules_id: 100311` | — |
 
@@ -46,3 +48,20 @@ Remove the temporary IOC test file after reviewing alerts:
 ```sh
 bash scripts/run-exercises.sh --cleanup
 ```
+
+## Optional Cross-Platform Tracks (Windows & macOS -> SOAR Webhook)
+
+Because every Windows and macOS detection rule (`100301`–`100302`, `100330`–`100333`, `100340`–`100342`) is Level `11–14`, alerts from enrolled Windows or macOS endpoints automatically trigger [custom-webhook.py](../wazuh/integrations/custom-webhook.py) and land in `wazuh-adv-soar` (`/data/webhooks.jsonl`):
+
+- **Windows (Elevated PowerShell after running [install-sysmon.ps1](../endpoints/windows/install-sysmon.ps1))**:
+  ```powershell
+  .\endpoints\windows\run-windows-exercises.ps1
+  .\endpoints\windows\run-windows-exercises.ps1 -Cleanup
+  ```
+  Verifies `Temp` drop (`100302`), benign CDB SHA-256 hash match (`100301`), `certutil` LOLBin (`100331`), Sysmon NetworkConnect to `198.51.100.42` (`100332`), and `schtasks.exe` persistence (`100333`). Note: rule `100330` (LSASS access, Level 14) is intentionally omitted from automated scripts and kept for manual sysinternals/authorized purple-team testing.
+- **macOS (Docker host after enrolling to `127.0.0.1` and running [configure-macos-agent.sh](../endpoints/macos/configure-macos-agent.sh))**:
+  ```sh
+  bash endpoints/macos/run-macos-exercises.sh
+  bash endpoints/macos/run-macos-exercises.sh --cleanup
+  ```
+  Verifies `/tmp/adv_ioc_payload.sh` (`100300`, `100301` L14), `/Users/Shared/adv_lab_drop.sh` (`100340`), `~/Library/LaunchAgents/com.wazuh.adv.labtest.plist` (`100341`), and auth failure burst (`100342`).

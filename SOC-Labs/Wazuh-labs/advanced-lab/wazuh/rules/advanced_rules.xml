@@ -12,6 +12,13 @@
     <description>Advanced Lab CRITICAL: Known malicious SHA-256 hash detected ($(syscheck.path))</description>
     <mitre><id>T1204</id></mitre>
   </rule>
+
+  <rule id="100302" level="11">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">(?i)\\Temp\\.*\.(ps1|bat|exe|vbs|js)$</field>
+    <description>Advanced Lab (Windows): Script or binary dropped in Temp directory ($(syscheck.path))</description>
+    <mitre><id>T1059.001</id></mitre>
+  </rule>
 </group>
 
 <group name="advanced,threat_intel,correlation,">
@@ -34,5 +41,61 @@
     <regex type="pcre2">(?i)(cmd=|/bin/sh|/bin/bash|curl(%20|\s)+http)</regex>
     <description>Advanced Lab CRITICAL: Suspected web command-injection probe</description>
     <mitre><id>T1190</id></mitre>
+  </rule>
+</group>
+
+<group name="advanced,windows,sysmon,">
+  <rule id="100330" level="14">
+    <if_sid>61612</if_sid>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)\\lsass\.exe$</field>
+    <field name="win.eventdata.grantedAccess" type="pcre2">(?i)^0x(1010|1410|1438|143a|1fffff)$</field>
+    <description>Advanced Lab CRITICAL (Windows): Potential LSASS credential dumping by $(win.eventdata.sourceImage)</description>
+    <mitre><id>T1003.001</id></mitre>
+  </rule>
+
+  <rule id="100331" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)(certutil|mshta|rundll32)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(-urlcache|-split|javascript:|http://|https://)</field>
+    <description>Advanced Lab (Windows): Suspicious LOLBin execution ($(win.eventdata.image))</description>
+    <mitre><id>T1218</id></mitre>
+  </rule>
+
+  <rule id="100332" level="12">
+    <if_sid>61605</if_sid>
+    <list field="win.eventdata.destinationIp" lookup="address_match_key">etc/lists/ioc-ips</list>
+    <description>Advanced Lab (Windows): Sysmon outbound connection to CDB IOC IP $(win.eventdata.destinationIp)</description>
+    <mitre><id>T1071</id></mitre>
+  </rule>
+
+  <rule id="100333" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
+    <description>Advanced Lab (Windows): Scheduled task creation detected</description>
+    <mitre><id>T1053.005</id></mitre>
+  </rule>
+</group>
+
+<group name="advanced,macos,">
+  <rule id="100340" level="11">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">^(/Users/Shared/|/Library/Application Support/).*\.(sh|py|scpt|dylib)$</field>
+    <description>Advanced Lab (macOS): Script or library dropped in shared/support directory ($(syscheck.path))</description>
+    <mitre><id>T1059.002</id></mitre>
+  </rule>
+
+  <rule id="100341" level="12">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">^(/Library/LaunchAgents/|/Library/LaunchDaemons/|/Users/[^/]+/Library/LaunchAgents/).*\.plist$</field>
+    <description>Advanced Lab (macOS): LaunchAgent/LaunchDaemon persistence modified ($(syscheck.path))</description>
+    <mitre><id>T1543.001</id></mitre>
+  </rule>
+
+  <rule id="100342" level="12" frequency="5" timeframe="60">
+    <if_group>authentication_failed</if_group>
+    <regex type="pcre2">(?i)(sudo:|authentication error|incorrect password|failed password)</regex>
+    <description>Advanced Lab (macOS/Linux): High-frequency authentication failure burst</description>
+    <mitre><id>T1110</id></mitre>
   </rule>
 </group>

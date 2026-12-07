@@ -59,3 +59,50 @@
     <mitre><id>T1110</id></mitre>
   </rule>
 </group>
+
+<group name="intermediate,windows,sysmon,">
+  <rule id="100230" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\s-(e|ec|enc|encodedcommand)\s|iex\s*\(|downloadstring)</field>
+    <description>Intermediate Lab (Windows): Suspicious or encoded PowerShell execution</description>
+    <mitre><id>T1059.001</id></mitre>
+  </rule>
+
+  <rule id="100231" level="10">
+    <if_sid>61615</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\Software\\Microsoft\\Windows\\CurrentVersion\\Run(Once)?\\</field>
+    <description>Intermediate Lab (Windows): Run/RunOnce registry persistence modified ($(win.eventdata.targetObject))</description>
+    <mitre><id>T1547.001</id></mitre>
+  </rule>
+
+  <rule id="100232" level="12">
+    <if_sid>61605</if_sid>
+    <list field="win.eventdata.destinationIp" lookup="address_match_key">etc/lists/malicious-ips</list>
+    <description>Intermediate Lab (Windows): Sysmon outbound connection to CDB-listed IP $(win.eventdata.destinationIp)</description>
+    <mitre><id>T1071</id></mitre>
+  </rule>
+</group>
+
+<group name="intermediate,macos,persistence,">
+  <rule id="100240" level="12">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">^(/Library/LaunchAgents/|/Library/LaunchDaemons/|/Users/[^/]+/Library/LaunchAgents/).*\.plist$</field>
+    <description>Intermediate Lab (macOS): LaunchAgent/LaunchDaemon persistence modified ($(syscheck.path))</description>
+    <mitre><id>T1543.001</id></mitre>
+  </rule>
+
+  <rule id="100241" level="10">
+    <if_group>syscheck</if_group>
+    <field name="syscheck.path" type="pcre2">^/etc/sudoers(\.d/)?</field>
+    <description>Intermediate Lab (macOS/Linux): Sudoers privilege configuration modified ($(syscheck.path))</description>
+    <mitre><id>T1548.003</id></mitre>
+  </rule>
+
+  <rule id="100242" level="10" frequency="5" timeframe="60">
+    <if_group>authentication_failed</if_group>
+    <regex type="pcre2">(?i)(sudo:|authentication error|incorrect password|failed password)</regex>
+    <description>Intermediate Lab (macOS/Linux): Repeated local authentication failures</description>
+    <mitre><id>T1110</id></mitre>
+  </rule>
+</group>
