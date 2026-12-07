@@ -42,6 +42,21 @@ configure `/etc` FIM, read Suricata `eve.json`, and run:
 - File integrity monitoring
 - Network IDS detection
 
+### Runtime Steps (Once Docker Desktop Is Started)
+
+1. Finish setup and start all four containers (`wazuh.indexer`, `wazuh.manager`, `wazuh.dashboard`, `wazuh-lab-target`):
+   ```sh
+   cd SOC-Labs/Wazuh-lab
+   bash scripts/setup.sh
+   bash scripts/up.sh
+   ```
+2. Open the Wazuh Dashboard (`https://127.0.0.1`, user `admin`, password `WAZUH_ADMIN_PASSWORD` from `.env`), generate the DEB enrollment command for `wazuh.manager` (matching `amd64` or `arm64`), install it inside `wazuh-lab-target`, and start the agent with `/var/ossec/bin/wazuh-control start`.
+3. Configure `/etc` real-time FIM, `/var/log/auth.log`, and `/var/log/suricata/eve.json`, then run the exercises:
+   ```sh
+   bash scripts/configure-target-agent.sh
+   docker exec wazuh-lab-target bash -lc 'WAZUH_LAB_AUTHORIZED=I_OWN_THIS_LAB /usr/local/bin/wazuh-lab-exercises'
+   ```
+
 Validate repository files and resolved Compose configuration without starting
 containers or pulling images:
 
