@@ -58,6 +58,12 @@ if [ "$enable_ar" -eq 1 ]; then
 fi
 (cd "$W" && docker compose restart wazuh.manager)
 MGR=$(cd "$W" && docker compose ps -q wazuh.manager)
+for _ in $(seq 1 30); do
+  if docker exec "$MGR" grep -q "etc/lists/ioc-hashes" /var/ossec/etc/ossec.conf 2>/dev/null; then
+    break
+  fi
+  sleep 1
+done
 docker exec "$MGR" /var/ossec/bin/wazuh-makelists
 docker exec "$MGR" /var/ossec/bin/wazuh-control restart
 
