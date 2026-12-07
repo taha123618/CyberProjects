@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+rm -f /tmp/wazuh-ent-target-ready
 mkdir -p /run/sshd /home/labops/.ssh
 if [ -f /run/secrets/labops_authorized_keys ]; then
   install -o labops -g labops -m 600 /run/secrets/labops_authorized_keys /home/labops/.ssh/authorized_keys
@@ -8,6 +9,7 @@ fi
 chmod 700 /home/labops/.ssh
 chown -R labops:labops /home/labops/.ssh
 
+sshd -t
 rm -f /run/sshd.pid
 /usr/sbin/sshd
 

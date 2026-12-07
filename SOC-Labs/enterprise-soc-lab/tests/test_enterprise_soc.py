@@ -321,6 +321,15 @@ class TestBackupAndRestoreIntegrity(unittest.TestCase):
             self.assertNotEqual(bad.returncode, 0)
             self.assertIn("mismatch", bad.stderr.lower())
 
+    def test_target_dockerfile_and_bootstrap_hardening(self):
+        df = (LAB_DIR / "target" / "Dockerfile").read_text(encoding="utf-8")
+        bs = (LAB_DIR / "target" / "scripts" / "bootstrap.sh").read_text(encoding="utf-8")
+        self.assertIn("@sha256:", df)
+        self.assertIn("chmod ug-s", df)
+        self.assertIn("pgrep -x nginx", df)
+        self.assertIn("sshd -t", bs)
+        self.assertIn("rm -f /tmp/wazuh-ent-target-ready", bs)
+
 
 if __name__ == "__main__":
     unittest.main()
