@@ -28,9 +28,9 @@ WAZUH_ADV_AUTHORIZED=I_OWN_THIS_LAB bash scripts/run-exercises.sh --yes
    - Drops a benign test script `/tmp/adv_ioc_payload.sh` on `wazuh-adv-target` whose SHA-256 matches `ioc-hashes`.
    - Verify rules `100300` and `100301` (Level 14) in Wazuh Threat Hunting.
 2. **Exercise 2 — Web Command-Injection Probe & Suricata IOC IP**:
-   - Sends `http://wazuh-adv-target/?cmd=/bin/sh` from `wazuh-adv-soar` (`rule 100320`, Level 13) and triggers Suricata rules `sid:1002001`–`1002003` -> CDB rule `100310` (Level 12).
+   - Sends `http://wazuh-adv-target/?cmd=/bin/sh` from `wazuh-adv-redteam` (`rule 100320`, Level 13) and triggers Suricata rules `sid:1002001`–`1002003` -> CDB rule `100310` (Level 12).
 3. **Exercise 3 — Multi-Container SSH Burst, SOAR Webhook & Active Response**:
-   - Sends 10 failed SSH attempts from `wazuh-adv-soar` -> `wazuh-adv-target`, triggering rule `100311` (Level 12).
+   - Sends 10 failed SSH attempts from `wazuh-adv-redteam` -> `wazuh-adv-target`, triggering rule `100311` (Level 12).
    - Inspect SOAR webhook payloads inside `wazuh-adv-soar`:
      ```sh
      docker exec wazuh-adv-soar cat /data/webhooks.jsonl

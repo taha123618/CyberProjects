@@ -12,12 +12,20 @@ Set-Location C:\Sysmon
 Invoke-WebRequest "https://download.sysinternals.com/files/Sysmon.zip" -OutFile Sysmon.zip -UseBasicParsing
 Expand-Archive Sysmon.zip -DestinationPath . -Force
 Invoke-WebRequest "https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml" -OutFile sysmonconfig.xml -UseBasicParsing
+[xml]$sysmonCfg = Get-Content -Path sysmonconfig.xml -Raw
+if (-not $sysmonCfg.Sysmon) {
+  throw "Downloaded sysmonconfig.xml is not a valid Sysmon XML configuration."
+}
 
 $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 $sysmonExe = switch ($arch) {
   "ARM64" { ".\Sysmon64a.exe" }
   "AMD64" { ".\Sysmon64.exe" }
   default { ".\Sysmon.exe" }
+}
+$sig = Get-AuthenticodeSignature -FilePath $sysmonExe
+if ($sig.Status -ne "Valid" -or $sig.SignerCertificate.Subject -notlike "*Microsoft*") {
+  throw "Authenticode signature verification failed for $sysmonExe (status: $($sig.Status))."
 }
 $sysmonSvc = Get-Service -Name Sysmon64, Sysmon -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($sysmonSvc) {

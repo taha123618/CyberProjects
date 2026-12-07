@@ -28,11 +28,35 @@ services:
       context: ./soar-webhook
     container_name: wazuh-adv-soar
     hostname: wazuh-adv-soar
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
     environment:
       SOAR_WEBHOOK_TOKEN: ${SOAR_WEBHOOK_TOKEN}
       SOAR_LOG_FILE: /data/webhooks.jsonl
     volumes:
       - adv-soar-data:/data
+    networks:
+      - single-node_default
+    restart: unless-stopped
+
+  adv-redteam:
+    build:
+      context: ./redteam
+    container_name: wazuh-adv-redteam
+    hostname: wazuh-adv-redteam
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/redteam/.ssh
     networks:
       - single-node_default
     restart: unless-stopped

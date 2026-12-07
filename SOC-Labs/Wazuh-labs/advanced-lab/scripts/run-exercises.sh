@@ -3,6 +3,7 @@ set -euo pipefail
 
 TARGET="${WAZUH_ADV_TARGET_CONTAINER:-wazuh-adv-target}"
 SOAR="${WAZUH_ADV_SOAR_CONTAINER:-wazuh-adv-soar}"
+REDTEAM="${WAZUH_ADV_REDTEAM_CONTAINER:-wazuh-adv-redteam}"
 IOC_FILE="/tmp/adv_ioc_payload.sh"
 
 if [ "${1:-}" = "--cleanup" ]; then
@@ -23,8 +24,8 @@ fi
 echo "[1/3] Volatile drop & CDB SHA-256 hash IOC ($IOC_FILE)"
 docker exec "$TARGET" bash -lc "printf '# Wazuh advanced lab benign IOC test payload\n' > '$IOC_FILE' && chmod 755 '$IOC_FILE'"
 
-echo "[2/3] Web command-injection probe + Suricata IOC IP traffic"
-docker exec "$SOAR" bash -lc '
+echo "[2/3] Web command-injection probe + Suricata IOC IP traffic ($REDTEAM -> $TARGET)"
+docker exec "$REDTEAM" bash -lc '
 curl -s -o /dev/null "http://wazuh-adv-target/?cmd=/bin/sh" || true
 '
 docker exec "$TARGET" bash -lc '
@@ -33,8 +34,8 @@ curl -s -m 2 http://198.51.100.42/ >/dev/null 2>&1 || true
 curl -s -m 2 http://203.0.113.99/ >/dev/null 2>&1 || true
 '
 
-echo "[3/3] Multi-container SSH brute-force burst ($SOAR -> $TARGET) + SOAR webhook check"
-docker exec "$SOAR" bash -lc '
+echo "[3/3] Multi-container SSH brute-force burst ($REDTEAM -> $TARGET) + SOAR webhook check"
+docker exec "$REDTEAM" bash -lc '
 for i in $(seq 1 10); do
   ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=2 \
     invalid_user@wazuh-adv-target true >/dev/null 2>&1 || true

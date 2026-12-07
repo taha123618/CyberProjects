@@ -178,6 +178,7 @@ done
 
 check python3 -m py_compile soar-webhook/server.py
 check python3 -m py_compile wazuh/integrations/custom-webhook.py
+check python3 -m unittest discover -s tests -p 'test_*.py'
 
 check validate_yaml docker-compose.yml
 check validate_yaml docker-compose.override.yml
@@ -214,6 +215,8 @@ for path in \
   endpoints/macos/run-macos-exercises.sh \
   soar-webhook/Dockerfile \
   soar-webhook/server.py \
+  redteam/Dockerfile \
+  tests/test_rules_and_webhook.py \
   target/Dockerfile \
   target/rules/advanced-suricata.rules \
   target/scripts/bootstrap.sh \

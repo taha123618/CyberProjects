@@ -6,7 +6,8 @@ An advanced Wazuh `v4.14.7` cross-platform detection engineering, SOAR webhook i
 
 - **Wazuh Indexer, Manager, and Dashboard (`v4.14.7`)**: Core SIEM stack bound strictly to `127.0.0.1` (`443`, `514`, `9200`, `55000`); agent ingestion/enrollment ports (`1514`, `1515`) default to `127.0.0.1` and are configurable via `WAZUH_AGENT_BIND_IP` for LAN VMs.
 - **`wazuh-adv-target`**: Ubuntu `22.04` endpoint running `nginx`, `sshd`, `rsyslogd`, `suricata`, `iptables`, and the Wazuh agent.
-- **`wazuh-adv-soar`**: Internal Python SOAR webhook receiver (`http://wazuh-adv-soar:8080/alerts`, zero host ports published) that validates bearer tokens and records incoming Level 10+ alerts to `/data/webhooks.jsonl`.
+- **`wazuh-adv-soar`**: Non-root Python SOAR webhook receiver (`http://wazuh-adv-soar:8080/alerts`, zero host ports published, `cap_drop: ALL`, `no-new-privileges`) that validates bearer tokens, sets security headers, rotates `/data/webhooks.jsonl`, and stores Level 10+ alerts.
+- **`wazuh-adv-redteam`**: Non-root adversary-simulation container (`curl`, `openssh-client`, `cap_drop: ALL`) separated from the SOAR plane so multi-container probes trigger cross-host rules and `firewall-drop` without co-locating attack tools inside `wazuh-adv-soar`.
 - **Native macOS Endpoint (optional, Docker host)**: Native macOS Wazuh agent enrolling via `127.0.0.1` using [configure-macos-agent.sh](endpoints/macos/configure-macos-agent.sh).
 - **Windows Endpoint / VM (optional, LAN/Bridge)**: Native Windows Wazuh MSI agent + Sysmon + `Temp` real-time FIM configured via [install-sysmon.ps1](endpoints/windows/install-sysmon.ps1).
 
