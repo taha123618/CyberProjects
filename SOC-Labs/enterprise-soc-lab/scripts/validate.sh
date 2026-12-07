@@ -198,6 +198,16 @@ for port in ports:
   )
 }
 
+check_vendor_no_default_creds() {
+  if [ -f vendor/wazuh-docker/single-node/.wazuh-lab-configured ]; then
+    if grep -Fq 'SecretPassword' vendor/wazuh-docker/single-node/docker-compose.yml ||
+       grep -Fq 'MyS3cr37P450r.*-' vendor/wazuh-docker/single-node/docker-compose.yml ||
+       grep -Fq 'MyS3cr37P450r.*-' vendor/wazuh-docker/single-node/config/wazuh_dashboard/wazuh.yml; then
+      return 1
+    fi
+  fi
+}
+
 for path in scripts/*.sh target/scripts/*.sh endpoints/linux/*.sh endpoints/macos/*.sh; do
   check bash -n "$path"
 done
@@ -223,6 +233,7 @@ check validate_cdb wazuh/lists/ioc-hashes
 if [ -d vendor/wazuh-docker/single-node ]; then
   check check_vendor_certs
   check check_vendor_loopback_ports
+  check check_vendor_no_default_creds
 fi
 
 check check_env_mode
