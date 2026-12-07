@@ -11,9 +11,10 @@ echo "[1/3] FIM marker"
 printf '# Wazuh lab FIM exercise %s\n' "$(date -u +%FT%TZ)" > "$MARK"
 
 echo "[2/3] Suricata test traffic"
-if ! curl -sS -m 5 http://testmynids.org/uid/index.html >/dev/null; then
-  echo "The Suricata test request did not complete; verify DNS and egress for this isolated lab." >&2
+if ! curl -sS -m 5 -A "wazuh-lab-nids-test" http://testmynids.org/uid/index.html >/dev/null; then
+  echo "The testmynids.org request did not complete; sending RFC 5737 test probe." >&2
 fi
+curl -s -m 2 -A "wazuh-lab-nids-test" http://198.51.100.42/ >/dev/null 2>&1 || true
 
 echo "[3/3] SSH brute-force simulation"
 for i in $(seq 1 10); do

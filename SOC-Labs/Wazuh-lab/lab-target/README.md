@@ -40,7 +40,7 @@ bash scripts/configure-target-agent.sh
 ```
 
 The command is idempotent and restarts the agent after changing its config.
-The target writes Suricata events to `/var/log/suricata/eve.json` (using `/etc/suricata/wazuh-lab.rules` `sid:1000002` alongside default Suricata rules) and SSH logs
+The target writes Suricata events to `/var/log/suricata/eve.json` (using `/etc/suricata/wazuh-lab.rules` `sid:1000002`–`1000004` alongside any installed Suricata rules) and SSH logs
 to `/var/log/auth.log`. On subsequent container restarts, `wazuh-lab-bootstrap` automatically starts `/var/ossec/bin/wazuh-control` if the agent is already installed.
 
 ## Exercises

@@ -22,6 +22,7 @@ for mod in "${mods[@]}"; do
         echo "Network single-node_default not found. Run scripts/up.sh wazuh first." >&2
         exit 1
       }
+      docker image inspect ubuntu:22.04 >/dev/null 2>&1 || docker pull ubuntu:22.04
       docker compose --env-file .env -f docker-compose.yml up -d --build
       ;;
     *)

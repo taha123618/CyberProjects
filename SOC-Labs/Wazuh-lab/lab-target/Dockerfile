@@ -7,7 +7,8 @@ RUN apt-get update \
         ca-certificates curl gnupg iproute2 iputils-ping net-tools openssh-server \
         python3 rsyslog suricata lsb-release sudo tcpdump wget \
     && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /run/sshd
+    && mkdir -p /run/sshd \
+    && sed -i '/imklog/s/^/#/' /etc/rsyslog.conf
 
 COPY rules/wazuh-lab.rules /etc/suricata/wazuh-lab.rules
 COPY scripts/bootstrap.sh /usr/local/bin/wazuh-lab-bootstrap
