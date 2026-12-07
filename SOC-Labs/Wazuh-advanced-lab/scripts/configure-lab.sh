@@ -33,7 +33,6 @@ for list_name in ioc-ips ioc-hashes; do
   docker exec "$MGR" chown root:wazuh "/var/ossec/etc/lists/$list_name"
   docker exec "$MGR" chmod 660 "/var/ossec/etc/lists/$list_name"
 done
-docker exec "$MGR" /var/ossec/bin/wazuh-makelists
 
 docker cp wazuh/integrations/custom-webhook.py "$MGR:/var/ossec/integrations/custom-webhook.py"
 docker exec "$MGR" chown root:wazuh /var/ossec/integrations/custom-webhook.py
@@ -58,6 +57,9 @@ if [ "$enable_ar" -eq 1 ]; then
   cat wazuh/config/active-response.xml >> "$CONF"
 fi
 (cd "$W" && docker compose restart wazuh.manager)
+MGR=$(cd "$W" && docker compose ps -q wazuh.manager)
+docker exec "$MGR" /var/ossec/bin/wazuh-makelists
+docker exec "$MGR" /var/ossec/bin/wazuh-control restart
 
 TARGET="${WAZUH_ADV_TARGET_CONTAINER:-wazuh-adv-target}"
 if docker ps -q --filter "name=^/${TARGET}$" | grep -q .; then

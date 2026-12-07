@@ -12,7 +12,6 @@ MGR=$(cd "$W" && docker compose ps -q wazuh.manager)
 docker cp wazuh/lists/malicious-ips "$MGR:/var/ossec/etc/lists/malicious-ips"
 docker exec "$MGR" chown root:wazuh /var/ossec/etc/lists/malicious-ips
 docker exec "$MGR" chmod 660 /var/ossec/etc/lists/malicious-ips
-docker exec "$MGR" /var/ossec/bin/wazuh-makelists
 
 docker cp wazuh/rules/intermediate_rules.xml "$MGR:/var/ossec/etc/rules/intermediate_rules.xml"
 docker exec "$MGR" chown wazuh:wazuh /var/ossec/etc/rules/intermediate_rules.xml
@@ -22,6 +21,9 @@ docker exec "$MGR" chmod 660 /var/ossec/etc/rules/intermediate_rules.xml
 cat "$CONF.orig" > "$CONF"
 cat wazuh/config/manager-cdb.xml >> "$CONF"
 (cd "$W" && docker compose restart wazuh.manager)
+MGR=$(cd "$W" && docker compose ps -q wazuh.manager)
+docker exec "$MGR" /var/ossec/bin/wazuh-makelists
+docker exec "$MGR" /var/ossec/bin/wazuh-control restart
 
 configure_agent() {
   local container="$1"

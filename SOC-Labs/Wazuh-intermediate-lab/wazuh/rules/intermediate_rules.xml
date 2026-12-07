@@ -1,27 +1,27 @@
 <group name="intermediate,web,nginx,">
   <rule id="100200" level="7">
-    <if_sid>31100,31101</if_sid>
+    <if_sid>31100,31101,31108</if_sid>
     <regex type="pcre2">(?i)(\.\./|%2e%2e|/etc/passwd)</regex>
     <description>Intermediate Lab: Web path traversal probe detected</description>
     <mitre><id>T1190</id></mitre>
   </rule>
 
   <rule id="100201" level="8">
-    <if_sid>31100,31101</if_sid>
+    <if_sid>31100,31101,31108</if_sid>
     <regex type="pcre2">(?i)(union(%20|\s)+select|or(%20|\s)+1=1|sleep\s*\()</regex>
     <description>Intermediate Lab: Web SQL injection probe detected</description>
     <mitre><id>T1190</id></mitre>
   </rule>
 
   <rule id="100202" level="6">
-    <if_sid>31100,31101</if_sid>
+    <if_sid>31100,31101,31108</if_sid>
     <regex type="pcre2">(?i)(sqlmap|nikto|gobuster|dirb)</regex>
     <description>Intermediate Lab: Automated web scanner User-Agent detected</description>
     <mitre><id>T1595.002</id></mitre>
   </rule>
 
   <rule id="100203" level="10">
-    <if_sid>31100,31101</if_sid>
+    <if_sid>31100,31101,31108</if_sid>
     <regex type="pcre2">(?i)(shell\.php|webshell|cmd=)</regex>
     <description>Intermediate Lab: Suspected web shell URI probe detected</description>
     <mitre><id>T1505.003</id></mitre>
@@ -47,8 +47,8 @@
 <group name="intermediate,threat_intel,cdb,">
   <rule id="100220" level="12">
     <if_group>suricata</if_group>
-    <list field="data.dest_ip" lookup="address_match_key">etc/lists/malicious-ips</list>
-    <description>Intermediate Lab: Outbound traffic to CDB-listed malicious IP $(data.dest_ip)</description>
+    <list field="dest_ip" lookup="address_match_key">etc/lists/malicious-ips</list>
+    <description>Intermediate Lab: Outbound traffic to CDB-listed malicious IP $(dest_ip)</description>
     <mitre><id>T1071</id></mitre>
   </rule>
 

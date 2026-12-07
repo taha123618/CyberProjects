@@ -17,8 +17,8 @@
 <group name="advanced,threat_intel,correlation,">
   <rule id="100310" level="12">
     <if_group>suricata</if_group>
-    <list field="data.dest_ip" lookup="address_match_key">etc/lists/ioc-ips</list>
-    <description>Advanced Lab: Traffic to CDB-listed IOC IP $(data.dest_ip)</description>
+    <list field="dest_ip" lookup="address_match_key">etc/lists/ioc-ips</list>
+    <description>Advanced Lab: Traffic to CDB-listed IOC IP $(dest_ip)</description>
     <mitre><id>T1071</id></mitre>
   </rule>
 
@@ -30,7 +30,7 @@
   </rule>
 
   <rule id="100320" level="13">
-    <if_sid>31100,31101</if_sid>
+    <if_sid>31100,31101,31108</if_sid>
     <regex type="pcre2">(?i)(cmd=|/bin/sh|/bin/bash|curl(%20|\s)+http)</regex>
     <description>Advanced Lab CRITICAL: Suspected web command-injection probe</description>
     <mitre><id>T1190</id></mitre>
