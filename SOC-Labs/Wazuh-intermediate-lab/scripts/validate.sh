@@ -44,9 +44,25 @@ from pathlib import Path
 
 mode, path = sys.argv[1], Path(sys.argv[2])
 if mode == "fragment":
-    ET.fromstring("<root>" + path.read_text(encoding="utf-8") + "</root>")
+    root = ET.fromstring("<root>" + path.read_text(encoding="utf-8") + "</root>")
+    ids = [r.attrib["id"] for r in root.findall(".//rule")]
+    assert len(ids) == len(set(ids)), f"Duplicate rule IDs: {ids}"
 else:
     ET.parse(path)
+PY
+}
+
+check_markdown_links() {
+  python3 - "$@" <<'PY'
+import re, sys
+from pathlib import Path
+
+for raw in sys.argv[1:]:
+    md = Path(raw)
+    for target in re.findall(r"\[[^\]]+\]\(([^)#]+)", md.read_text(encoding="utf-8")):
+        if target.startswith(("http://", "https://", "mailto:")):
+            continue
+        assert (md.parent / target).resolve().exists(), f"Missing link target {target} in {md}"
 PY
 }
 
@@ -149,6 +165,7 @@ check check_env_mode
 check check_env_example_keys
 check check_no_path_drift README.md
 check check_no_path_drift exercises/README.md
+check check_markdown_links README.md exercises/README.md
 
 for path in \
   .env.example \
