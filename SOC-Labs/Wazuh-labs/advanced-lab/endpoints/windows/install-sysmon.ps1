@@ -14,16 +14,23 @@ Expand-Archive Sysmon.zip -DestinationPath . -Force
 # and Event ID 10 (ProcessAccess targeting lsass.exe) required by rules 100330-100333.
 Invoke-WebRequest "https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml" -OutFile sysmonconfig.xml -UseBasicParsing
 
-if (Get-Service -Name Sysmon64 -ErrorAction SilentlyContinue) {
-  .\Sysmon64.exe -c sysmonconfig.xml
+$sysmonExe = switch ($env:PROCESSOR_ARCHITECTURE) {
+  "ARM64" { ".\Sysmon64a.exe" }
+  "AMD64" { ".\Sysmon64.exe" }
+  default { ".\Sysmon.exe" }
+}
+$sysmonSvc = Get-Service -Name Sysmon64, Sysmon -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($sysmonSvc) {
+  & $sysmonExe -c sysmonconfig.xml
 } else {
-  .\Sysmon64.exe -accepteula -i sysmonconfig.xml
+  & $sysmonExe -accepteula -i sysmonconfig.xml
 }
 if ($LASTEXITCODE -ne 0) {
-  throw "Sysmon64.exe failed with exit code $LASTEXITCODE."
+  throw "$sysmonExe failed with exit code $LASTEXITCODE."
 }
 
 $raw = Get-Content -Path $conf -Raw
+$raw = [regex]::Replace($raw, '^\s*<\?xml[^>]*\?>\s*', '')
 [xml]$wrapped = "<wazuh_root>`n$raw`n</wazuh_root>"
 $blocks = $wrapped.SelectNodes("/wazuh_root/ossec_config")
 if ($blocks.Count -eq 0) {
@@ -38,13 +45,24 @@ if (-not $syscheck) {
   $changed = $true
 }
 
+$disabled = $syscheck.SelectSingleNode("disabled")
+if (-not $disabled) {
+  $disabled = $wrapped.CreateElement("disabled")
+  $disabled.InnerText = "no"
+  [void]$syscheck.AppendChild($disabled)
+  $changed = $true
+} elseif ($disabled.InnerText.Trim().ToLower() -eq "yes") {
+  $disabled.InnerText = "no"
+  $changed = $true
+}
+
 $tempDirs = @("C:\Windows\Temp")
 $userTemps = Get-ChildItem "C:\Users\*\AppData\Local\Temp" -Directory -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
 $tempDirs += $userTemps
 
+$existingDirNodes = @($syscheck.SelectNodes("directories"))
 foreach ($dir in ($tempDirs | Select-Object -Unique)) {
-  $escaped = $dir.Replace("'", "&apos;")
-  $existingDir = $syscheck.SelectSingleNode("directories[text()='$escaped']")
+  $existingDir = $existingDirNodes | Where-Object { $_.InnerText.Trim().ToLower() -eq $dir.ToLower() } | Select-Object -First 1
   if (-not $existingDir) {
     $d = $wrapped.CreateElement("directories")
     $d.SetAttribute("check_all", "yes")
@@ -52,6 +70,15 @@ foreach ($dir in ($tempDirs | Select-Object -Unique)) {
     $d.InnerText = $dir
     [void]$syscheck.AppendChild($d)
     $changed = $true
+  } else {
+    if ($existingDir.GetAttribute("check_all") -ne "yes") {
+      $existingDir.SetAttribute("check_all", "yes")
+      $changed = $true
+    }
+    if ($existingDir.GetAttribute("realtime") -ne "yes") {
+      $existingDir.SetAttribute("realtime", "yes")
+      $changed = $true
+    }
   }
 }
 
@@ -85,7 +112,8 @@ if ($changed) {
     Copy-Item $conf "$conf.bak"
   }
   $out = ($blocks | ForEach-Object { $_.OuterXml }) -join "`n`n"
-  Set-Content -Path $conf -Value $out -Encoding UTF8
+  $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+  [System.IO.File]::WriteAllText($conf, "$out`n", $utf8NoBom)
 }
 
 Restart-Service WazuhSvc

@@ -55,13 +55,14 @@ Because every Windows and macOS detection rule (`100301`–`100302`, `100330`–
 
 - **Windows (Elevated PowerShell after running [install-sysmon.ps1](../endpoints/windows/install-sysmon.ps1))**:
   ```powershell
+  $env:WAZUH_ADV_AUTHORIZED = "I_OWN_THIS_LAB"
   .\endpoints\windows\run-windows-exercises.ps1
   .\endpoints\windows\run-windows-exercises.ps1 -Cleanup
   ```
   Verifies `Temp` drop (`100302`), benign CDB SHA-256 hash match (`100301`), `certutil` LOLBin (`100331`), Sysmon NetworkConnect to `198.51.100.42` (`100332`), and `schtasks.exe` persistence (`100333`). Note: rule `100330` (LSASS access, Level 14) is intentionally omitted from automated scripts and kept for manual sysinternals/authorized purple-team testing.
 - **macOS (Docker host after enrolling to `127.0.0.1` and running [configure-macos-agent.sh](../endpoints/macos/configure-macos-agent.sh))**:
   ```sh
-  bash endpoints/macos/run-macos-exercises.sh
+  WAZUH_ADV_AUTHORIZED=I_OWN_THIS_LAB bash endpoints/macos/run-macos-exercises.sh --yes
   bash endpoints/macos/run-macos-exercises.sh --cleanup
   ```
   Verifies `/tmp/adv_ioc_payload.sh` (`100300`, `100301` L14), `/Users/Shared/adv_lab_drop.sh` (`100340`), `~/Library/LaunchAgents/com.wazuh.adv.labtest.plist` (`100341`), and auth failure burst (`100342`).

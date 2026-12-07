@@ -72,6 +72,14 @@ else:
 PY
 }
 
+validate_compose() {
+  local out
+  if ! out=$(DOCKER_HOST=tcp://127.0.0.1:1 docker compose "$@" </dev/null 2>&1); then
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+}
+
 check_no_placeholder_secret() {
   local path="$1"
   ! grep -qE "YOUR_.*API_KEY|PLACEHOLDER" "$path"
@@ -116,7 +124,7 @@ if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; 
     suricata/docker-compose.yml \
     thehive/docker-compose.yml \
     velociraptor/docker-compose.yml; do
-    check docker compose --env-file .env.example -f "$path" config -q
+    check validate_compose --env-file .env.example -f "$path" config -q
   done
 fi
 

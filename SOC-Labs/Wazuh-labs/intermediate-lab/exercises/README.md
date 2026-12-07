@@ -44,13 +44,14 @@ bash scripts/run-exercises.sh --cleanup
 
 - **Windows (Elevated PowerShell after enrolling and running [install-sysmon.ps1](../endpoints/windows/install-sysmon.ps1))**:
   ```powershell
+  $env:WAZUH_INTERM_AUTHORIZED = "I_OWN_THIS_LAB"
   .\endpoints\windows\run-windows-exercises.ps1
   .\endpoints\windows\run-windows-exercises.ps1 -Cleanup
   ```
   Verifies encoded PowerShell (`100230`), `HKCU\...\Run\WazuhIntermLabTest` (`100231`), and Sysmon NetworkConnect CDB match to `198.51.100.42` (`100232`).
 - **macOS (Docker host after enrolling to `127.0.0.1` and running [configure-macos-agent.sh](../endpoints/macos/configure-macos-agent.sh))**:
   ```sh
-  bash endpoints/macos/run-macos-exercises.sh
+  WAZUH_INTERM_AUTHORIZED=I_OWN_THIS_LAB bash endpoints/macos/run-macos-exercises.sh --yes
   bash endpoints/macos/run-macos-exercises.sh --cleanup
   ```
   Verifies `~/Library/LaunchAgents/com.wazuh.interm.labtest.plist` (`RunAtLoad=false`) FIM (`100240`), local auth failure correlation (`100242`), and harmless `198.51.100.42` curl probe.

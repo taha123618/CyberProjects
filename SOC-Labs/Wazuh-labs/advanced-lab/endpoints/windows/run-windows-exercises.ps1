@@ -15,6 +15,10 @@ if ($Cleanup) {
   exit 0
 }
 
+if ($env:WAZUH_ADV_AUTHORIZED -ne "I_OWN_THIS_LAB") {
+  throw "Set `$env:WAZUH_ADV_AUTHORIZED = 'I_OWN_THIS_LAB' before running these exercises."
+}
+
 Write-Host "[1/4] Dropping benign Temp script and CDB-listed IOC payload (rules 100301, 100302)..."
 Set-Content -Path $tempDrop -Value "# Benign advanced-lab Windows Temp drop marker" -Encoding UTF8
 # Exact LF payload matching wazuh/lists/ioc-hashes SHA-256:

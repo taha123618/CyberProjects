@@ -12,6 +12,15 @@ if [ "${1:-}" = "--cleanup" ]; then
   exit 0
 fi
 
+[ "${1:-}" = "--yes" ] || {
+  echo "Usage: $0 --yes | --cleanup   (isolated lab Mac only)" >&2
+  exit 1
+}
+[ "${WAZUH_ADV_AUTHORIZED:-}" = "I_OWN_THIS_LAB" ] || {
+  echo "Set WAZUH_ADV_AUTHORIZED=I_OWN_THIS_LAB before running these exercises." >&2
+  exit 1
+}
+
 echo "[1/5] Dropping benign CDB-listed IOC payload in /tmp (rules 100300, 100301)..."
 printf '# Wazuh advanced lab benign IOC test payload\n' > "$TMP_IOC"
 chmod 644 "$TMP_IOC"

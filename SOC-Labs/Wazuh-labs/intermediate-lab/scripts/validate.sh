@@ -87,6 +87,14 @@ check_env_example_keys() {
   done
 }
 
+validate_compose() {
+  local out
+  if ! out=$(DOCKER_HOST=tcp://127.0.0.1:1 docker compose "$@" </dev/null 2>&1); then
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+}
+
 check_no_path_drift() {
   local path="$1"
   ! grep -qE "(\bsoc-lab/|SOC-Labs/Wazuh-(lab|intermediate-lab|advanced-lab)(/|$|[[:space:]\`]))" "$path"
@@ -121,7 +129,12 @@ check_vendor_certs() {
 check_vendor_loopback_ports() {
   (
     cd vendor/wazuh-docker/single-node
-    docker compose config --format json | python3 -c '
+    local cfg
+    cfg=$(DOCKER_HOST=tcp://127.0.0.1:1 docker compose config --format json </dev/null 2>&1) || {
+      printf '%s\n' "$cfg" >&2
+      return 1
+    }
+    printf '%s' "$cfg" | python3 -c '
 import json, sys
 from pathlib import Path
 
@@ -161,7 +174,7 @@ done
 
 check validate_yaml docker-compose.yml
 check validate_yaml docker-compose.override.yml
-check docker compose --env-file .env.example -f docker-compose.yml config --quiet
+check validate_compose --env-file .env.example -f docker-compose.yml config --quiet
 check validate_xml fragment wazuh/rules/intermediate_rules.xml
 check validate_xml document wazuh/config/manager-cdb.xml
 check validate_cdb wazuh/lists/malicious-ips

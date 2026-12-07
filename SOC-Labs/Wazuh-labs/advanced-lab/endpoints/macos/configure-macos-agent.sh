@@ -14,12 +14,13 @@ CONF="/Library/Ossec/etc/ossec.conf"
 
 python3 - "$CONF" <<'PY'
 from pathlib import Path
+import re
 import shutil
 import sys
 import xml.etree.ElementTree as ET
 
 config = Path(sys.argv[1])
-raw = config.read_text(encoding="utf-8")
+raw = re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", config.read_text(encoding="utf-8"))
 wrapper = ET.fromstring(f"<wazuh_root>\n{raw}\n</wazuh_root>")
 blocks = wrapper.findall("ossec_config")
 if not blocks:
@@ -65,7 +66,7 @@ if not has_macos_log:
     ET.SubElement(item, "location").text = "macos"
     ET.SubElement(item, "log_format").text = "macos"
     q = ET.SubElement(item, "query", {"type": "trace,log,activity", "level": "info"})
-    q.text = 'process == "sudo" OR process == "sshd" OR subsystem == "com.apple.Authorization"'
+    q.text = 'process == "sudo" OR process == "sshd" OR process == "opendirectoryd" OR subsystem == "com.apple.Authorization"'
 
 backup = config.with_suffix(".conf.bak")
 if not backup.exists():

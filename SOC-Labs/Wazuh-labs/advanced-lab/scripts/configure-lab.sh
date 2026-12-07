@@ -72,11 +72,12 @@ if docker ps -q --filter "name=^/${TARGET}$" | grep -q .; then
   if docker exec "$TARGET" test -f /var/ossec/etc/ossec.conf; then
     docker exec -i "$TARGET" python3 - <<'PY'
 from pathlib import Path
+import re
 import shutil
 import xml.etree.ElementTree as ET
 
 config = Path("/var/ossec/etc/ossec.conf")
-raw = config.read_text(encoding="utf-8")
+raw = re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", config.read_text(encoding="utf-8"))
 wrapper = ET.fromstring(f"<wazuh_root>\n{raw}\n</wazuh_root>")
 blocks = wrapper.findall("ossec_config")
 if not blocks:

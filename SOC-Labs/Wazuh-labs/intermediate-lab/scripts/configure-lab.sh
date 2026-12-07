@@ -45,13 +45,14 @@ configure_agent() {
 
   docker exec -i "$container" python3 - "$mode" <<'PY'
 from pathlib import Path
+import re
 import shutil
 import sys
 import xml.etree.ElementTree as ET
 
 mode = sys.argv[1]
 config = Path("/var/ossec/etc/ossec.conf")
-raw = config.read_text(encoding="utf-8")
+raw = re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", config.read_text(encoding="utf-8"))
 wrapper = ET.fromstring(f"<wazuh_root>\n{raw}\n</wazuh_root>")
 blocks = wrapper.findall("ossec_config")
 if not blocks:

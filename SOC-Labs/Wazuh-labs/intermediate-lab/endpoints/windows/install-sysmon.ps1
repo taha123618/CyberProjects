@@ -12,16 +12,23 @@ Invoke-WebRequest "https://download.sysinternals.com/files/Sysmon.zip" -OutFile 
 Expand-Archive Sysmon.zip -DestinationPath . -Force
 Invoke-WebRequest "https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml" -OutFile sysmonconfig.xml -UseBasicParsing
 
-if (Get-Service -Name Sysmon64 -ErrorAction SilentlyContinue) {
-  .\Sysmon64.exe -c sysmonconfig.xml
+$sysmonExe = switch ($env:PROCESSOR_ARCHITECTURE) {
+  "ARM64" { ".\Sysmon64a.exe" }
+  "AMD64" { ".\Sysmon64.exe" }
+  default { ".\Sysmon.exe" }
+}
+$sysmonSvc = Get-Service -Name Sysmon64, Sysmon -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($sysmonSvc) {
+  & $sysmonExe -c sysmonconfig.xml
 } else {
-  .\Sysmon64.exe -accepteula -i sysmonconfig.xml
+  & $sysmonExe -accepteula -i sysmonconfig.xml
 }
 if ($LASTEXITCODE -ne 0) {
-  throw "Sysmon64.exe failed with exit code $LASTEXITCODE."
+  throw "$sysmonExe failed with exit code $LASTEXITCODE."
 }
 
 $raw = Get-Content -Path $conf -Raw
+$raw = [regex]::Replace($raw, '^\s*<\?xml[^>]*\?>\s*', '')
 [xml]$wrapped = "<wazuh_root>`n$raw`n</wazuh_root>"
 $blocks = $wrapped.SelectNodes("/wazuh_root/ossec_config")
 if ($blocks.Count -eq 0) {
@@ -56,7 +63,8 @@ foreach ($channel in $channels) {
 
 if ($changed) {
   $out = ($blocks | ForEach-Object { $_.OuterXml }) -join "`n`n"
-  Set-Content -Path $conf -Value $out -Encoding UTF8
+  $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+  [System.IO.File]::WriteAllText($conf, "$out`n", $utf8NoBom)
 }
 
 Restart-Service WazuhSvc
