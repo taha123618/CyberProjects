@@ -200,8 +200,8 @@ fi
 
 # Grant read access to non-root soar UID 10001 inside container without exposing secret keys world-wide on Linux
 if [ "$(uname -s)" = "Linux" ]; then
-  chmod 711 secrets certs certs/soar
-  sudo chgrp 10001 secrets/soar_token certs/soar/soar.key
+  sudo chgrp 10001 secrets certs certs/soar secrets/soar_token certs/soar/soar.key
+  chmod 710 secrets certs certs/soar
   chmod 640 secrets/soar_token certs/soar/soar.key
 else
   chmod 644 secrets/soar_token certs/soar/soar.key
