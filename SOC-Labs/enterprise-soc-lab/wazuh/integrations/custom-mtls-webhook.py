@@ -3,7 +3,10 @@
 import json
 import os
 from pathlib import Path
+import random
 import sys
+import time
+import urllib.error
 import urllib.request
 
 try:
@@ -148,38 +151,60 @@ def main():
 
     body = build_payload(alert)
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    try:
-        if requests is not None:
-            resp = requests.post(
-                hook_url,
-                json=body,
-                headers=headers,
-                verify=ca_cert,
-                cert=(client_cert, client_key),
-                timeout=10,
-            )
-            resp.raise_for_status()
-        else:
-            import ssl
+    retry_statuses = {429, 502, 503, 504}
+    last_exc = None
+    for attempt in range(3):
+        try:
+            if requests is not None:
+                resp = requests.post(
+                    hook_url,
+                    json=body,
+                    headers=headers,
+                    verify=ca_cert,
+                    cert=(client_cert, client_key),
+                    timeout=10,
+                )
+                if resp.status_code in retry_statuses and attempt < 2:
+                    time.sleep((0.5 * (2 ** attempt)) + random.uniform(0.05, 0.25))
+                    continue
+                resp.raise_for_status()
+            else:
+                import ssl
 
-            ctx = ssl.create_default_context(cafile=ca_cert)
-            ctx.load_cert_chain(certfile=client_cert, keyfile=client_key)
-            req = urllib.request.Request(
-                hook_url,
-                data=json.dumps(body).encode("utf-8"),
-                headers=headers,
-                method="POST",
-            )
-            opener = urllib.request.build_opener(
-                urllib.request.ProxyHandler({}),
-                urllib.request.HTTPSHandler(context=ctx),
-            )
-            with opener.open(req, timeout=10) as resp:
-                if resp.status >= 400:
-                    raise RuntimeError(f"HTTP {resp.status}")
-    except Exception as exc:
-        print(f"Enterprise mTLS SOAR delivery failed: {exc}", file=sys.stderr)
-        sys.exit(1)
+                ctx = ssl.create_default_context(cafile=ca_cert)
+                ctx.load_cert_chain(certfile=client_cert, keyfile=client_key)
+                req = urllib.request.Request(
+                    hook_url,
+                    data=json.dumps(body).encode("utf-8"),
+                    headers=headers,
+                    method="POST",
+                )
+                opener = urllib.request.build_opener(
+                    urllib.request.ProxyHandler({}),
+                    urllib.request.HTTPSHandler(context=ctx),
+                )
+                with opener.open(req, timeout=10) as resp:
+                    if resp.status in retry_statuses and attempt < 2:
+                        time.sleep((0.5 * (2 ** attempt)) + random.uniform(0.05, 0.25))
+                        continue
+                    if resp.status >= 400:
+                        raise RuntimeError(f"HTTP {resp.status}")
+            return
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code in retry_statuses and attempt < 2:
+                time.sleep((0.5 * (2 ** attempt)) + random.uniform(0.05, 0.25))
+                continue
+            break
+        except Exception as exc:
+            last_exc = exc
+            resp_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if (resp_code is None or resp_code in retry_statuses) and attempt < 2:
+                time.sleep((0.5 * (2 ** attempt)) + random.uniform(0.05, 0.25))
+                continue
+            break
+    print(f"Enterprise mTLS SOAR delivery failed: {last_exc}", file=sys.stderr)
+    sys.exit(1)
 
 
 if __name__ == "__main__":

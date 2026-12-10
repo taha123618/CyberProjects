@@ -139,6 +139,7 @@ WAZUH_SYSLOG_PORT=${WAZUH_SYSLOG_PORT}
 WAZUH_API_PORT=${WAZUH_API_PORT}
 INDEXER_PORT=${INDEXER_PORT}
 DASHBOARD_PORT=${WAZUH_DASHBOARD_PORT}
+WAZUH_DASHBOARD_PORT=${WAZUH_DASHBOARD_PORT}
 WAZUH_ADMIN_PASSWORD=${WAZUH_ADMIN_PASSWORD}
 WAZUH_API_PASSWORD=${WAZUH_API_PASSWORD}
 EOF
@@ -249,6 +250,15 @@ if count != 1:
     raise SystemExit("Could not update the Wazuh dashboard API password in wazuh.yml.")
 path.write_text(text)
 PY
+if [ "$(uname -s)" = "Linux" ]; then
+  if [ "$(id -u)" -eq 1000 ]; then
+    chmod 600 "$W/config/wazuh_dashboard/wazuh.yml"
+  elif chgrp 1000 "$W/config/wazuh_dashboard/wazuh.yml" 2>/dev/null || sudo chgrp 1000 "$W/config/wazuh_dashboard/wazuh.yml" 2>/dev/null; then
+    chmod 640 "$W/config/wazuh_dashboard/wazuh.yml"
+  fi
+else
+  chmod 600 "$W/config/wazuh_dashboard/wazuh.yml"
+fi
 
 touch "$W/.wazuh-lab-configured"
 echo "Wazuh beginner-lab setup complete."

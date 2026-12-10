@@ -2,3 +2,8 @@ services:
   wazuh.manager:
     networks:
       - default
+      - adv-soar-internal
+
+networks:
+  adv-soar-internal:
+    external: true

@@ -86,16 +86,15 @@ check_no_placeholder_secret() {
 }
 
 check_template_placeholders() {
-  grep -q "__MISP_API_KEY__" wazuh/config/integrations.xml.tpl &&
-    grep -q "__THEHIVE_API_KEY__" wazuh/config/integrations.xml.tpl
+  [ "$(grep -c '<api_key>read-from-secret-file</api_key>' wazuh/config/integrations.xml.tpl)" -eq 2 ]
 }
 
 check_env_example_keys() {
   local key
   for key in \
-    CAPTURE_IFACE DOCKER_HOST_IP ELASTIC_PASSWORD KIBANA_PASSWORD \
-    KIBANA_ENCRYPTION_KEY THEHIVE_SECRET VELOCIRAPTOR_PASSWORD \
-    MISP_ADMIN_PASSWORD MISP_API_KEY THEHIVE_API_KEY; do
+    CAPTURE_IFACE DOCKER_HOST_IP WAZUH_ADMIN_PASSWORD WAZUH_API_PASSWORD \
+    ELASTIC_PASSWORD KIBANA_PASSWORD KIBANA_ENCRYPTION_KEY THEHIVE_SECRET \
+    VELOCIRAPTOR_PASSWORD MISP_ADMIN_PASSWORD MISP_API_KEY THEHIVE_API_KEY; do
     grep -qE "^${key}=" .env.example || return 1
   done
 }

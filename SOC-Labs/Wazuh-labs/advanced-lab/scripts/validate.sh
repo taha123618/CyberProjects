@@ -88,7 +88,7 @@ check_env_example_keys() {
 }
 
 check_template_placeholder() {
-  grep -q "__SOAR_WEBHOOK_TOKEN__" wazuh/config/manager-advanced.xml.tpl
+  grep -q "<api_key>read-from-secret-file</api_key>" wazuh/config/manager-advanced.xml.tpl
 }
 
 validate_compose() {

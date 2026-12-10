@@ -10,8 +10,8 @@ Complete [README.md](../README.md) setup, enroll `wazuh-adv-target`, and run `ba
 | [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) + [ioc-ips](../wazuh/lists/ioc-ips) | Suricata CDB threat-intel IP match (`198.51.100.42`, `203.0.113.99`) | `100310` (L12) | `T1071` |
 | [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) | High-confidence SSH brute-force burst (`frequency="5"` in `60s`) & web RCE probe | `100311` (L12), `100320` (L13) | `T1110`, `T1190` |
 | [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) + [install-sysmon.ps1](../endpoints/windows/install-sysmon.ps1) | Windows Sysmon LSASS access (`61612`), LOLBins (`61603`), CDB IP (`61605`), `schtasks` (`61603`) | `100330` (L14), `100331`–`100333` (L12) | `T1003.001`, `T1218`, `T1071`, `T1053.005` |
-| [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) + [configure-macos-agent.sh](../endpoints/macos/configure-macos-agent.sh) | macOS `/Users/Shared` drops, LaunchAgent/Daemon FIM, auth failure burst | `100340` (L11), `100341`–`100342` (L12) | `T1059.002`, `T1543.001`, `T1110` |
-| [custom-webhook.py](../wazuh/integrations/custom-webhook.py) + [manager-advanced.xml.tpl](../wazuh/config/manager-advanced.xml.tpl) | Forwards Level `10+` alerts via Bearer-authenticated JSON POST to `wazuh-adv-soar` | `<level>10</level>` | — |
+| [advanced_rules.xml](../wazuh/rules/advanced_rules.xml) + [configure-macos-agent.sh](../endpoints/macos/configure-macos-agent.sh) | macOS `/Users/Shared` drops, LaunchAgent/Daemon FIM, auth failure (`100343`) & burst (`100342`, `if_matched_sid`) | `100340` (L11), `100341`–`100342` (L12), `100343` (L5) | `T1059.002`, `T1543.001`, `T1110` |
+| [custom-webhook.py](../wazuh/integrations/custom-webhook.py) + [manager-advanced.xml.tpl](../wazuh/config/manager-advanced.xml.tpl) | Forwards Level `10+` alerts over `adv-soar-internal` using mode-`640` `/var/ossec/etc/secrets/soar_token` (`<api_key>read-from-secret-file</api_key>`) | `<level>10</level>` | — |
 | [active-response.xml](../wazuh/config/active-response.xml) | Optional `firewall-drop` (`timeout 300`, `location: local`) | `rules_id: 100311` | — |
 
 ## Run All Exercises
@@ -65,4 +65,4 @@ Because every Windows and macOS detection rule (`100301`–`100302`, `100330`–
   WAZUH_ADV_AUTHORIZED=I_OWN_THIS_LAB bash endpoints/macos/run-macos-exercises.sh --yes
   bash endpoints/macos/run-macos-exercises.sh --cleanup
   ```
-  Verifies `/tmp/adv_ioc_payload.sh` (`100300`, `100301` L14), `/Users/Shared/adv_lab_drop.sh` (`100340`), `~/Library/LaunchAgents/com.wazuh.adv.labtest.plist` (`100341`), and auth failure burst (`100342`).
+  Verifies `/tmp/adv_ioc_payload.sh` (`100300`, `100301` L14), `/Users/Shared/adv_lab_drop.sh` (`100340`), `~/Library/LaunchAgents/com.wazuh.adv.labtest.plist` (`100341`), and auth failure burst (`100343` -> `100342`).

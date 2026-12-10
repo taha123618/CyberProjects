@@ -17,11 +17,13 @@ bash scripts/setup.sh
 bash scripts/up.sh
 ```
 
-This lab is independent of [soc-stack-lab](../../soc-stack-lab/README.md) and the other tiers in [Wazuh-labs](../README.md). Setup clones the official Wazuh Docker repository under `vendor/`, configures loopback-only host port bindings, and verifies certificate generation.
+This lab is independent of [soc-stack-lab](../../soc-stack-lab/README.md) and the other tiers in [Wazuh-labs](../README.md). Setup clones the official Wazuh Docker repository under `vendor/`, configures loopback-only host port bindings (including custom `WAZUH_DASHBOARD_PORT`), restricts `wazuh.yml` file permissions (`0600` on macOS, `0640` GID `1000` on Linux), and verifies certificate generation.
 Setup may run one-shot helper containers to generate certificates and the
-admin password hash; it does not start the persistent lab services. The first
-Wazuh start applies the generated indexer security configuration before
-restarting the manager and dashboard.
+admin password hash; it does not start the persistent lab services. On startup,
+`scripts/up.sh` checks a per-lab `.soc-lab-stamp` (automatically clearing stale
+`single-node_*` volumes if switching from another lab or rotating credentials),
+applies indexer security, verifies `wazuh.manager` API authentication before
+restarting `wazuh.dashboard`, and then builds and starts `wazuh-lab-target`.
 
 Only Wazuh service ports are published, and they bind to `127.0.0.1`; the
 target publishes no host ports. Do not change the services to host networking.
@@ -64,10 +66,11 @@ containers or pulling images:
 bash scripts/validate.sh
 ```
 
-Stop the lab:
+Stop the lab (pass `--clean` to also remove Docker volumes):
 
 ```bash
 bash scripts/down.sh
+bash scripts/down.sh --clean
 ```
 
 Next tier: [Wazuh Intermediate Lab](../intermediate-lab/README.md).

@@ -94,15 +94,24 @@ check_ssh_hardening() {
 }
 
 check_compose_security_posture() {
-  python3 - <<'PY'
-from pathlib import Path
+  local compose_json
+  if python3 -c "import yaml" >/dev/null 2>&1; then
+    compose_json=$(python3 -c 'import json, yaml; print(json.dumps(yaml.safe_load(open("docker-compose.yml", encoding="utf-8"))))') || return 1
+  elif command -v ruby >/dev/null 2>&1; then
+    compose_json=$(ruby -ryaml -rjson -e '
+      src = File.read("docker-compose.yml")
+      doc = YAML.method(:safe_load).parameters.any? { |_, name| name == :aliases } ? YAML.safe_load(src, aliases: true) : YAML.safe_load(src)
+      puts JSON.generate(doc)
+    ') || return 1
+  else
+    echo "Neither PyYAML nor ruby is available for check_compose_security_posture" >&2
+    return 1
+  fi
+  COMPOSE_JSON="$compose_json" python3 - <<'PY'
+import json
+import os
 
-try:
-    import yaml
-except ImportError:
-    raise SystemExit(0)
-
-data = yaml.safe_load(Path("docker-compose.yml").read_text(encoding="utf-8"))
+data = json.loads(os.environ["COMPOSE_JSON"])
 for name, svc in data["services"].items():
     assert "ports" not in svc, f"Unexpected host port publish in {name}"
     assert "no-new-privileges:true" in svc.get("security_opt", []), f"Missing no-new-privileges on {name}"

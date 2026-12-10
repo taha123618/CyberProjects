@@ -33,15 +33,24 @@ services:
     security_opt:
       - no-new-privileges:true
     read_only: true
+    pids_limit: 64
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     tmpfs:
-      - /tmp
+      - /tmp:rw,noexec,nosuid,size=32m
     environment:
       SOAR_WEBHOOK_TOKEN: ${SOAR_WEBHOOK_TOKEN}
       SOAR_LOG_FILE: /data/webhooks.jsonl
     volumes:
       - adv-soar-data:/data
     networks:
-      - single-node_default
+      - adv-soar-internal
     restart: unless-stopped
 
   adv-redteam:
@@ -69,4 +78,6 @@ volumes:
 
 networks:
   single-node_default:
+    external: true
+  adv-soar-internal:
     external: true

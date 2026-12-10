@@ -2,17 +2,17 @@
 
 Modular, Docker-based Security Operations Center (SOC) and Digital Forensics & Incident Response (DFIR) home labs. Progress from the three-tier Wazuh labs under [Wazuh-labs/](Wazuh-labs/README.md) up to the full six-tool enterprise SOC stack.
 
-> All labs bind management UIs to `127.0.0.1` by default and share upstream `wazuh-docker` (`single-node`) host ports (`443`, `1514`, `1515`, `9200`, `55000`). Stop the active lab with `bash scripts/down.sh` before starting another.
+> All labs bind management UIs to `127.0.0.1` by default and share upstream `wazuh-docker` (`single-node`) host ports (`443`, `1514`, `1515`, `9200`, `55000`). Stop the active lab with `bash scripts/down.sh` (or `bash scripts/down.sh --clean` to wipe Docker volumes) before starting another; `up.sh` also checks a per-lab `.soc-lab-stamp` and resets stale cross-lab `single-node_*` volumes automatically.
 
 ## Labs at a Glance
 
 | Level | Lab | Focus | Core Stack | Recommended Resources | Guide |
 |---|---|---|---|---|---|
 | 1 · Beginner | **[Wazuh-labs/beginner-lab](Wazuh-labs/beginner-lab/README.md)** | SIEM fundamentals, `/etc` FIM, SSH brute force & NIDS | Wazuh `v4.14.7` (Indexer, Manager, Dashboard) + Ubuntu `22.04` target (`sshd`, `rsyslogd`, Suricata) | `6 GB+` RAM | [beginner-lab/README.md](Wazuh-labs/beginner-lab/README.md) |
-| 2 · Intermediate | **[Wazuh-labs/intermediate-lab](Wazuh-labs/intermediate-lab/README.md)** | Multi-endpoint correlation, custom rules (`100200`–`100242`), CDB IP lists, Nginx probing, plus Windows (Sysmon) & macOS targets | Wazuh `v4.14.7` + `wazuh-interm-web` (`nginx`) + `wazuh-interm-sensor` (`suricata`) + optional Win/macOS agents | `6 GB+` RAM | [intermediate-lab/README.md](Wazuh-labs/intermediate-lab/README.md) |
-| 3 · Advanced | **[Wazuh-labs/advanced-lab](Wazuh-labs/advanced-lab/README.md)** | Hash/IP IOC CDB matching, frequency rules, Python SOAR webhook, `firewall-drop` active response, plus Windows & macOS tracks | Wazuh `v4.14.7` + `wazuh-adv-target` + `wazuh-adv-soar` + `wazuh-adv-redteam` + optional Win/macOS agents | `6 GB+` RAM | [advanced-lab/README.md](Wazuh-labs/advanced-lab/README.md) |
-| 4 · Full Stack | **[soc-stack-lab](soc-stack-lab/README.md)** | Full detection, threat intel, case management, and live DFIR stack | Wazuh `v4.14.7`, Elastic Security & Filebeat `8.19.0`, Suricata `8.0.1` + `tcpdump` PCAP ring, TheHive `5.8`, MISP, Velociraptor `0.77.3` | `24–32 GB` RAM, `100 GB` disk (Linux recommended for host PCAP capture) | [soc-stack-lab/README.md](soc-stack-lab/README.md) |
-| 5 · Enterprise Hardened | **[enterprise-soc-lab](enterprise-soc-lab/README.md)** | Hardened Wazuh + mTLS SOAR + `authd` password + `auditd` + key-only SSH + pinned digests + Linux/Windows/macOS tracks | Wazuh `v4.14.7`, internal mTLS `wazuh-ent-soar`, `wazuh-ent-target`, `wazuh-ent-redteam`, external Win/macOS/Linux endpoints | `6 GB+` RAM | [enterprise-soc-lab/README.md](enterprise-soc-lab/README.md) |
+| 2 · Intermediate | **[Wazuh-labs/intermediate-lab](Wazuh-labs/intermediate-lab/README.md)** | Multi-endpoint correlation, custom rules (`100200`–`100243`), CDB IP lists, Nginx probing, plus Windows (Sysmon) & macOS targets | Wazuh `v4.14.7` + `wazuh-interm-web` (`nginx`) + `wazuh-interm-sensor` (`suricata`) + optional Win/macOS agents | `6 GB+` RAM | [intermediate-lab/README.md](Wazuh-labs/intermediate-lab/README.md) |
+| 3 · Advanced | **[Wazuh-labs/advanced-lab](Wazuh-labs/advanced-lab/README.md)** | Hash/IP IOC CDB matching, frequency rules (`100300`–`100343`), isolated Python SOAR webhook (`adv-soar-internal`), `firewall-drop` active response, plus Windows & macOS tracks | Wazuh `v4.14.7` + `wazuh-adv-target` + `wazuh-adv-soar` + `wazuh-adv-redteam` + optional Win/macOS agents | `6 GB+` RAM | [advanced-lab/README.md](Wazuh-labs/advanced-lab/README.md) |
+| 4 · Full Stack | **[soc-stack-lab](soc-stack-lab/README.md)** | Full detection, threat intel, case management, and live DFIR stack with rotated Wazuh credentials and secret-file API keys | Wazuh `v4.14.7`, Elastic Security & Filebeat `8.19.0`, Suricata `8.0.1` + `tcpdump` PCAP ring, TheHive `5.8`, MISP, Velociraptor `0.77.3` | `24–32 GB` RAM, `100 GB` disk (Linux recommended for host PCAP capture) | [soc-stack-lab/README.md](soc-stack-lab/README.md) |
+| 5 · Enterprise Hardened | **[enterprise-soc-lab](enterprise-soc-lab/README.md)** | Hardened Wazuh + mTLS SOAR (per-agent rate limits & retry) + pre-start `authd` password + `auditd` + key-only SSH + pinned digests + Linux/Windows/macOS tracks | Wazuh `v4.14.7`, internal mTLS `wazuh-ent-soar`, `wazuh-ent-target`, `wazuh-ent-redteam`, external Win/macOS/Linux endpoints | `6 GB+` RAM | [enterprise-soc-lab/README.md](enterprise-soc-lab/README.md) |
 
 ## Progression Overview
 
@@ -85,8 +85,8 @@ WAZUH_ADV_AUTHORIZED=I_OWN_THIS_LAB bash scripts/run-exercises.sh --yes
 ```sh
 cd SOC-Labs/soc-stack-lab
 bash scripts/validate.sh
-bash scripts/setup.sh      # creates .env on first run; set CAPTURE_IFACE & DOCKER_HOST_IP, then re-run
-bash scripts/setup.sh
+cp .env.example .env       # set CAPTURE_IFACE & DOCKER_HOST_IP before setup.sh (or edit .env after)
+bash scripts/setup.sh      # generates blank passwords, rotates Wazuh defaults, and prepares vendor/
 bash scripts/up.sh
 ```
 
@@ -138,6 +138,7 @@ SOC-Labs/
 
 ## Validation & Safety Notes
 
-- **Static & Compose validation**: Run `bash scripts/validate.sh` inside any lab directory to verify shell syntax, YAML/Compose configs, XML rules/templates, Python scripts, CDB lists, `.env` permissions/keys, and documentation links without starting containers.
-- **Credential & network hygiene**: All labs generate random secrets into gitignored `.env` files (`chmod 600`) and bind web UIs to `127.0.0.1`. Keep lab hosts on isolated networks and never expose management interfaces to untrusted networks.
+- **Static & Compose validation**: Run `bash scripts/validate.sh` inside any lab directory to verify shell syntax, YAML/Compose configs (including container security posture checks via PyYAML or Ruby fallback), XML rules/templates, Python scripts/unit tests, CDB lists, `.env` permissions/keys, and documentation links without starting containers.
+- **Credential & network hygiene**: All labs generate random secrets into gitignored `.env` files (`chmod 600`), restrict derived credential files (`wazuh.yml`, `wazuh_manager.conf`, secret files), avoid inline XML/CLI API tokens, and bind management UIs to `127.0.0.1`. Keep lab hosts on isolated networks and never expose management interfaces to untrusted networks.
+- **Safe startup & switching**: `scripts/up.sh` verifies `wazuh.manager` API authentication before restarting `wazuh.dashboard` and resets stale `single-node_*` volumes automatically if switching labs or rotating credentials. Use `bash scripts/down.sh --clean` anytime you want a fresh reset manually.
 - **Authorized testing only**: Exercise scripts require explicit authorization flags (`WAZUH_LAB_AUTHORIZED`, `WAZUH_INTERM_AUTHORIZED`, `WAZUH_ADV_AUTHORIZED`, `WAZUH_ENT_AUTHORIZED`, or `SOC_LAB_AUTHORIZED`) and should only be executed inside isolated VMs or containers you own.

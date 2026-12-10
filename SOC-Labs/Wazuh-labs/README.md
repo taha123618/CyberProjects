@@ -2,23 +2,24 @@
 
 Three progressive, isolated Wazuh `v4.14.7` Docker labs under `SOC-Labs/Wazuh-labs/`. Each lab runs Wazuh Indexer, Wazuh Manager, and Wazuh Dashboard bound strictly to `127.0.0.1` alongside containerized Ubuntu `22.04` endpoints and sensors.
 
-> All three labs share upstream `wazuh-docker` (`single-node`) host ports (`443`, `1514`, `1515`, `9200`, `55000`) and external network `single-node_default`. Stop the running lab with `bash scripts/down.sh` before starting another.
+> All three labs share upstream `wazuh-docker` (`single-node`) host ports (`443`, `1514`, `1515`, `9200`, `55000`) and external network `single-node_default`. Stop the running lab with `bash scripts/down.sh` (or `bash scripts/down.sh --clean` to remove volumes) before starting another; `up.sh` also checks a per-lab `.soc-lab-stamp` and automatically resets stale cross-lab `single-node_*` volumes on switch.
 
 ## Learning Path
 
 | Tier | Lab | Focus | Containers Added | Guide |
 |---|---|---|---|---|
 | 1 · Beginner | **[beginner-lab](beginner-lab/README.md)** | Single-node SIEM basics, `/etc` real-time FIM, SSH brute force, and Suricata `eve.json` alerts | `wazuh-lab-target` (`sshd`, `rsyslogd`, Suricata, Wazuh agent) | [beginner-lab/README.md](beginner-lab/README.md) |
-| 2 · Intermediate | **[intermediate-lab](intermediate-lab/README.md)** | Multi-endpoint correlation, custom rules (`100200`–`100242`), CDB IP lists, Nginx probes, plus optional Windows (Sysmon) & macOS targets | `wazuh-interm-web` (`nginx`), `wazuh-interm-sensor` (`suricata`), optional Win/macOS agents | [intermediate-lab/README.md](intermediate-lab/README.md) |
-| 3 · Advanced | **[advanced-lab](advanced-lab/README.md)** | SHA-256/IP IOC CDB matching, frequency rules, Python SOAR webhook, active response, plus optional Windows (Sysmon/LOLBins) & macOS tracks | `wazuh-adv-target` (`nginx`, `suricata`, `iptables`), `wazuh-adv-soar` (non-root SOAR), `wazuh-adv-redteam`, optional Win/macOS agents | [advanced-lab/README.md](advanced-lab/README.md) |
+| 2 · Intermediate | **[intermediate-lab](intermediate-lab/README.md)** | Multi-endpoint correlation, custom rules (`100200`–`100243`), CDB IP lists, Nginx probes, plus optional Windows (Sysmon) & macOS targets | `wazuh-interm-web` (`nginx`), `wazuh-interm-sensor` (`suricata`), optional Win/macOS agents | [intermediate-lab/README.md](intermediate-lab/README.md) |
+| 3 · Advanced | **[advanced-lab](advanced-lab/README.md)** | SHA-256/IP IOC CDB matching, frequency rules (`100300`–`100343`), isolated Python SOAR webhook (`adv-soar-internal`), active response, plus optional Windows (Sysmon/LOLBins) & macOS tracks | `wazuh-adv-target` (`nginx`, `suricata`, `iptables`), `wazuh-adv-soar` (non-root, internal-only SOAR), `wazuh-adv-redteam`, optional Win/macOS agents | [advanced-lab/README.md](advanced-lab/README.md) |
 
 ## Progression Architecture
 
 ```mermaid
 flowchart LR
   B["1. Beginner<br/>beginner-lab<br/>(1 Target + FIM + SSH + Suricata)"] --> I["2. Intermediate<br/>intermediate-lab<br/>(2 Targets + Nginx + Custom Rules + CDB IPs)"]
-  I --> A["3. Advanced<br/>advanced-lab<br/>(Hash IOCs + Frequency Rules + Webhook SOAR + Active Response)"]
-  A --> S["4. Enterprise SOC Stack<br/>../soc-stack-lab<br/>(Elastic + TheHive + MISP + Velociraptor)"]
+  I --> A["3. Advanced<br/>advanced-lab<br/>(Hash IOCs + Frequency Rules + Isolated SOAR + Active Response)"]
+  A --> S["4. Full SOC Stack<br/>../soc-stack-lab<br/>(Elastic + TheHive + MISP + Velociraptor)"]
+  S --> E["5. Enterprise Hardened<br/>../enterprise-soc-lab<br/>(mTLS SOAR + authd + auditd + Cross-Platform)"]
 ```
 
 ## Requirements
@@ -46,5 +47,6 @@ bash scripts/up.sh
    - **Advanced**: `bash scripts/configure-lab.sh` (or `--active-response`) -> [advanced-lab/exercises/README.md](advanced-lab/exercises/README.md)
 4. Tear down when finished or switching tiers:
    ```sh
-   bash scripts/down.sh
+   bash scripts/down.sh          # stop containers, keep volumes
+   bash scripts/down.sh --clean  # stop containers and remove volumes
    ```

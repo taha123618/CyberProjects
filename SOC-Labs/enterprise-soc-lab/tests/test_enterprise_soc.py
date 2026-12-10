@@ -60,10 +60,24 @@ class TestEnterpriseRulesAndRepoHygiene(unittest.TestCase):
                 for pattern_el in (*rule.findall("./field"), *rule.findall("./regex")):
                     if pattern_el.attrib.get("type") == "pcre2" and pattern_el.text:
                         re.compile(pattern_el.text)
+                if "frequency" in rule.attrib or "timeframe" in rule.attrib:
+                    has_matched = (
+                        rule.find("if_matched_sid") is not None
+                        or rule.find("if_matched_group") is not None
+                    )
+                    self.assertTrue(
+                        has_matched,
+                        f"Rule {rid} in {rule_file} uses frequency/timeframe without if_matched_sid/if_matched_group",
+                    )
 
         # Ensure false-positive suppression rules (level=0) exist across Linux, Windows, and macOS
+        # and rule 100409 never suppresses volatile script detection rule 100403.
         for suppress_id in ("100409", "100429", "100439"):
             self.assertEqual(ent_levels.get(suppress_id), 0, f"Missing level=0 tuning rule {suppress_id}")
+        ent_root = ET.fromstring(f"<root>{(LAB_DIR / 'wazuh' / 'rules' / 'enterprise_rules.xml').read_text(encoding='utf-8')}</root>")
+        rule_100409 = ent_root.find(".//rule[@id='100409']")
+        self.assertIsNotNone(rule_100409)
+        self.assertNotIn("100403", rule_100409.findtext("if_sid") or "")
 
     def test_root_readme_markdown_links(self):
         root_md = LAB_DIR.parent / "README.md"
@@ -267,7 +281,7 @@ class TestEnterpriseObservablesAndMTLS(unittest.TestCase):
                 self.assertTrue(log_file.exists())
                 self.assertTrue(Path(f"{log_file}.1").exists(), "Expected rotated JSONL file")
 
-                # Trigger 429 rate-limit response on next POST
+                # Trigger 429 rate-limit response on next unscoped POST
                 req_ok = urllib.request.Request(
                     f"{base}/alerts",
                     data=b'{"id":"rate"}',
@@ -280,6 +294,31 @@ class TestEnterpriseObservablesAndMTLS(unittest.TestCase):
                     opener.open(req_ok, timeout=3)
                 self.assertEqual(rate_ctx.exception.code, 429)
                 rate_ctx.exception.close()
+
+                # Per-agent isolation: noisy agent 001 hitting 429 must not starve agent 002
+                soar._REQUEST_LOG.clear()
+                noisy_req = urllib.request.Request(
+                    f"{base}/alerts",
+                    data=b'{"id":"noisy","agent":{"id":"001"}}',
+                    headers={"Authorization": "Bearer ent-secret-token-value", "Content-Type": "application/json"},
+                    method="POST",
+                )
+                for _ in range(5):
+                    with opener.open(noisy_req, timeout=3) as resp:
+                        self.assertEqual(resp.status, 202)
+                with self.assertRaises(urllib.error.HTTPError) as noisy_rate_ctx:
+                    opener.open(noisy_req, timeout=3)
+                self.assertEqual(noisy_rate_ctx.exception.code, 429)
+                noisy_rate_ctx.exception.close()
+
+                healthy_req = urllib.request.Request(
+                    f"{base}/alerts",
+                    data=b'{"id":"healthy","agent":{"id":"002"}}',
+                    headers={"Authorization": "Bearer ent-secret-token-value", "Content-Type": "application/json"},
+                    method="POST",
+                )
+                with opener.open(healthy_req, timeout=3) as resp:
+                    self.assertEqual(resp.status, 202)
             finally:
                 sys.argv = old_argv
                 for k, v in old_env.items():

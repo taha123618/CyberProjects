@@ -4,10 +4,10 @@ An advanced Wazuh `v4.14.7` cross-platform detection engineering, SOAR webhook i
 
 ## Architecture
 
-- **Wazuh Indexer, Manager, and Dashboard (`v4.14.7`)**: Core SIEM stack bound strictly to `127.0.0.1` (`443`, `514`, `9200`, `55000`); agent ingestion/enrollment ports (`1514`, `1515`) default to `127.0.0.1` and are configurable via `WAZUH_AGENT_BIND_IP` for LAN VMs.
+- **Wazuh Indexer, Manager, and Dashboard (`v4.14.7`)**: Core SIEM stack bound strictly to `127.0.0.1` (`443`, `514`, `9200`, `55000`); agent ingestion/enrollment ports (`1514`, `1515`) default to `127.0.0.1` and are configurable via `WAZUH_AGENT_BIND_IP` for LAN VMs. `scripts/up.sh` checks a per-lab `.soc-lab-stamp` to reset stale cross-lab `single-node_*` volumes automatically and verifies `wazuh-apid` authentication before restarting `wazuh.dashboard`.
 - **`wazuh-adv-target`**: Ubuntu `22.04` endpoint running `nginx`, `sshd`, `rsyslogd`, `suricata`, `iptables`, and the Wazuh agent.
-- **`wazuh-adv-soar`**: Non-root Python SOAR webhook receiver (`http://wazuh-adv-soar:8080/alerts`, zero host ports published, `cap_drop: ALL`, `no-new-privileges`) that validates bearer tokens, sets security headers, rotates `/data/webhooks.jsonl`, and stores Level 10+ alerts.
-- **`wazuh-adv-redteam`**: Non-root adversary-simulation container (`curl`, `openssh-client`, `cap_drop: ALL`) separated from the SOAR plane so multi-container probes trigger cross-host rules and `firewall-drop` without co-locating attack tools inside `wazuh-adv-soar`.
+- **`wazuh-adv-soar`**: Non-root Python SOAR webhook receiver (`http://wazuh-adv-soar:8080/alerts`, zero host ports published, `cap_drop: ALL`, `no-new-privileges`, `read_only: true`, `pids_limit`/`mem_limit`/`cpus` quotas) isolated on a private `--internal` Docker network (`adv-soar-internal`) shared only with `wazuh.manager`. Fails closed when `SOAR_WEBHOOK_TOKEN` is unset, enforces `10s` socket timeouts, concurrency bounds, per-IP rate limiting, `application/json` validation, and `/data/webhooks.jsonl` rotation.
+- **`wazuh-adv-redteam`**: Non-root adversary-simulation container (`curl`, `openssh-client`, `cap_drop: ALL`) attached only to `single-node_default`, isolated from `adv-soar-internal` so multi-container probes trigger cross-host rules and `firewall-drop` without network access to `wazuh-adv-soar`.
 - **Native macOS Endpoint (optional, Docker host)**: Native macOS Wazuh agent enrolling via `127.0.0.1` using [configure-macos-agent.sh](endpoints/macos/configure-macos-agent.sh).
 - **Windows Endpoint / VM (optional, LAN/Bridge)**: Native Windows Wazuh MSI agent + Sysmon + `Temp` real-time FIM configured via [install-sysmon.ps1](endpoints/windows/install-sysmon.ps1).
 
@@ -28,7 +28,7 @@ bash scripts/up.sh
 
 1. Open `https://127.0.0.1` (`admin` / `WAZUH_ADMIN_PASSWORD` from `.env`).
 2. Under **Endpoints -> Deploy new agent**, enroll `wazuh-adv-target` (selecting `DEB amd64` or `arm64`, server `wazuh.manager`), and start `/var/ossec/bin/wazuh-control start` inside `wazuh-adv-target`.
-3. Install CDB IOC lists (`ioc-ips`, `ioc-hashes`), custom rules (`100300`–`100342`), `custom-webhook.py`, and target monitoring:
+3. Install CDB IOC lists (`ioc-ips`, `ioc-hashes`), custom rules (`100300`–`100343`, validated via `/var/ossec/bin/wazuh-analysisd -t`), mode-`640` `/var/ossec/etc/secrets/soar_token`, `custom-webhook.py`, and surgical target monitoring:
    ```sh
    bash scripts/configure-lab.sh
    ```
@@ -37,11 +37,11 @@ bash scripts/up.sh
    WAZUH_ADV_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK bash scripts/configure-lab.sh --active-response
    ```
 4. **Optional Native macOS & Windows Targets**:
-   - **macOS (Docker host)**: Install the official macOS Wazuh agent (`v4.14.7`), enroll it to `127.0.0.1`, and run:
+   - **macOS (Docker host)**: Install the official macOS Wazuh agent (`v4.14.7`), enroll it to `127.0.0.1`, and run (comment-aware surgical `ossec.conf` update):
      ```sh
      sudo bash endpoints/macos/configure-macos-agent.sh
      ```
-   - **Windows (VM or separate LAN host)**: Set `WAZUH_AGENT_BIND_IP=<host-lan-ip>` in `.env` before `bash scripts/setup.sh`, re-run `bash scripts/up.sh`, install the official Windows Wazuh agent (`v4.14.7`) pointing to `<host-lan-ip>`, and run in an elevated PowerShell:
+   - **Windows (VM or separate LAN host)**: Set `WAZUH_AGENT_BIND_IP=<host-lan-ip>` in `.env` before `bash scripts/setup.sh`, re-run `bash scripts/up.sh`, install the official Windows Wazuh agent (`v4.14.7`) pointing to `<host-lan-ip>`, and run in an elevated PowerShell (ACL-locked `%ProgramData%\SysmonLab`, strict Microsoft Authenticode + `Sysinternals Sysmon` metadata + version `>= 15.0`, optional `-ExpectedSysmonZipSha256`/`-ExpectedConfigSha256`/`-RequirePinnedHashes`):
      ```powershell
      .\endpoints\windows\install-sysmon.ps1
      ```
@@ -50,7 +50,8 @@ bash scripts/up.sh
 ## Stop the Lab
 
 ```sh
-bash scripts/down.sh
+bash scripts/down.sh          # stop containers, keep volumes
+bash scripts/down.sh --clean  # stop containers and remove volumes
 ```
 
 > If upgrading from an older checkout where `adv-soar-data` was previously created under `root`, remove that volume once (`docker volume rm wazuh-advanced-lab_adv-soar-data`) so non-root `wazuh-adv-soar` owns `/data`.

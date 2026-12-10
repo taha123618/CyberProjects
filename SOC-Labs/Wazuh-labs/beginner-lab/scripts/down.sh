@@ -9,7 +9,12 @@ elif [ -f .env.example ]; then
   env_args=(--env-file .env.example)
 fi
 
-docker compose "${env_args[@]}" -f docker-compose.yml down --remove-orphans
+down_args=(--remove-orphans)
+if [ "${1:-}" = "--clean" ] || [ "${1:-}" = "-v" ]; then
+  down_args+=(-v)
+fi
+
+docker compose "${env_args[@]}" -f docker-compose.yml down "${down_args[@]}"
 if [ -d vendor/wazuh-docker/single-node ]; then
-  (cd vendor/wazuh-docker/single-node && docker compose down --remove-orphans)
+  (cd vendor/wazuh-docker/single-node && docker compose down "${down_args[@]}")
 fi

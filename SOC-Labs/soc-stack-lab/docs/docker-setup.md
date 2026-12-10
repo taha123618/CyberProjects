@@ -37,15 +37,21 @@ openssl version
 
 ## 2. Create and configure `.env`
 
-Initialize `.env` from [`.env.example`](../.env.example):
+Initialize `.env` and provision the stack prerequisites from [`.env.example`](../.env.example):
 
 ```sh
 bash scripts/setup.sh
 ```
 
-On its first run, `setup.sh` copies `.env.example` to `.env`, generates random hex values for `ELASTIC_PASSWORD`, `KIBANA_PASSWORD`, `KIBANA_ENCRYPTION_KEY`, `THEHIVE_SECRET`, `VELOCIRAPTOR_PASSWORD`, and `MISP_ADMIN_PASSWORD`, sets permissions to `600`, and exits. Keep `.env` private; it is ignored by Git.
+`setup.sh` runs in a single idempotent pass:
+- Copies `.env.example` to `.env` if missing, parses `.env` using an explicit key allowlist (never `source`s untrusted shell code), populates any blank secrets (`WAZUH_ADMIN_PASSWORD`, `WAZUH_API_PASSWORD`, `ELASTIC_PASSWORD`, `KIBANA_PASSWORD`, `KIBANA_ENCRYPTION_KEY`, `THEHIVE_SECRET`, `VELOCIRAPTOR_PASSWORD`, `MISP_ADMIN_PASSWORD`), and enforces `chmod 600` on `.env`. Keep `.env` private; it is ignored by Git.
+- Applies `vm.max_map_count=262144` on Linux.
+- Creates the `soc-net` Docker network and local directories (`vendor/`, `pcaps/`, `suricata/logs/`, `velociraptor/etc/`, `velociraptor/datastore/`).
+- Clones `wazuh/wazuh-docker` (`v4.14.7`) into `vendor/wazuh-docker` and `MISP/misp-docker` into `vendor/misp-docker`.
+- Copies `wazuh/docker-compose.override.yml`, writes `SOC_ROOT` into `vendor/wazuh-docker/single-node/.env`, rotates Wazuh vendor defaults (`SecretPassword` -> `WAZUH_ADMIN_PASSWORD`, `MyS3cr37P450r.*-` -> `WAZUH_API_PASSWORD`, plus `internal_users.yml` and `wazuh.yml`), and generates Wazuh indexer TLS certificates.
+- Copies `misp/docker-compose.override.yml`, configures `BASE_URL=https://localhost:8443`, `NGINX_HTTP_PORT=8080`, `NGINX_HTTPS_PORT=8443`, `ADMIN_PASSWORD`, enforces `chmod 600` on `vendor/misp-docker/.env` (and non-Linux `vendor/misp-docker/ssl/key.pem`), and generates a self-signed certificate under `vendor/misp-docker/ssl/`.
 
-Edit these host-specific values in `.env`:
+Edit these host-specific values in `.env` for your machine (either before running `setup.sh`, or afterwards followed by a quick re-run of `bash scripts/setup.sh`):
 
 ```dotenv
 CAPTURE_IFACE=your_interface
@@ -66,17 +72,6 @@ route -n get default
 ipconfig getifaddr en0
 ```
 
-Run `setup.sh` a second time to:
-- Apply `vm.max_map_count=262144` on Linux
-- Create the `soc-net` Docker network and local directories (`vendor/`, `pcaps/`, `suricata/logs/`, `velociraptor/etc/`, `velociraptor/datastore/`)
-- Clone `wazuh/wazuh-docker` (`v4.14.7`) into `vendor/wazuh-docker` and `MISP/misp-docker` into `vendor/misp-docker`
-- Copy `wazuh/docker-compose.override.yml`, write `SOC_ROOT` into `vendor/wazuh-docker/single-node/.env`, and generate Wazuh indexer TLS certificates
-- Copy `misp/docker-compose.override.yml`, configure `BASE_URL=https://localhost:8443`, `NGINX_HTTP_PORT=8080`, `NGINX_HTTPS_PORT=8443`, `ADMIN_PASSWORD`, and generate a self-signed certificate under `vendor/misp-docker/ssl/`
-
-```sh
-bash scripts/setup.sh
-```
-
 ## 3. Start the services
 
 Start the full stack from `SOC-Labs/soc-stack-lab/`:
@@ -85,7 +80,7 @@ Start the full stack from `SOC-Labs/soc-stack-lab/`:
 bash scripts/up.sh
 ```
 
-`up.sh` starts modules in this order: `wazuh`, `suricata`, `elastic`, `thehive`, `misp`, and `velociraptor`. Wazuh must start before `elastic` because `soc-filebeat` mounts the external Docker volume `single-node_wazuh_logs` created by Wazuh, alongside `../suricata/logs` ([elastic/filebeat.yml](../elastic/filebeat.yml)). After starting `suricata`, `up.sh` runs `suricata-update` inside `soc-suricata` and restarts the container.
+`up.sh` starts modules in this order: `wazuh`, `suricata`, `elastic`, `thehive`, `misp`, and `velociraptor`. For `wazuh`, `up.sh` checks a `.soc-lab-stamp` volume guard (automatically resetting stale cross-lab or mismatched-credential `single-node_*` volumes), runs OpenSearch `securityadmin.sh` so rotated passwords take effect, fails fast if `wazuh-analysisd` crashes, and waits for `wazuh-apid` (`200`) before restarting `wazuh.dashboard`. Wazuh must start before `elastic` because `soc-filebeat` mounts the external Docker volume `single-node_wazuh_logs` created by Wazuh, alongside `../suricata/logs` ([elastic/filebeat.yml](../elastic/filebeat.yml)); `elastic/docker-compose.yml` passes Elasticsearch setup credentials to `curl` via stdin (`-K -` / `-d @-`) rather than command-line flags. After starting `suricata`, `up.sh` runs `suricata-update` inside `soc-suricata` and restarts the container.
 
 To start selected modules:
 
@@ -107,7 +102,7 @@ After Wazuh, MISP, and TheHive are running:
 1. Sign in to MISP (`https://localhost:8443`) as `admin@admin.test` using `MISP_ADMIN_PASSWORD` from `.env`, and create an Auth key.
 2. Sign in to TheHive (`http://localhost:9000`), create an organisation and an analyst user, then generate an API key for that user.
 3. Add both keys to `.env` as `MISP_API_KEY` and `THEHIVE_API_KEY`.
-4. Install the integration scripts, custom rules, and Wazuh manager configuration:
+4. Install the integration scripts, mode-`640` API key secret files (`/var/ossec/etc/secrets/{misp,thehive}_api_key`), custom rules (validated with `wazuh-analysisd -t`), and Wazuh manager configuration:
 
 ```sh
 bash scripts/configure-wazuh.sh
@@ -135,10 +130,11 @@ Use the credentials from `.env` where applicable and rotate any vendor-provided 
 
 ## Stop services
 
-Stop all containers while preserving Docker volumes and persisted data:
+Stop all containers while preserving Docker volumes and persisted data, or pass `--clean` to remove Docker volumes before switching to another Wazuh lab:
 
 ```sh
-bash scripts/down.sh
+bash scripts/down.sh          # Preserve Docker volumes
+bash scripts/down.sh --clean  # Also remove Docker volumes
 ```
 
 ## Troubleshooting

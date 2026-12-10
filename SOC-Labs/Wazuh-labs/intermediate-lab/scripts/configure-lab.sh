@@ -20,6 +20,7 @@ docker exec "$MGR" chmod 660 /var/ossec/etc/rules/intermediate_rules.xml
 [ -f "$CONF.orig" ] || cp "$CONF" "$CONF.orig"
 cat "$CONF.orig" > "$CONF"
 cat wazuh/config/manager-cdb.xml >> "$CONF"
+chmod 640 "$CONF" 2>/dev/null || true
 (cd "$W" && docker compose restart wazuh.manager)
 MGR=$(cd "$W" && docker compose ps -q wazuh.manager)
 for _ in $(seq 1 30); do
@@ -28,8 +29,14 @@ for _ in $(seq 1 30); do
   fi
   sleep 1
 done
-docker exec "$MGR" /var/ossec/bin/wazuh-makelists
+docker exec "$MGR" /var/ossec/bin/wazuh-analysisd -t
 docker exec "$MGR" /var/ossec/bin/wazuh-control restart
+for _ in $(seq 1 45); do
+  if docker exec "$MGR" curl -sk -o /dev/null -w '%{http_code}' https://localhost:55000/security/user/authenticate 2>/dev/null | grep -qE '^(200|401)$'; then
+    break
+  fi
+  sleep 2
+done
 
 configure_agent() {
   local container="$1"
@@ -45,48 +52,93 @@ configure_agent() {
 
   docker exec -i "$container" python3 - "$mode" <<'PY'
 from pathlib import Path
+import html
 import re
 import shutil
 import sys
-import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape
 
 mode = sys.argv[1]
 config = Path("/var/ossec/etc/ossec.conf")
-raw = re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", config.read_text(encoding="utf-8"))
-wrapper = ET.fromstring(f"<wazuh_root>\n{raw}\n</wazuh_root>")
-blocks = wrapper.findall("ossec_config")
-if not blocks:
+text = config.read_text(encoding="utf-8")
+
+
+def mask_comments(src: str) -> str:
+    return re.sub(
+        r"<!--[\s\S]*?-->",
+        lambda m: "".join("\n" if ch == "\n" else " " for ch in m.group(0)),
+        src,
+    )
+
+
+def ensure_attr(attrs: str, key: str, value: str) -> str:
+    pat = re.compile(rf'(\b{re.escape(key)}\s*=\s*)(["\'])[^"\']*\2')
+    if pat.search(attrs):
+        return pat.sub(lambda m: f'{m.group(1)}"{value}"', attrs, count=1)
+    return f'{attrs} {key}="{value}"'
+
+
+masked = mask_comments(text)
+if not re.search(r"<ossec_config\b[^>]*>[\s\S]*?</ossec_config>", masked):
     raise SystemExit("No <ossec_config> block found in /var/ossec/etc/ossec.conf.")
-
-syscheck = next((b.find("syscheck") for b in blocks if b.find("syscheck") is not None), None)
-if syscheck is None:
-    syscheck = ET.SubElement(blocks[0], "syscheck")
-
-disabled = syscheck.find("disabled")
-if disabled is None:
-    ET.SubElement(syscheck, "disabled").text = "no"
-elif (disabled.text or "").strip().lower() == "yes":
-    disabled.text = "no"
-
-if syscheck.findtext("frequency") is None:
-    ET.SubElement(syscheck, "frequency").text = "300"
 
 fim_dirs = ["/etc"]
 if mode == "web":
     fim_dirs.append("/var/www/html")
 
-for d in fim_dirs:
-    node = next((n for n in syscheck.findall("directories") if (n.text or "").strip() == d), None)
-    if node is None:
-        node = ET.SubElement(syscheck, "directories")
-        node.text = d
-    node.set("check_all", "yes")
-    node.set("realtime", "yes")
+sc_match = re.search(r"(<syscheck\b[^>]*>)([\s\S]*?)(</syscheck>)", masked)
+if sc_match is not None:
+    open_tag = text[sc_match.start(1):sc_match.end(1)]
+    body = text[sc_match.start(2):sc_match.end(2)]
+    close_tag = text[sc_match.start(3):sc_match.end(3)]
+    body_masked = masked[sc_match.start(2):sc_match.end(2)]
 
+    dis_m = re.search(r"(<disabled\b[^>]*>)([\s\S]*?)(</disabled>)", body_masked)
+    if dis_m:
+        if body[dis_m.start(2):dis_m.end(2)].strip().lower() == "yes":
+            body = body[:dis_m.start(2)] + "no" + body[dis_m.end(2):]
+    else:
+        body = "\n    <disabled>no</disabled>" + body
+
+    body_masked = mask_comments(body)
+    if not re.search(r"<frequency\b[^>]*>[\s\S]*?</frequency>", body_masked):
+        body = "\n    <frequency>300</frequency>" + body
+
+    for d in fim_dirs:
+        body_masked = mask_comments(body)
+        found_dir = None
+        for m in re.finditer(r"(<directories\b)([^>]*)(>)([\s\S]*?)(</directories>)", body_masked):
+            if html.unescape(body[m.start(4):m.end(4)].strip()) == d:
+                found_dir = m
+                break
+        if found_dir is not None:
+            new_attrs = ensure_attr(ensure_attr(body[found_dir.start(2):found_dir.end(2)], "check_all", "yes"), "realtime", "yes")
+            body = body[:found_dir.start(2)] + new_attrs + body[found_dir.end(2):]
+        else:
+            prefix = "" if body.endswith("\n") else "\n"
+            body = f'{body}{prefix}    <directories check_all="yes" realtime="yes">{escape(d)}</directories>\n  '
+
+    text = text[:sc_match.start()] + open_tag + body + close_tag + text[sc_match.end():]
+else:
+    dir_lines = "\n".join(
+        f'    <directories check_all="yes" realtime="yes">{escape(d)}</directories>'
+        for d in fim_dirs
+    )
+    syscheck_block = (
+        "\n  <syscheck>\n"
+        "    <disabled>no</disabled>\n"
+        "    <frequency>300</frequency>\n"
+        f"{dir_lines}\n"
+        "  </syscheck>\n"
+    )
+    first_close = list(re.finditer(r"</ossec_config>", masked))[0]
+    text = text[:first_close.start()] + syscheck_block + text[first_close.start():]
+
+masked = mask_comments(text)
 existing_locations = {
-    (item.findtext("location") or "").strip()
-    for b in blocks
-    for item in b.findall("localfile")
+    html.unescape(loc.group(1).strip())
+    for lf in re.finditer(r"<localfile\b[^>]*>[\s\S]*?</localfile>", masked)
+    for loc in re.finditer(r"<location\b[^>]*>([\s\S]*?)</location>", lf.group(0))
 }
 desired_logs = [("/var/log/auth.log", "syslog")]
 if mode == "web":
@@ -97,23 +149,22 @@ if mode == "web":
 else:
     desired_logs.append(("/var/log/suricata/eve.json", "json"))
 
-target_block = blocks[-1]
+missing_blocks = []
 for location, log_format in desired_logs:
-    if location in existing_locations:
-        continue
-    item = ET.SubElement(target_block, "localfile")
-    ET.SubElement(item, "log_format").text = log_format
-    ET.SubElement(item, "location").text = location
+    if location not in existing_locations:
+        missing_blocks.append(
+            f"\n  <localfile>\n    <log_format>{escape(log_format)}</log_format>\n"
+            f"    <location>{escape(location)}</location>\n  </localfile>\n"
+        )
+if missing_blocks:
+    last_close = list(re.finditer(r"</ossec_config>", masked))[-1]
+    text = text[:last_close.start()] + "".join(missing_blocks) + text[last_close.start():]
 
 backup = config.with_suffix(".conf.bak")
 if not backup.exists():
     shutil.copy2(config, backup)
 
-rendered = []
-for block in blocks:
-    ET.indent(block, space="  ")
-    rendered.append(ET.tostring(block, encoding="unicode"))
-config.write_text("\n\n".join(rendered) + "\n", encoding="utf-8")
+config.write_text(text, encoding="utf-8")
 print(f"Configured {mode} agent monitoring.")
 PY
 

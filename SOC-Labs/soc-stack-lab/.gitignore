@@ -1,4 +1,5 @@
 .env
+secrets/
 vendor/
 pcaps/
 suricata/logs/

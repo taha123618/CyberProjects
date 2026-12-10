@@ -19,7 +19,20 @@ if [ "$enable_ar" -eq 1 ] && [ "${SOC_LAB_ACTIVE_RESPONSE:-}" != "I_UNDERSTAND_T
 fi
 
 [ -f .env ] || { echo "Missing .env. Run scripts/setup.sh first." >&2; exit 1; }
-set -a; . ./.env; set +a
+MISP_API_KEY=$(python3 -c '
+from pathlib import Path
+for line in Path(".env").read_text(encoding="utf-8").splitlines():
+    if line.startswith("MISP_API_KEY="):
+        print(line.split("=", 1)[1].strip(), end="")
+        break
+')
+THEHIVE_API_KEY=$(python3 -c '
+from pathlib import Path
+for line in Path(".env").read_text(encoding="utf-8").splitlines():
+    if line.startswith("THEHIVE_API_KEY="):
+        print(line.split("=", 1)[1].strip(), end="")
+        break
+')
 : "${MISP_API_KEY:?set MISP_API_KEY in .env}"
 : "${THEHIVE_API_KEY:?set THEHIVE_API_KEY in .env}"
 
@@ -29,6 +42,17 @@ CONF="$W/config/wazuh_cluster/wazuh_manager.conf"
 [ -f "$CONF" ] || { echo "Missing $CONF. Start Wazuh first so its cluster config exists." >&2; exit 1; }
 C=$(cd "$W" && docker compose ps -q wazuh.manager)
 [ -n "$C" ] || { echo "Wazuh manager is not running" >&2; exit 1; }
+
+umask 077
+mkdir -p secrets
+printf '%s\n' "$MISP_API_KEY" > secrets/misp_api_key
+printf '%s\n' "$THEHIVE_API_KEY" > secrets/thehive_api_key
+chmod 600 secrets/misp_api_key secrets/thehive_api_key
+docker exec "$C" mkdir -p /var/ossec/etc/secrets
+docker cp secrets/misp_api_key "$C:/var/ossec/etc/secrets/misp_api_key"
+docker cp secrets/thehive_api_key "$C:/var/ossec/etc/secrets/thehive_api_key"
+docker exec "$C" chown root:wazuh /var/ossec/etc/secrets/misp_api_key /var/ossec/etc/secrets/thehive_api_key
+docker exec "$C" chmod 640 /var/ossec/etc/secrets/misp_api_key /var/ossec/etc/secrets/thehive_api_key
 
 for f in custom-misp.py custom-thehive.py; do
   docker cp "wazuh/integrations/$f" "$C:/var/ossec/integrations/$f"
@@ -41,20 +65,18 @@ docker exec "$C" chown wazuh:wazuh /var/ossec/etc/rules/local_rules.xml
 # Edit the host copy: the container overwrites its ossec.conf from it on start.
 [ -f "$CONF.orig" ] || cp "$CONF" "$CONF.orig"
 cat "$CONF.orig" > "$CONF"
-python3 - wazuh/config/integrations.xml.tpl >> "$CONF" <<'PY'
-import os
-import sys
-from xml.sax.saxutils import escape
-
-with open(sys.argv[1], "r", encoding="utf-8") as fh:
-    tpl = fh.read()
-
-tpl = tpl.replace("__MISP_API_KEY__", escape(os.environ["MISP_API_KEY"]))
-tpl = tpl.replace("__THEHIVE_API_KEY__", escape(os.environ["THEHIVE_API_KEY"]))
-sys.stdout.write(tpl)
-PY
+cat wazuh/config/integrations.xml.tpl >> "$CONF"
 if [ "$enable_ar" -eq 1 ]; then
   cat wazuh/config/active-response.xml >> "$CONF"
 fi
+chmod 640 "$CONF" 2>/dev/null || true
 (cd "$W" && docker compose restart wazuh.manager)
+C=$(cd "$W" && docker compose ps -q wazuh.manager)
+for _ in $(seq 1 30); do
+  if docker exec "$C" grep -q "custom-misp.py" /var/ossec/etc/ossec.conf 2>/dev/null; then
+    break
+  fi
+  sleep 1
+done
+docker exec "$C" /var/ossec/bin/wazuh-analysisd -t
 echo "Done. Check: docker exec $C tail -n 50 /var/ossec/logs/ossec.log"

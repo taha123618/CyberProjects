@@ -1,4 +1,5 @@
 .env
+secrets/
 vendor/
 *.log
 __pycache__/

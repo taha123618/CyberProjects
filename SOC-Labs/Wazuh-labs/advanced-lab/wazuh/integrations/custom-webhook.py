@@ -2,6 +2,7 @@
 """Forward high-severity Wazuh alerts to the local SOAR webhook receiver."""
 import json
 import os
+from pathlib import Path
 import sys
 import urllib.error
 import urllib.request
@@ -98,12 +99,29 @@ def build_payload(alert):
     }
 
 
+DEFAULT_TOKEN_FILE = "/var/ossec/etc/secrets/soar_token"
+
+
+def _resolve_token(cli_arg):
+    token_file = Path(os.environ.get("SOAR_TOKEN_FILE", DEFAULT_TOKEN_FILE))
+    if token_file.is_file():
+        secret = token_file.read_text(encoding="utf-8").strip()
+        if secret:
+            return secret
+    env_tok = os.environ.get("SOAR_WEBHOOK_TOKEN", "").strip()
+    if env_tok:
+        return env_tok
+    if cli_arg and cli_arg != "read-from-secret-file":
+        return cli_arg
+    raise RuntimeError("No SOAR bearer token found in SOAR_TOKEN_FILE or environment.")
+
+
 def main():
     if len(sys.argv) < 4:
-        print("Usage: custom-webhook.py <alert_file> <api_key> <hook_url>", file=sys.stderr)
+        print("Usage: custom-webhook.py <alert_file> <api_key_or_sentinel> <hook_url>", file=sys.stderr)
         sys.exit(1)
     alert_path = sys.argv[1]
-    api_key = sys.argv[2] or os.environ.get("SOAR_WEBHOOK_TOKEN", "")
+    api_key = _resolve_token(sys.argv[2])
     hook_url = sys.argv[3]
     with open(alert_path, encoding="utf-8") as fh:
         alert = json.load(fh)

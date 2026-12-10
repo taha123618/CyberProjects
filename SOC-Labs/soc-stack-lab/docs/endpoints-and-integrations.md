@@ -17,13 +17,14 @@ The commented `<localfile>` block in `linux-agent-snippet.xml` (`/var/log/surica
 
 1. Install and register the Wazuh Windows agent via **Deploy new agent** in the Wazuh dashboard.
 2. Open PowerShell as **Administrator** and run [`install-sysmon.ps1`](../endpoints/install-sysmon.ps1):
-   - Creates `C:\Sysmon` and downloads `https://download.sysinternals.com/files/Sysmon.zip`.
-   - Downloads the SwiftOnSecurity configuration from `https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml` as `C:\Sysmon\sysmonconfig.xml`.
+   - Requires elevation, uses ACL-restricted `%ProgramData%\SysmonLab` (with reparse-point checks), and downloads `https://download.sysinternals.com/files/Sysmon.zip`.
+   - Verifies Microsoft Authenticode signature, `Sysinternals Sysmon` product metadata, and version `>= 15.0` (and supports optional `-ExpectedSysmonZipSha256`, `-ExpectedConfigSha256`, and `-RequirePinnedHashes` parameters).
+   - Downloads the SwiftOnSecurity configuration from `https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml` as `%ProgramData%\SysmonLab\sysmonconfig.xml`.
    - Installs Sysmon with `.\Sysmon64.exe -accepteula -i sysmonconfig.xml`.
-   - Backs up `C:\Program Files (x86)\ossec-agent\ossec.conf` to `ossec.conf.bak`, appends `<localfile>` with `<location>Microsoft-Windows-Sysmon/Operational</location>` and `<log_format>eventchannel</log_format>` (if not already present), and restarts `WazuhSvc`.
+   - Backs up `C:\Program Files (x86)\ossec-agent\ossec.conf` to `ossec.conf.bak`, surgically inserts `<localfile>` with `<location>Microsoft-Windows-Sysmon/Operational</location>` and `<log_format>eventchannel</log_format>` (preserving comments and avoiding duplicates), and restarts `WazuhSvc`.
 3. Confirm the Windows agent is **Active** in Wazuh and Sysmon events arrive before testing Windows detections.
 
-Note on Sysmon Event ID 10 (ProcessAccess): the default SwiftOnSecurity configuration logs little or no ProcessAccess telemetry. To trigger custom LSASS rule `100601`, add an explicit `TargetImage` include rule for `lsass.exe` in `C:\Sysmon\sysmonconfig.xml` and reload Sysmon (`Sysmon64.exe -c sysmonconfig.xml`).
+Note on Sysmon Event ID 10 (ProcessAccess): the default SwiftOnSecurity configuration logs little or no ProcessAccess telemetry. To trigger custom LSASS rule `100601`, add an explicit `TargetImage` include rule for `lsass.exe` in `%ProgramData%\SysmonLab\sysmonconfig.xml` and reload Sysmon (`Sysmon64.exe -c sysmonconfig.xml`).
 
 ## Velociraptor clients
 
@@ -47,13 +48,13 @@ cd SOC-Labs/soc-stack-lab
 bash scripts/configure-wazuh.sh
 ```
 
-`configure-wazuh.sh` copies [`custom-misp.py`](../wazuh/integrations/custom-misp.py), [`custom-thehive.py`](../wazuh/integrations/custom-thehive.py), and [`local_rules.xml`](../wazuh/rules/local_rules.xml) into the running `wazuh.manager` container, appends [`integrations.xml.tpl`](../wazuh/config/integrations.xml.tpl) (with API keys substituted) to `vendor/wazuh-docker/single-node/config/wazuh_cluster/wazuh_manager.conf`, and restarts `wazuh.manager`.
+`configure-wazuh.sh` copies [`custom-misp.py`](../wazuh/integrations/custom-misp.py), [`custom-thehive.py`](../wazuh/integrations/custom-thehive.py), and [`local_rules.xml`](../wazuh/rules/local_rules.xml) into the running `wazuh.manager` container, writes `MISP_API_KEY` and `THEHIVE_API_KEY` into mode-`640` (`root:wazuh`) secret files at `/var/ossec/etc/secrets/misp_api_key` and `/var/ossec/etc/secrets/thehive_api_key`, appends [`integrations.xml.tpl`](../wazuh/config/integrations.xml.tpl) (using `<api_key>read-from-secret-file</api_key>` so no raw API keys are stored in XML) to `vendor/wazuh-docker/single-node/config/wazuh_cluster/wazuh_manager.conf`, validates rules with `/var/ossec/bin/wazuh-analysisd -t`, and restarts `wazuh.manager` before waiting for `wazuh-apid` readiness.
 
 ### Data flows configured by `integrations.xml.tpl`
 
 1. **Suricata -> Wazuh (`eve.json`)**: Wazuh reads `/var/log/suricata/eve.json` (`<log_format>json</log_format>`), which maps to `SOC-Labs/soc-stack-lab/suricata/logs/eve.json`.
-2. **Wazuh -> MISP (`custom-misp.py`)**: Triggered on alert groups `suricata,syscheck,sysmon_event3,`. Extracts file hashes (`syscheck.sha256_after`, `sha1_after`, `md5_after`) and non-private/non-loopback IPs (`win.eventdata.destinationIp`, `srcip`, `src_ip`, `dest_ip`, `dstip` — documentation ranges such as `198.51.100.0/24` are kept for lab testing), queries `POST https://misp-nginx:8443/attributes/restSearch` (`published: true`, `to_ids: true`, matching `misp-nginx` unprivileged internal HTTPS port `8443`) verified against `/etc/ssl/certs/misp.crt`, and sends hits back to `/var/ossec/queue/sockets/queue`. For `ip-*` attributes, it populates `srcip` so active response can act on the IP.
-3. **Wazuh -> TheHive (`custom-thehive.py`)**: Triggered on alerts at `<level>10</level>` and above. Posts alerts to `http://soc-thehive:9000/api/v1/alert` using Bearer auth (`THEHIVE_API_KEY`), mapping level `>= 12` to severity `4` and levels `10-11` to severity `3`, with IP (`srcip`, `src_ip`, `dest_ip`, `dstip`, `win.eventdata.destinationIp`) and hash (`sha256_after`, `sha1_after`, `md5_after`) observables and rule tags.
+2. **Wazuh -> MISP (`custom-misp.py`)**: Triggered on alert groups `suricata,syscheck,sysmon_event3,`. Reads the API key from `/var/ossec/etc/secrets/misp_api_key`, extracts file hashes (`syscheck.sha256_after`, `sha1_after`, `md5_after`) and non-private/non-loopback IPs (`win.eventdata.destinationIp`, `srcip`, `src_ip`, `dest_ip`, `dstip` — documentation ranges such as `198.51.100.0/24` are kept for lab testing), queries `POST https://misp-nginx:8443/attributes/restSearch` (`published: true`, `to_ids: true`, matching `misp-nginx` unprivileged internal HTTPS port `8443`) verified against `/etc/ssl/certs/misp.crt`, and sends hits back to `/var/ossec/queue/sockets/queue`. For `ip-*` attributes, it populates `srcip` so active response can act on the IP.
+3. **Wazuh -> TheHive (`custom-thehive.py`)**: Triggered on alerts at `<level>10</level>` and above. Reads the Bearer token from `/var/ossec/etc/secrets/thehive_api_key`, posts alerts to `http://soc-thehive:9000/api/v1/alert` (or an HTTPS reverse proxy when `THEHIVE_CA_BUNDLE` / `THEHIVE_REQUIRE_TLS=1` are configured), mapping level `>= 12` to severity `4` and levels `10-11` to severity `3`, with IP (`srcip`, `src_ip`, `dest_ip`, `dstip`, `win.eventdata.destinationIp`) and hash (`sha256_after`, `sha1_after`, `md5_after`) observables and rule tags.
 
 ### Custom Wazuh rules (`wazuh/rules/local_rules.xml`)
 

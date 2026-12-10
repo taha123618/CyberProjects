@@ -204,7 +204,7 @@ if [ "$(uname -s)" = "Linux" ]; then
   chmod 710 secrets certs certs/soar
   chmod 640 secrets/soar_token certs/soar/soar.key
 else
-  chmod 644 secrets/soar_token certs/soar/soar.key
+  chmod 600 secrets/soar_token certs/soar/soar.key
 fi
 chmod 644 secrets/redteam_id_ed25519.pub certs/soar/ca.crt certs/soar/soar.crt
 
@@ -340,6 +340,35 @@ if count != 1:
     raise SystemExit("Could not update the Wazuh dashboard API password in wazuh.yml.")
 path.write_text(text)
 PY
+if [ "$(uname -s)" = "Linux" ]; then
+  if [ "$(id -u)" -eq 1000 ]; then
+    chmod 600 "$W/config/wazuh_dashboard/wazuh.yml"
+  elif chgrp 1000 "$W/config/wazuh_dashboard/wazuh.yml" 2>/dev/null || sudo chgrp 1000 "$W/config/wazuh_dashboard/wazuh.yml" 2>/dev/null; then
+    chmod 640 "$W/config/wazuh_dashboard/wazuh.yml"
+  fi
+else
+  chmod 600 "$W/config/wazuh_dashboard/wazuh.yml"
+fi
+
+# Enforce authd password requirement in wazuh_manager.conf before port 1515 can ever be exposed.
+python3 - "$W/config/wazuh_cluster/wazuh_manager.conf" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+conf = Path(sys.argv[1])
+if conf.exists():
+    text = conf.read_text(encoding="utf-8")
+    updated, n = re.subn(
+        r"(<auth>[\s\S]*?<use_password>)\s*no\s*(</use_password>[\s\S]*?</auth>)",
+        r"\g<1>yes\g<2>",
+        text,
+        count=1,
+    )
+    if n:
+        conf.write_text(updated, encoding="utf-8")
+PY
+chmod 640 "$W/config/wazuh_cluster/wazuh_manager.conf" 2>/dev/null || true
 
 touch "$W/.wazuh-lab-configured"
 echo "Enterprise SOC lab setup complete. Agent enrollment authd password saved in .env (WAZUH_REGISTRATION_PASSWORD)."

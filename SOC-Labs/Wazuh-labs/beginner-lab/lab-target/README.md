@@ -39,7 +39,7 @@ FIM (`<directories check_all="yes" realtime="yes">/etc</directories>`), SSH auth
 bash scripts/configure-target-agent.sh
 ```
 
-The command is idempotent and restarts the agent after changing its config.
+The command performs a comment-aware surgical update of `/var/ossec/etc/ossec.conf` (preserving existing comments and Wazuh XML syntax), writes a `.conf.bak` backup on first run, validates the config with `wazuh-agentd -t`, and restarts the agent idempotently.
 The target writes Suricata events to `/var/log/suricata/eve.json` (using `/etc/suricata/wazuh-lab.rules` `sid:1000002`–`1000004` alongside any installed Suricata rules) and SSH logs
 to `/var/log/auth.log`. On subsequent container restarts, `wazuh-lab-bootstrap` automatically starts `/var/ossec/bin/wazuh-control` if the agent is already installed.
 

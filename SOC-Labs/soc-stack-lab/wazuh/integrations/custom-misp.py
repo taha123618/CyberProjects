@@ -3,12 +3,28 @@
 import ipaddress
 import json
 import os
+from pathlib import Path
 import socket
 import sys
 
 import requests
 QUEUE = "/var/ossec/queue/sockets/queue"
 CA_BUNDLE = "/etc/ssl/certs/misp.crt"
+DEFAULT_MISP_KEY_FILE = "/var/ossec/etc/secrets/misp_api_key"
+
+
+def _resolve_api_key(cli_arg):
+    key_file = Path(os.environ.get("MISP_API_KEY_FILE", DEFAULT_MISP_KEY_FILE))
+    if key_file.is_file():
+        secret = key_file.read_text(encoding="utf-8").strip()
+        if secret:
+            return secret
+    env_key = os.environ.get("MISP_API_KEY", "").strip()
+    if env_key:
+        return env_key
+    if cli_arg and cli_arg != "read-from-secret-file":
+        return cli_arg
+    raise RuntimeError("No MISP API key found in MISP_API_KEY_FILE or environment.")
 
 
 def indicators(alert):
@@ -60,9 +76,10 @@ def send(alert, event):
 
 def main():
     if len(sys.argv) < 4:
-        print("Usage: custom-misp.py <alert_file> <api_key> <hook_url>", file=sys.stderr)
+        print("Usage: custom-misp.py <alert_file> <api_key_or_sentinel> <hook_url>", file=sys.stderr)
         sys.exit(1)
-    alert_path, api_key, hook_url = sys.argv[1], sys.argv[2], sys.argv[3]
+    alert_path, cli_key, hook_url = sys.argv[1], sys.argv[2], sys.argv[3]
+    api_key = _resolve_api_key(cli_key)
     verify = True
     if hook_url.lower().startswith("https://"):
         if not os.path.isfile(CA_BUNDLE):

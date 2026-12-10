@@ -18,10 +18,12 @@ MAX_LOG_BYTES = int(os.environ.get("SOAR_MAX_LOG_BYTES", str(5 * 1024 * 1024)))
 MAX_LOG_BACKUPS = int(os.environ.get("SOAR_MAX_LOG_BACKUPS", "3"))
 RATE_LIMIT_MAX_REQ = int(os.environ.get("SOAR_RATE_LIMIT_REQ", "120"))
 RATE_LIMIT_WINDOW_SEC = int(os.environ.get("SOAR_RATE_LIMIT_WINDOW", "60"))
+MAX_CONCURRENT_REQUESTS = int(os.environ.get("SOAR_MAX_CONCURRENT", "32"))
 
 _LOG_LOCK = threading.Lock()
 _RATE_LOCK = threading.Lock()
 _REQUEST_LOG = defaultdict(deque)
+_CONN_SEMAPHORE = threading.BoundedSemaphore(MAX_CONCURRENT_REQUESTS)
 
 
 def load_token(token_file=None, env_token=None):
@@ -37,15 +39,20 @@ def load_token(token_file=None, env_token=None):
 TOKEN = load_token()
 
 
-def check_rate_limit(client_ip, now=None):
-    """Sliding-window per-IP rate limiter."""
+def check_rate_limit(bucket_key, now=None, max_req=None):
+    """Sliding-window rate limiter keyed by client IP or (client IP, agent ID)."""
     ts = time.monotonic() if now is None else now
+    limit = RATE_LIMIT_MAX_REQ if max_req is None else max_req
     cutoff = ts - RATE_LIMIT_WINDOW_SEC
     with _RATE_LOCK:
-        bucket = _REQUEST_LOG[client_ip]
+        if len(_REQUEST_LOG) > 1024:
+            stale = [k for k, q in _REQUEST_LOG.items() if not q or q[-1] < cutoff]
+            for k in stale:
+                del _REQUEST_LOG[k]
+        bucket = _REQUEST_LOG[bucket_key]
         while bucket and bucket[0] < cutoff:
             bucket.popleft()
-        if len(bucket) >= RATE_LIMIT_MAX_REQ:
+        if len(bucket) >= limit:
             return False
         bucket.append(ts)
         return True
@@ -71,6 +78,8 @@ def write_record(record, log_path=None, max_log_bytes=None, max_backups=None):
 
 
 class _LoopbackHealthHandler(BaseHTTPRequestHandler):
+    timeout = 5
+
     def do_GET(self):
         if self.path == "/healthz":
             body = b'{"status":"ok"}'
@@ -89,6 +98,8 @@ class _LoopbackHealthHandler(BaseHTTPRequestHandler):
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 10
+
     def _respond(self, status, body):
         payload = json.dumps(body).encode("utf-8")
         self.send_response(status)
@@ -107,48 +118,64 @@ class Handler(BaseHTTPRequestHandler):
         self._respond(404, {"error": "not found"})
 
     def do_POST(self):
-        if self.path != "/alerts":
-            self._respond(404, {"error": "not found"})
-            return
-        client_ip = self.client_address[0] if self.client_address else "unknown"
-        if not check_rate_limit(client_ip):
-            self._respond(429, {"error": "rate limit exceeded"})
-            return
-        active_token = TOKEN or load_token()
-        if not active_token:
-            self._respond(503, {"error": "token not configured"})
-            return
-        auth = self.headers.get("Authorization", "")
-        if not hmac.compare_digest(auth, f"Bearer {active_token}"):
-            self._respond(401, {"error": "unauthorized"})
-            return
-        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
-        if ctype != "application/json":
-            self._respond(415, {"error": "unsupported media type"})
+        if not _CONN_SEMAPHORE.acquire(blocking=False):
+            self._respond(503, {"error": "server busy"})
             return
         try:
-            length = int(self.headers.get("Content-Length", "0") or 0)
-        except ValueError:
-            self._respond(400, {"error": "invalid content length"})
-            return
-        if length <= 0 or length > MAX_BYTES:
-            self._respond(400, {"error": "invalid content length"})
-            return
-        raw = self.rfile.read(length)
-        try:
-            alert = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
-            self._respond(400, {"error": "invalid json"})
-            return
-        if not isinstance(alert, dict):
-            self._respond(400, {"error": "alert payload must be a JSON object"})
-            return
-        record = {
-            "received_at": datetime.now(timezone.utc).isoformat(),
-            "alert": alert,
-        }
-        write_record(record)
-        self._respond(202, {"status": "accepted"})
+            if self.path != "/alerts":
+                self._respond(404, {"error": "not found"})
+                return
+            client_ip = self.client_address[0] if self.client_address else "unknown"
+            outer_ip_cap = max(RATE_LIMIT_MAX_REQ * 5, 600)
+            if not check_rate_limit(("ip_cap", client_ip), max_req=outer_ip_cap):
+                self._respond(429, {"error": "rate limit exceeded"})
+                return
+            active_token = TOKEN or load_token()
+            if not active_token:
+                self._respond(503, {"error": "token not configured"})
+                return
+            auth = self.headers.get("Authorization", "")
+            if not hmac.compare_digest(auth, f"Bearer {active_token}"):
+                check_rate_limit((client_ip, "_unscoped"))
+                self._respond(401, {"error": "unauthorized"})
+                return
+            ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if ctype != "application/json":
+                check_rate_limit((client_ip, "_unscoped"))
+                self._respond(415, {"error": "unsupported media type"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0") or 0)
+            except ValueError:
+                self._respond(400, {"error": "invalid content length"})
+                return
+            if length <= 0 or length > MAX_BYTES:
+                self._respond(400, {"error": "invalid content length"})
+                return
+            raw = self.rfile.read(length)
+            try:
+                alert = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError):
+                self._respond(400, {"error": "invalid json"})
+                return
+            if not isinstance(alert, dict):
+                self._respond(400, {"error": "alert payload must be a JSON object"})
+                return
+            agent_id = None
+            if isinstance(alert.get("agent"), dict) and alert["agent"].get("id"):
+                agent_id = str(alert["agent"]["id"])
+            bucket_key = (client_ip, f"agent:{agent_id}") if agent_id else (client_ip, "_unscoped")
+            if not check_rate_limit(bucket_key):
+                self._respond(429, {"error": "rate limit exceeded"})
+                return
+            record = {
+                "received_at": datetime.now(timezone.utc).isoformat(),
+                "alert": alert,
+            }
+            write_record(record)
+            self._respond(202, {"status": "accepted"})
+        finally:
+            _CONN_SEMAPHORE.release()
 
     def log_message(self, fmt, *args):
         return
@@ -175,10 +202,12 @@ if __name__ == "__main__":
 
     port = int(os.environ.get("SOAR_LISTEN_PORT", "8443"))
     server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    server.timeout = 10
     server.socket = create_mtls_context(cert, key, ca).wrap_socket(server.socket, server_side=True)
 
     health_port = int(os.environ.get("SOAR_HEALTH_PORT", "8081"))
     health_server = HTTPServer(("127.0.0.1", health_port), _LoopbackHealthHandler)
+    health_server.timeout = 5
     threading.Thread(target=health_server.serve_forever, daemon=True).start()
 
     server.serve_forever()

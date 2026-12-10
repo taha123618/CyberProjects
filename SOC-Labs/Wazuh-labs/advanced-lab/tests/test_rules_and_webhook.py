@@ -52,6 +52,15 @@ class TestRulesHygiene(unittest.TestCase):
                 for pattern_el in (*rule.findall("./field"), *rule.findall("./regex")):
                     if pattern_el.attrib.get("type") == "pcre2" and pattern_el.text:
                         re.compile(pattern_el.text)
+                if "frequency" in rule.attrib or "timeframe" in rule.attrib:
+                    has_matched = (
+                        rule.find("if_matched_sid") is not None
+                        or rule.find("if_matched_group") is not None
+                    )
+                    self.assertTrue(
+                        has_matched,
+                        f"Rule {rid} in {rule_file} uses frequency/timeframe without if_matched_sid/if_matched_group",
+                    )
 
 
 class TestWebhookNormalization(unittest.TestCase):
@@ -165,6 +174,41 @@ class TestSoarWebhookEndToEnd(unittest.TestCase):
                 webhook.main()
                 self.assertTrue(log_file.exists())
                 self.assertTrue(Path(f"{log_file}.1").exists(), "Expected size-based JSONL rotation")
+
+                # Fail closed when token is unset (HTTP 503) and reject non-JSON Content-Type (HTTP 415)
+                bad_ct_req = urllib.request.Request(
+                    f"{base}/alerts",
+                    data=b"{}",
+                    headers={"Authorization": "Bearer unit-test-secret-token", "Content-Type": "text/plain"},
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ct_ctx:
+                    opener.open(bad_ct_req, timeout=3)
+                self.assertEqual(ct_ctx.exception.code, 415)
+                ct_ctx.exception.close()
+
+                soar.TOKEN = ""
+                unauth_req = urllib.request.Request(
+                    f"{base}/alerts",
+                    data=b'{"id":"x"}',
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as closed_ctx:
+                    opener.open(unauth_req, timeout=3)
+                self.assertEqual(closed_ctx.exception.code, 503)
+                closed_ctx.exception.close()
+
+                # Secret file resolution for custom-webhook.py
+                secret_file = Path(td) / "soar_token"
+                secret_file.write_text("unit-test-secret-token\n", encoding="utf-8")
+                os.environ["SOAR_TOKEN_FILE"] = str(secret_file)
+                soar.TOKEN = "unit-test-secret-token"
+                try:
+                    sys.argv = ["custom-webhook.py", str(alert_path), "read-from-secret-file", f"{base}/alerts"]
+                    webhook.main()
+                finally:
+                    os.environ.pop("SOAR_TOKEN_FILE", None)
             finally:
                 sys.argv = old_argv
                 if old_no_proxy is None:
