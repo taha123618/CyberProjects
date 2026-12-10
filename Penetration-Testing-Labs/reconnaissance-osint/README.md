@@ -1,0 +1,60 @@
+# Reconnaissance and OSINT Lab
+
+## Objective
+Practice passive and active reconnaissance against a synthetic lab domain and two container targets. The lab teaches scope definition, DNS enumeration, subdomain discovery, service fingerprinting, and evidence recording without scanning public systems.
+
+## Architecture
+```mermaid
+flowchart LR
+  A[Analyst workstation] --> N[Nmap scanner]
+  A --> D[DNS enumeration]
+  A --> U[URL discovery]
+  N --> T1[Recon target: internal container]
+  D --> T1
+  U --> T1
+```
+
+## Prerequisites
+- Docker Engine and Docker Compose v2
+- Nmap, `curl`, DNS tools, Nuclei/Gobuster/FFUF optional
+- Minimum 2 GB RAM and 2 CPU cores
+
+## Deployment
+CoreDNS serves the synthetic `lab.test` zone; its TCP/UDP listener and the Nginx target are published only on loopback. All containers share the internal `recon-lab` bridge.
+
+```sh
+bash ../scripts/manage-lab.sh up reconnaissance-osint
+dig @127.0.0.1 -p 15353 app.lab.test A
+nmap -p 18080 -sV -sC -Pn 127.0.0.1
+```
+
+Expected DNS response is `127.0.0.1`; use port `18080` for the HTTP target. Never substitute a public domain or target.
+
+Bind all exposed ports to `127.0.0.1`.
+
+## Exercises
+1. Confirm authorization and scope for `lab.local` and the lab subnet.
+2. Enumerate DNS records with synthetic records only.
+3. Run `nmap -sV -sC -Pn 127.0.0.1` against the loopback-published target.
+4. Use Gobuster or FFUF only against the lab host.
+5. Run Nuclei in passive/template mode, constrained to the lab host.
+6. Record ownership, exposed services, evidence, and unknown external dependencies.
+
+## Expected Results
+- Asset inventory with DNS, IP, hostname, open ports, protocols, and service versions.
+- A scoped wordlist or subdomain result set.
+- No tests against public or third-party infrastructure.
+
+## Remediation
+Remove unnecessary DNS records and public exposure, minimize service banners, restrict DNS zone transfers, and document asset ownership.
+
+## Troubleshooting & Cleanup
+Check `docker compose ps` and bridge reachability. Run `docker compose down --volumes --remove-orphans`.
+
+## Exercise Entrypoint
+
+```sh
+bash ../scripts/manage-lab.sh up reconnaissance-osint
+bash ../scripts/manage-lab.sh exercise reconnaissance-osint
+bash ../scripts/manage-lab.sh down reconnaissance-osint
+```

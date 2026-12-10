@@ -1,0 +1,42 @@
+services:
+  victim-web:
+    image: nginx:1.27-alpine
+    container_name: zeek-lab-victim
+    ports:
+      - "127.0.0.1:${VICTIM_WEB_PORT:-18082}:80"
+    networks:
+      - zeek-lab-net
+    restart: unless-stopped
+
+  zeek:
+    image: zeek/zeek:${ZEEK_VERSION:-7.0.4}
+    container_name: zeek-lab-sensor
+    network_mode: "service:victim-web"
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    working_dir: /logs
+    volumes:
+      - ./zeek-scripts/lab-detections.zeek:/opt/zeek-lab/lab-detections.zeek:ro
+      - ./logs:/logs
+    command: ["zeek", "-C", "-i", "eth0", "LogAscii::use_json=T", "/opt/zeek-lab/lab-detections.zeek"]
+    depends_on:
+      - victim-web
+    restart: unless-stopped
+
+  traffic-gen:
+    image: curlimages/curl:8.11.1
+    container_name: zeek-lab-traffic
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+    networks:
+      - zeek-lab-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  zeek-lab-net:
+    driver: bridge
+    internal: true

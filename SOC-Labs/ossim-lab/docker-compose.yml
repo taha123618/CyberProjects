@@ -1,0 +1,29 @@
+services:
+  ossim-target-web:
+    image: nginx:1.27-alpine
+    container_name: ossim-lab-target-web
+    ports:
+      - "127.0.0.1:${OSSIM_TARGET_WEB_PORT:-18084}:80"
+    networks:
+      - ossim-lab-net
+    restart: unless-stopped
+
+  ossim-log-emitter:
+    image: python:3.12-slim
+    container_name: ossim-lab-emitter
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./scripts/emit-syslog.py:/opt/emit-syslog.py:ro
+    networks:
+      - ossim-lab-net
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+
+networks:
+  ossim-lab-net:
+    driver: bridge
+    internal: true

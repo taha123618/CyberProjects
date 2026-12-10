@@ -1,0 +1,44 @@
+# Cybersecurity Home Lab and Practical Security Engineering Platform
+
+This repository provides isolated, reproducible defensive and offensive security labs for authorized training.
+
+## Lab Collections
+
+| Collection | Purpose | Start Here |
+|---|---|---|
+| [SOC-Labs](SOC-Labs/README.md) | SIEM, XDR, NIDS/NIPS, NSM, threat intelligence, DFIR, case management, detection engineering | [SOC lab index](SOC-Labs/README.md) |
+| [Penetration-Testing-Labs](Penetration-Testing-Labs/README.md) | Reconnaissance, network, web, infrastructure, identity, cloud, API, DFIR, and reporting exercises | [Pentest lab index](Penetration-Testing-Labs/README.md) |
+
+## General Safety Rules
+
+- Run only against systems you own or are explicitly authorized to assess.
+- Keep vulnerable targets on isolated Docker networks or private lab VLANs/host-only adapters.
+- Never publish management interfaces or vulnerable services to `0.0.0.0` or the public internet.
+- Use documentation, dummy credentials, RFC 5737 addresses, and synthetic domains for lab traffic.
+- Stop and remove lab services when an exercise is complete.
+
+## Repository Map
+
+```text
+CyberProjects/
+├── SOC-Labs/
+│   ├── Wazuh-labs/
+│   ├── elastic-security-lab/
+│   ├── security-onion-lab/
+│   ├── suricata-lab/
+│   ├── zeek-lab/
+│   ├── soc-stack-lab/
+│   └── enterprise-soc-lab/
+└── Penetration-Testing-Labs/
+    ├── reconnaissance-osint/
+    ├── network-assessment/
+    ├── web-app-security/
+    ├── infrastructure-security/
+    ├── active-directory/
+    ├── password-security/
+    ├── wireless-security/
+    ├── cloud-container-security/
+    ├── api-microservices-security/
+    ├── digital-forensics-incident-response/
+    └── vulnerability-reporting/
+```

@@ -1,0 +1,86 @@
+services:
+  cassandra:
+    image: cassandra:4.1
+    container_name: thc-cassandra
+    environment:
+      - CASSANDRA_CLUSTER_NAME=thehive-lab
+      - CASSANDRA_DC=dc1
+      - MAX_HEAP_SIZE=1G
+      - HEAP_NEWSIZE=256M
+    volumes:
+      - thc-cassandra-data:/var/lib/cassandra
+    networks:
+      - ir-net
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster' >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.0
+    container_name: thc-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - thc-es-data:/usr/share/elasticsearch/data
+    networks:
+      - ir-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health | grep -qE 'green|yellow'"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+
+  cortex:
+    image: thehiveproject/cortex:3.1.8-1
+    container_name: thc-cortex
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - CORTEX_CRYPTO_SECRET=${CORTEX_SECRET}
+    volumes:
+      - ./config/cortex.conf:/etc/cortex/application.conf:ro
+      - thc-cortex-jobs:/tmp/cortex-jobs
+    ports:
+      - "127.0.0.1:${CORTEX_PORT:-19001}:9001"
+    networks:
+      - ir-net
+    restart: unless-stopped
+
+  thehive:
+    image: strangebee/thehive:5.8
+    container_name: thc-thehive
+    depends_on:
+      cassandra:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      cortex:
+        condition: service_started
+    environment:
+      - JVM_OPTS=-Xms512m -Xmx1G
+    volumes:
+      - ./config/thehive.conf:/etc/thehive/application.conf:ro
+      - thc-thehive-files:/data/files
+    ports:
+      - "127.0.0.1:${THEHIVE_PORT:-19000}:9000"
+    networks:
+      - ir-net
+    restart: unless-stopped
+
+networks:
+  ir-net:
+    driver: bridge
+    internal: true
+
+volumes:
+  thc-cassandra-data:
+  thc-es-data:
+  thc-cortex-jobs:
+  thc-thehive-files:

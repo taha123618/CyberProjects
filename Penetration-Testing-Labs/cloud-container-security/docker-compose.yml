@@ -1,0 +1,21 @@
+name: pentest-cloud-container-lab
+
+services:
+  sample-app:
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    container_name: pentest-cloud-sample
+    ports:
+      - "127.0.0.1:18092:8080"
+    networks:
+      - container-lab
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+
+networks:
+  container-lab:
+    internal: true

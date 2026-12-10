@@ -1,0 +1,61 @@
+services:
+  victim-web:
+    image: nginx:1.27-alpine
+    container_name: suricata-lab-victim
+    ports:
+      - "127.0.0.1:${VICTIM_WEB_PORT:-18081}:80"
+    networks:
+      - suricata-lab-net
+    restart: unless-stopped
+
+  suricata:
+    image: jasonish/suricata:${SURICATA_VERSION:-8.0.1}
+    container_name: suricata-lab-ids
+    network_mode: "service:victim-web"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./config/suricata.yaml:/etc/suricata/suricata.yaml:ro
+      - ./rules/local.rules:/var/lib/suricata/rules/local.rules:ro
+      - ./config/threshold.config:/etc/suricata/threshold.config:ro
+      - ./logs:/var/log/suricata
+    command: ["-i", "eth0", "-c", "/etc/suricata/suricata.yaml", "-S", "/var/lib/suricata/rules/local.rules"]
+    depends_on:
+      - victim-web
+    restart: unless-stopped
+
+  evebox:
+    image: jasonish/evebox:0.19.1
+    container_name: suricata-lab-evebox
+    ports:
+      - "127.0.0.1:${EVEBOX_PORT:-15636}:5636"
+    volumes:
+      - ./logs:/var/log/suricata:ro
+      - evebox-data:/var/lib/evebox
+    command: ["evebox", "oneshot", "--host", "0.0.0.0", "--port", "5636", "--no-auth", "/var/log/suricata/eve.json"]
+    networks:
+      - suricata-lab-net
+    depends_on:
+      - suricata
+    restart: unless-stopped
+
+  traffic-gen:
+    image: curlimages/curl:8.11.1
+    container_name: suricata-lab-traffic
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+    networks:
+      - suricata-lab-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  suricata-lab-net:
+    driver: bridge
+    internal: true
+
+volumes:
+  evebox-data:

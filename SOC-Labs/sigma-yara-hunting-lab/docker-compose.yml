@@ -1,0 +1,27 @@
+services:
+  hunter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sigma-yara-hunter
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./rules:/lab/rules:ro
+      - ./samples:/lab/samples:ro
+      - ./scripts:/lab/scripts:ro
+      - ./output:/lab/output
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    networks:
+      - hunting-net
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+
+networks:
+  hunting-net:
+    driver: bridge
+    internal: true

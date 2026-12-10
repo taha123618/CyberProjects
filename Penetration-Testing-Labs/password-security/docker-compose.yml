@@ -1,0 +1,21 @@
+name: pentest-password-lab
+
+services:
+  password-tools:
+    build:
+      context: .
+    container_name: pentest-password-tools
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./lab-hashes.txt:/lab/lab-hashes.txt:ro
+      - ./wordlist.txt:/lab/wordlist.txt:ro
+    networks:
+      - password-lab
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  password-lab:
+    internal: true

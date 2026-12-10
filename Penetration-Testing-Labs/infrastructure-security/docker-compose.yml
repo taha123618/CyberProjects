@@ -1,0 +1,29 @@
+name: pentest-infrastructure-lab
+
+services:
+  linux-audit-target:
+    image: alpine:3.21
+    container_name: pentest-linux-audit-target
+    command: ["sh", "-c", "while :; do sleep 3600; done"]
+    user: "65534:65534"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - infrastructure-lab
+
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: pentest-dvwa
+    ports:
+      - "127.0.0.1:18094:80"
+    networks:
+      - infrastructure-lab
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  infrastructure-lab:
+    internal: true

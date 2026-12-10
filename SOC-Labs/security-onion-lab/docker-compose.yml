@@ -1,0 +1,40 @@
+services:
+  nsm-victim-web:
+    image: nginx:1.27-alpine
+    container_name: so-lab-victim-web
+    ports:
+      - "127.0.0.1:${SO_VICTIM_WEB_PORT:-18083}:80"
+    networks:
+      - so-span-net
+    restart: unless-stopped
+
+  nsm-traffic-gen:
+    image: curlimages/curl:8.11.1
+    container_name: so-lab-traffic-gen
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+    networks:
+      - so-span-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  pcap-recorder:
+    image: nicolaka/netshoot:v0.13
+    container_name: so-lab-pcap
+    network_mode: "service:nsm-victim-web"
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    volumes:
+      - ./pcaps:/pcaps
+    command: ["tcpdump", "-i", "eth0", "-w", "/pcaps/so-lab-exercise.pcap", "-U"]
+    depends_on:
+      - nsm-victim-web
+    restart: unless-stopped
+
+networks:
+  so-span-net:
+    driver: bridge
+    internal: true

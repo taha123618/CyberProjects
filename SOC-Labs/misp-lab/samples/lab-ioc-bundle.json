@@ -1,0 +1,18 @@
+{
+  "Event": {
+    "info": "SOC-Lab Simulated Phishing & C2 Campaign (RFC 5737 Indicators)",
+    "threat_level_id": "2",
+    "analysis": "2",
+    "distribution": "0",
+    "published": true,
+    "Tag": [
+      {"name": "tlp:amber"},
+      {"name": "misp-galaxy:mitre-attack-pattern=\"Application Layer Protocol - T1071\""}
+    ],
+    "Attribute": [
+      {"category": "Network activity", "type": "ip-dst", "value": "198.51.100.42", "to_ids": true, "comment": "Simulated C2 endpoint (RFC 5737 TEST-NET-2)"},
+      {"category": "Network activity", "type": "domain", "value": "c2-lab.example.invalid", "to_ids": true, "comment": "Simulated C2 domain"},
+      {"category": "Payload delivery", "type": "sha256", "value": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f", "to_ids": true, "comment": "EICAR benign test SHA-256"}
+    ]
+  }
+}

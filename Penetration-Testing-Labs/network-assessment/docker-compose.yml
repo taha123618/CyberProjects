@@ -1,0 +1,16 @@
+name: pentest-network-lab
+
+services:
+  scan-target:
+    image: nginx:1.27-alpine
+    container_name: pentest-network-target
+    ports:
+      - "127.0.0.1:18443:80"
+    networks:
+      - network-lab
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  network-lab:
+    internal: true

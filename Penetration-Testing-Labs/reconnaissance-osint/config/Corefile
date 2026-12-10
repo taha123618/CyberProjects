@@ -1,0 +1,8 @@
+.:53 {
+    errors
+    log
+    hosts /etc/coredns/hosts {
+        ttl 60
+        reload 5s
+    }
+}

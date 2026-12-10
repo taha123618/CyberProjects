@@ -1,0 +1,4 @@
+.env
+etc/
+datastore/
+output/

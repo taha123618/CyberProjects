@@ -1,14 +1,20 @@
-name: SOC-Labs Security Validation
+name: Cybersecurity Labs Security Validation
 
 on:
   push:
     branches: [main]
     paths:
       - "SOC-Labs/**"
+      - "Penetration-Testing-Labs/**"
+      - "scripts/**"
+      - "README.md"
       - ".github/workflows/soc-labs-ci.yml"
   pull_request:
     paths:
       - "SOC-Labs/**"
+      - "Penetration-Testing-Labs/**"
+      - "scripts/**"
+      - "README.md"
       - ".github/workflows/soc-labs-ci.yml"
 
 permissions:
@@ -26,19 +32,12 @@ jobs:
           python-version: "3.12"
 
       - name: Install PyYAML
-        run: python3 -m pip install --no-cache-dir "pyyaml==6.0.4"
+        run: |
+          python3 -m pip install --no-cache-dir "pyyaml==6.0.4"
+          python3 -m pip install --no-cache-dir -r Penetration-Testing-Labs/api-microservices-security/requirements.txt
 
-      - name: Validate Wazuh beginner-lab
-        run: (cd SOC-Labs/Wazuh-labs/beginner-lab && bash scripts/validate.sh)
+      - name: Validate every SOC lab
+        run: bash SOC-Labs/scripts/validate-all.sh
 
-      - name: Validate Wazuh intermediate-lab
-        run: (cd SOC-Labs/Wazuh-labs/intermediate-lab && bash scripts/validate.sh)
-
-      - name: Validate Wazuh advanced-lab
-        run: (cd SOC-Labs/Wazuh-labs/advanced-lab && bash scripts/validate.sh)
-
-      - name: Validate Enterprise SOC lab
-        run: (cd SOC-Labs/enterprise-soc-lab && bash scripts/validate.sh)
-
-      - name: Validate SOC stack lab
-        run: (cd SOC-Labs/soc-stack-lab && bash scripts/validate.sh)
+      - name: Validate penetration testing labs
+        run: bash Penetration-Testing-Labs/validate-pentest-labs.sh

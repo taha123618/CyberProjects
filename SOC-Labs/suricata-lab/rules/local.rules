@@ -1,0 +1,6 @@
+# Custom Suricata IDS Lab Rules (SID 2000101-2000105)
+alert http any any -> $HOME_NET $HTTP_PORTS (msg:"LAB-IDS Suspicious Scanner User-Agent (sqlmap/nikto)"; http.user_agent; pcre:"/(sqlmap|nikto|nuclei|lab-scanner)/i"; classtype:web-application-attack; sid:2000101; rev:1;)
+alert http any any -> $HOME_NET $HTTP_PORTS (msg:"LAB-IDS Path Traversal Attempt in URI"; http.uri; content:"../"; classtype:web-application-attack; sid:2000102; rev:1;)
+alert http any any -> $HOME_NET $HTTP_PORTS (msg:"LAB-IDS SQL Injection UNION SELECT Probe"; http.uri; content:"UNION"; nocase; content:"SELECT"; nocase; distance:0; classtype:web-application-attack; sid:2000103; rev:1;)
+alert http any any -> $HOME_NET $HTTP_PORTS (msg:"LAB-IDS Command Injection Pattern in Query"; http.uri; pcre:"/(;|\|\||&&)\s*(cat|id|whoami|uname)/i"; classtype:web-application-attack; sid:2000104; rev:1;)
+alert http any any -> $HOME_NET $HTTP_PORTS (msg:"LAB-IDS Simulated C2 Beacon URI"; http.uri; content:"/c2/checkin"; http.method; content:"POST"; classtype:trojan-activity; sid:2000105; rev:1;)

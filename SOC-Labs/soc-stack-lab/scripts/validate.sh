@@ -44,6 +44,7 @@ PY
   elif command -v ruby >/dev/null 2>&1; then
     ruby -ryaml -e '
       src = File.read(ARGV[0])
+      src = src.gsub(/!(?:override|reset)(?=\s|$)/, "")
       if YAML.method(:safe_load).parameters.any? { |_, name| name == :aliases }
         YAML.safe_load(src, aliases: true)
       else

@@ -1,0 +1,17 @@
+name: pentest-api-lab
+
+services:
+  api-target:
+    build:
+      context: .
+    container_name: pentest-api-target
+    ports:
+      - "127.0.0.1:18090:80"
+    networks:
+      - api-lab
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  api-lab:
+    internal: true

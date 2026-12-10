@@ -1,0 +1,4 @@
+# Example Inline IPS Policy (NFQUEUE / AF_PACKET IPS mode only)
+# Convert alert -> drop once tuned in IDS mode to prevent false-positive outages:
+drop http any any -> $HOME_NET $HTTP_PORTS (msg:"LAB-IPS Block Path Traversal Attempt"; http.uri; content:"../"; classtype:web-application-attack; sid:2000201; rev:1;)
+drop http any any -> $HOME_NET $HTTP_PORTS (msg:"LAB-IPS Block SQL Injection UNION SELECT"; http.uri; content:"UNION"; nocase; content:"SELECT"; nocase; distance:0; classtype:web-application-attack; sid:2000202; rev:1;)
