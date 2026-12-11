@@ -10,6 +10,7 @@ Usage:
   bash scripts/manage-lab.sh down <lab>
   bash scripts/manage-lab.sh validate
   bash scripts/manage-lab.sh exercise <lab>
+  bash scripts/manage-lab.sh report vulnerability-reporting
 
 Docker labs:
   reconnaissance-osint
@@ -29,18 +30,9 @@ case "${1:-}" in
     lab="${2:-}"
     compose="$ROOT/$lab/docker-compose.yml"
     test -f "$compose" || { echo "Unknown Docker lab: $lab" >&2; usage >&2; exit 1; }
-    docker compose -f "$compose" config --format json |
-      python3 -c '
-import json, sys
-config = json.load(sys.stdin)
-networks = config.get("networks", {})
-if not networks or any(not network.get("internal", False) for network in networks.values()):
-    raise SystemExit("Refusing deployment unless every Compose network is internal.")
-for service, definition in config.get("services", {}).items():
-    for port in definition.get("ports", []):
-        if port.get("published") and port.get("host_ip") not in {"127.0.0.1", "::1"}:
-            raise SystemExit(f"Refusing non-loopback host binding for {service}: {port}")
-'
+    # Shared safety check: loopback-only ports, internal assessment plane, and
+    # masquerade-disabled edge bridges for publishing those loopback ports.
+    python3 "$ROOT/scripts/check-compose-safety.py" "$compose"
     docker compose -f "$compose" up -d
     docker compose -f "$compose" ps
     ;;

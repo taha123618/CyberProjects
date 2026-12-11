@@ -145,7 +145,20 @@ SOC-Labs/
 │   ├── intermediate-lab/             # Multi-endpoint web + sensor lab with custom rules & CDB IPs
 │   └── advanced-lab/                 # Hash/IP IOC CDBs, custom SOAR webhook & firewall-drop active response
 ├── soc-stack-lab/                    # Full Wazuh + Elastic + Suricata + TheHive + MISP + Velociraptor stack
-└── enterprise-soc-lab/               # Standalone hardened Wazuh lab (mTLS SOAR, auditd, key-only SSH, cross-platform)
+├── enterprise-soc-lab/               # Hardened Wazuh lab (mTLS SOAR, authd, auditd, key-only SSH)
+├── elastic-security-lab/             # Elastic SIEM ingestion, KQL hunting and detection rules
+├── security-onion-lab/               # Security Onion NSM appliance with PCAP replay
+├── suricata-lab/                     # Suricata IDS/IPS signatures and Eve JSON triage
+├── zeek-lab/                         # Zeek protocol metadata and behavioural detections
+├── ossim-lab/                        # AlienVault OSSIM correlation, assets and vulnerability scans
+├── thehive-cortex-lab/               # Case management and observable analyzers
+├── misp-lab/                         # MISP threat-intelligence lifecycle and feed export
+├── velociraptor-lab/                 # Velociraptor endpoint hunting and VQL artifacts
+├── honeypot-lab/                     # Cowrie SSH/Telnet honeypot and captured sessions
+├── memory-forensics-lab/             # Volatility 3 RAM-image triage
+├── timeline-forensics-lab/           # Plaso super-timeline generation
+├── sigma-yara-hunting-lab/           # Sigma/YARA hunting on synthetic endpoint events
+└── scripts/                          # validate-all.sh (runs all 17 lab validators)
 ```
 
 ## Validation & Safety Notes

@@ -36,7 +36,6 @@ Both scripts hard-stop unless `LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB` is set and th
 
 - `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
 - `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
-- `.env.example` — environment variables (copy to `.env` before `up.sh`).
 
 ## Execution / Workflow
 

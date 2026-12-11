@@ -9,8 +9,8 @@ mkdir -p "$evidence"
 JUICE="http://juice-shop:3000"
 SQLI="http://sqli-target:5000"
 toolkit=(docker compose -f "$compose" run --rm toolkit)
-# FFuf writes a local scraper cache; point HOME at the service's writable /tmp tmpfs.
-ffuf_toolkit=(docker compose -f "$compose" run --rm -e HOME=/tmp toolkit)
+# FFuf and Nuclei write config/cache under HOME; use the writable /tmp tmpfs.
+writable_toolkit=(docker compose -f "$compose" run --rm -e HOME=/tmp toolkit)
 
 pass() { printf 'PASS %s\n' "$1"; }
 fail() { printf 'FAIL %s\n' "$1" >&2; exit 1; }
@@ -33,7 +33,7 @@ assert_contains "$evidence/sqli-health.json" '"status":"ok"' \
   'synthetic SQLi target reachable'
 
 # --- FFuf directory discovery ----------------------------------------------
-"${ffuf_toolkit[@]}" ffuf -u "$JUICE/FUZZ" \
+"${writable_toolkit[@]}" ffuf -u "$JUICE/FUZZ" \
   -w /lab/wordlists/common.txt \
   -mc 200,301,302,401,403 -t 8 -noninteractive -scrapers none \
   -o /lab/evidence/ffuf-directories.json -of json 2>&1 |
@@ -47,7 +47,7 @@ pass 'FFuf directory discovery completed (JSON saved to evidence)'
 
 # --- Nuclei custom OWASP-style template ------------------------------------
 set +e
-"${toolkit[@]}" nuclei -u "$JUICE" \
+"${writable_toolkit[@]}" nuclei -u "$JUICE" \
   -t /lab/templates/lab-owasp-checks.yaml \
   -o /lab/evidence/nuclei-owasp.txt 2>&1 |
   tee "$evidence/nuclei-owasp-run.txt"

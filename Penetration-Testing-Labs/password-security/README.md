@@ -50,7 +50,6 @@ hashcat -m 0 -a 0 lab-hashes.txt wordlist.txt
 
 - `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
 - `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
-- `.env.example` — environment variables (copy to `.env` before `up.sh`).
 
 ## Exercises
 1. Compare unsalted MD5/SHA and modern salted password hashes.

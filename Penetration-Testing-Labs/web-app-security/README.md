@@ -34,7 +34,6 @@ The Compose file is preconfigured: OWASP Juice Shop `v20.5.0` on `127.0.0.1:3000
 
 - `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
 - `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
-- `.env.example` — environment variables (copy to `.env` before `up.sh`).
 
 ## Exercises
 1. Inventory routes and API operations.

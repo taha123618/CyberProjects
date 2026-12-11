@@ -4,13 +4,16 @@ These labs cover the authorized penetration-testing lifecycle. They supplement t
 
 ## Docker Lab Management
 
-The catalog includes Docker Compose targets for recon, network assessment, web, and API security. The shared manager refuses to start a Compose file unless host bindings are loopback-only and the lab network is internal:
+Nine domain labs ship Docker Compose targets. The shared manager refuses to start a Compose file unless published ports are loopback-only, the assessment plane is internal, and any port-publishing edge bridge has IP masquerading disabled. The same check runs in CI:
 
 ```sh
 bash Penetration-Testing-Labs/scripts/manage-lab.sh up web-app-security
 bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
+bash Penetration-Testing-Labs/scripts/manage-lab.sh exercise web-app-security
 bash Penetration-Testing-Labs/scripts/manage-lab.sh down web-app-security
 ```
+
+Use `bash Penetration-Testing-Labs/scripts/manage-lab.sh report vulnerability-reporting` for the reporting lab's guarded local-header review. Run `bash Penetration-Testing-Labs/scripts/manage-lab.sh` without arguments to list all available commands.
 
 ## Lab Catalog
 

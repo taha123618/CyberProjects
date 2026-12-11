@@ -8,8 +8,8 @@ mkdir -p "$evidence"
 
 TARGET="http://api-target:8080"
 toolkit=(docker compose -f "$compose" run --rm toolkit)
-# FFuf writes a local scraper cache; point HOME at the service's writable /tmp tmpfs.
-ffuf_toolkit=(docker compose -f "$compose" run --rm -e HOME=/tmp toolkit)
+# FFuf and Nuclei write config/cache under HOME; use the writable /tmp tmpfs.
+writable_toolkit=(docker compose -f "$compose" run --rm -e HOME=/tmp toolkit)
 
 pass() { printf 'PASS %s\n' "$1"; }
 fail() { printf 'FAIL %s\n' "$1" >&2; exit 1; }
@@ -60,7 +60,7 @@ done
 pass 'no rate limit after five synthetic invalid attempts (expected training weakness)'
 
 # --- Real FFuf endpoint discovery ------------------------------------------
-"${ffuf_toolkit[@]}" ffuf -u "$TARGET/FUZZ" \
+"${writable_toolkit[@]}" ffuf -u "$TARGET/FUZZ" \
   -w /lab/wordlists/api-endpoints.txt \
   -mc 200,401,403,405 -t 5 -noninteractive -scrapers none \
   -o /lab/evidence/ffuf-endpoints.json -of json 2>&1 |
@@ -76,7 +76,7 @@ pass 'FFuf endpoint discovery completed (JSON saved to evidence)'
 
 # --- Real Nuclei custom-template checks ------------------------------------
 set +e
-"${toolkit[@]}" nuclei -u "$TARGET" \
+"${writable_toolkit[@]}" nuclei -u "$TARGET" \
   -t /lab/templates/lab-api-checks.yaml \
   -o /lab/evidence/nuclei-api.txt 2>&1 |
   tee "$evidence/nuclei-api-run.txt"

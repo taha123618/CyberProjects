@@ -2,7 +2,7 @@ name: Cybersecurity Labs Security Validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, advance-labs]
     paths:
       - "SOC-Labs/**"
       - "Penetration-Testing-Labs/**"

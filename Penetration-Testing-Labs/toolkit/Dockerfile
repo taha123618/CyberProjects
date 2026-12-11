@@ -41,5 +41,8 @@ RUN apk add --no-cache \
 
 USER lab
 WORKDIR /lab
-ENV HOME=/home/lab
+# Lab services run with a read-only root filesystem and a writable tmpfs at
+# /tmp. Scanners such as FFuf and Nuclei write config/cache under $HOME, so it
+# must point at the writable tmpfs.
+ENV HOME=/tmp
 CMD ["sleep", "infinity"]

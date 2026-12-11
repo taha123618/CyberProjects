@@ -43,6 +43,9 @@ CyberProjects/
 │   ├── misp-lab/
 │   ├── velociraptor-lab/
 │   ├── sigma-yara-hunting-lab/
+│   ├── honeypot-lab/
+│   ├── memory-forensics-lab/
+│   ├── timeline-forensics-lab/
 │   ├── soc-stack-lab/
 │   ├── enterprise-soc-lab/
 │   └── scripts/                    # validate-all.sh
@@ -57,5 +60,9 @@ CyberProjects/
     ├── cloud-container-security/
     ├── api-microservices-security/
     ├── digital-forensics-incident-response/
-    └── vulnerability-reporting/
+    ├── vulnerability-reporting/
+    ├── toolkit/                    # shared pinned scanner image
+    └── scripts/                    # manage-lab.sh, validate-pentest-labs.sh
 ```
+
+`SOC-Labs/` contains 17 labs (the three-tier Wazuh progression plus 14 standalone platforms). `Penetration-Testing-Labs/` contains 11 domain labs plus the shared toolkit and management scripts.
