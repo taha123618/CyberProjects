@@ -1,0 +1,18 @@
+name: timeline-forensics-lab
+
+services:
+  plaso:
+    image: log2timeline/plaso:latest
+    container_name: timeline-forensics-plaso
+    restart: "no"
+    networks:
+      - timeline-forensics-net
+    volumes:
+      - ./samples:/data/samples:ro
+      - ./output:/data/output
+    entrypoint: ["tail", "-f", "/dev/null"]
+
+networks:
+  timeline-forensics-net:
+    driver: bridge
+    internal: true
