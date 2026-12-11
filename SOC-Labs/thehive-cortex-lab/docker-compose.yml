@@ -38,6 +38,9 @@ services:
 
   cortex:
     image: thehiveproject/cortex:3.1.8-1
+    # Upstream Cortex 3.1.8 publishes an amd64-only image. On arm64 hosts this
+    # requires emulation; see the README prerequisites before starting the lab.
+    platform: linux/amd64
     container_name: thc-cortex
     depends_on:
       elasticsearch:

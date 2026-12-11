@@ -20,7 +20,7 @@ services:
       - elastic-siem-net
       - elastic-siem-edge
     healthcheck:
-      test: ["CMD-SHELL", "printf 'user = elastic:%s\n' \"$$ELASTIC_PASSWORD\" | curl -sf -K - http://localhost:9200/_cluster/health | grep -qE 'green|yellow'"]
+      test: ["CMD-SHELL", "curl -sf --user \"elastic:$$ELASTIC_PASSWORD\" http://localhost:9200/_cluster/health | grep -qE 'green|yellow'"]
       interval: 15s
       timeout: 10s
       retries: 20
@@ -40,10 +40,11 @@ services:
       - -c
       - |
         set -euo pipefail
-        printf 'user = elastic:%s\n' "$$ELASTIC_PASSWORD" | \
-          curl -sf -K - -X POST http://elasticsearch:9200/_security/user/kibana_system/_password \
-            -H 'Content-Type: application/json' \
-            -d @- <<EOF
+        # Use --user (not `-K -`) so stdin is left free for the JSON body.
+        curl -sf --user "elastic:$$ELASTIC_PASSWORD" \
+          http://elasticsearch:9200/_security/user/kibana_system/_password \
+          -H 'Content-Type: application/json' \
+          -d @- <<EOF
         {"password":"$$KIBANA_PASSWORD"}
         EOF
     networks:

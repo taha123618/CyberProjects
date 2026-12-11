@@ -27,6 +27,7 @@ Network planes: `ir-net` is `internal: true` (no route off the host and no outbo
 - Docker Engine / Docker Desktop with Compose v2, `openssl`, `python3`
 - **Minimum**: 6 GB RAM, 4 CPU cores, 15 GB disk | **Recommended**: 8 GB RAM
 - Free loopback ports: `127.0.0.1:19000` (TheHive), `127.0.0.1:19001` (Cortex)
+- **CPU architecture**: Cortex `3.1.8-1` is published only for `linux/amd64`. On Apple Silicon / other `arm64` hosts Docker must emulate it; first startup can take several minutes and may exceed a short boot timeout. An `x86_64` host or VM is strongly recommended. The Compose file pins `platform: linux/amd64` so the intent is explicit.
 
 ## Installation & Quick Start
 
