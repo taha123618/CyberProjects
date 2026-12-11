@@ -14,6 +14,9 @@ flowchart LR
   U --> T1
 ```
 
+
+Network planes: `recon-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the DNS server and web target are also on `recon-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; the toolkit container stays only on `recon-lab`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
+
 ## Prerequisites
 - Docker Engine and Docker Compose v2
 - Nmap, `curl`, DNS tools, Nuclei/Gobuster/FFUF optional

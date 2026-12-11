@@ -51,6 +51,14 @@ bash scripts/up.sh
 - No live malware is stored or downloaded; `setup.sh` generates plain-text synthetic marker files only.
 - `sigma-yara-hunter` runs non-root (`10001:10001`), `read_only: true`, `cap_drop: ALL`, `no-new-privileges:true`, on `hunting-net` (`internal: true`).
 
+## Troubleshooting
+
+- **`run-hunt.py` reports missing samples**: the fixture files are generated, not committed. Run `bash scripts/setup.sh` first, then re-run the hunt.
+- **`docker exec sigma-yara-hunter` fails with `No such container`**: the hunter is started by `bash scripts/up.sh` after the image build. Check `docker compose ps` and the build output; the container idles on `sleep infinity` so it stays available for scans.
+- **YARA finds nothing in `/lab/samples/generated`**: confirm the fixtures exist (`ls samples/generated`) and that you kept the `-r` recursive flag, since matches live in individual `.txt` files, not the directory itself.
+- **Scans fail writing results**: `output/` is the only writable path in the container (`read_only: true`). Point `-o` at `/lab/output` or drop the flag and read matches from stdout.
+- **No Docker available**: the Sigma hunt is pure Python and still works offline via `python3 scripts/run-hunt.py`; only the YARA container scan requires Docker.
+
 ## Cleanup & Reset
 
 ```sh

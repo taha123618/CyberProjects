@@ -2,17 +2,71 @@ name: pentest-web-lab
 
 services:
   juice-shop:
-    image: bkimminich/juice-shop:latest
+    image: bkimminich/juice-shop:v20.5.0
     container_name: pentest-juice-shop
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000"
     networks:
       - web-lab
+      - web-lab-edge
     security_opt:
       - no-new-privileges:true
     read_only: false
 
+  sqli-target:
+    build:
+      context: ./sqli-target
+    container_name: pentest-sqli-target
+    ports:
+      - "127.0.0.1:5001:5000"
+    networks:
+      - web-lab
+      - web-lab-edge
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  toolkit:
+    image: pentest-toolkit:local
+    build:
+      context: ../toolkit
+    volumes:
+      - .:/lab:ro
+      - ./evidence:/lab/evidence
+    networks:
+      - web-lab
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  zap:
+    image: zaproxy/zap-stable:2.17.1
+    networks:
+      - web-lab
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ./evidence:/zap/wrk
+
 networks:
+  # Assessment plane: no route off the host; ZAP and the toolkit work here.
   web-lab:
     internal: true
+  # Edge plane: only so Docker can publish the two loopback ports. Docker cannot
+  # publish ports for a container that is solely on an internal network, so both
+  # targets join this second, masquerade-disabled bridge as well.
+  web-lab-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

@@ -21,6 +21,9 @@ flowchart LR
   P -->|"so-import-pcap"| SO["Security Onion 2.4 VM<br/>(Suricata + Zeek + Stenographer + Cases)"]
 ```
 
+
+Network planes: `so-span-net` is `internal: true` (no route off the host), and the victim's only NIC stays on it, so the tcpdump recorder's `eth0` capture still sees the real synthetic traffic. Docker cannot publish ports for a container that is solely on an internal network, so the victim itself carries no `ports:`; a small nginx `stream` proxy (`so-lab-edge-proxy`, on both `so-span-net` and the masquerade-disabled `so-span-net-edge` bridge) provides the single host-facing hop to `nsm-victim-web:80`. The proxy forwards plain TCP without rewriting, the edge grants no outbound NAT, and the host binding stays `127.0.0.1:18083`-only.
+
 ## Prerequisites & Resources
 
 - **Security Onion VM (x86_64)**: Minimum `16 GB RAM`, `4 vCPU`, `200 GB` disk (Eval mode); Recommended `24–32 GB RAM`, `8 vCPU` (Standalone mode). Hypervisor: Proxmox, VirtualBox, VMware, or KVM/libvirt.
@@ -51,10 +54,25 @@ SO_LAB_AUTHORIZED=I_OWN_THIS_LAB bash scripts/generate-nsm-pcap.sh --yes
    ```
 2. Open the Security Onion Console (`https://192.168.56.10`), check **Alerts** for `SID 2000701` and `SID 2000702`, pivot to **Hunt** for Zeek `http` metadata, inspect the full packet transcript in **PCAP**, and escalate into **Cases**.
 
+## Expected Results
+
+- `SO_LAB_AUTHORIZED=I_OWN_THIS_LAB bash scripts/generate-nsm-pcap.sh --yes` writes `pcaps/so-lab-exercise.pcap` with the synthetic HTTP probe traffic and no external destinations.
+- `sudo so-import-pcap` completes and Security Onion reports the imported PCAP under **PCAP -> Imported**, with Suricata and Zeek both processing it.
+- **Alerts** shows `SID 2000701` and `SID 2000702` from [rules/so-local.rules](rules/so-local.rules); **Hunt** returns matching `http` metadata (host, URI, user agent, status); **PCAP** opens the reconstructed stream for that session.
+- A **Case** created from an alert retains the linked events and the PCAP reference, which is the pivot chain the lab is meant to demonstrate.
+
 ## Security Considerations
 
 - Restrict Security Onion management access with `sudo so-allow` strictly to your analyst IP — never expose the Console to untrusted networks.
 - Companion Docker lab runs on `so-span-net` (`internal: true`) with `127.0.0.1:18083` binding only.
+
+## Troubleshooting
+
+- **`so-import-pcap` reports no sessions**: confirm the PCAP copied to the VM is non-empty (`ls -l /tmp/so-lab-exercise.pcap`), that the custom rules were installed into `/opt/so/rules/nids/local.rules` followed by `sudo so-rule-update`, and that Suricata/Zeek services are healthy in **Administration -> Grid**.
+- **Console unreachable at `https://192.168.56.10`**: management access is restricted by `sudo so-allow`. Add your analyst workstation IP, and check that NIC 1 is on the Host-Only subnet with a static address.
+- **Eval-mode install fails on memory**: the `eval` profile needs roughly 16 GB RAM. Either raise VM memory or re-run `so-setup-network` with the `standalone` profile on 24 GB+.
+- **Companion lab produces an empty PCAP**: `tcpdump` runs inside the `so-lab-pcap` container, which needs the `NET_RAW` capability and must share the victim's network namespace; re-run `bash scripts/up.sh` and check `docker logs so-lab-pcap`.
+- **Port `127.0.0.1:18083` already bound**: stop the previous run with `bash scripts/down.sh` or free the port before starting the companion lab.
 
 ## Cleanup & Reset
 

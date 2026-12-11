@@ -47,6 +47,24 @@ bash scripts/up.sh
      ```
 5. Follow [exercises/README.md](exercises/README.md) to run the Linux, Windows, and macOS advanced exercises and inspect SOAR webhook payloads and active response logs.
 
+## Expected Results
+
+- `wazuh-adv-target` enrolls successfully and `wazuh-analysisd -t` accepts rules `100300`–`100343` with both `ioc-ips` and `ioc-hashes` CDB lists compiled.
+- Probes against the IOC hashes and IPs raise the threat-intel rules naming the matched list entry, and frequency rules fire when the configured count is reached within the window.
+- The Python SOAR webhook receives one JSON alert per emitted alert at `http://wazuh-adv-soar:8080/alerts`, appends it to `/data/webhooks.jsonl`, and returns `401` for a missing or wrong bearer token.
+- `wazuh-adv-redteam` can reach the target on `single-node_default` but **cannot** reach `wazuh-adv-soar`, because `adv-soar-internal` is `internal: true` and shared only with the manager.
+- With `--active-response`, rule `100311` triggers `firewall-drop` for 300 seconds on the target, and the block is visible in the active-response log; the optional Windows/macOS tracks produce their counterpart events.
+
+## Troubleshooting
+
+- **Webhook returns `401`**: `configure-lab.sh` writes the bearer token to the mode-`640` `/var/ossec/etc/secrets/soar_token`; re-run it and confirm the integration block references `read-from-secret-file` rather than an inline token.
+- **Webhook container fails to write `/data`**: `wazuh-adv-soar` runs as a non-root user. If an older checkout created the `adv-soar-data` volume as `root`, remove it once with `docker volume rm wazuh-advanced-lab_adv-soar-data` and re-run `up.sh`.
+- **IOC rules never match**: confirm the CDB entries use the same fields the rules reference, then restart the manager so the lists recompile; validate with `/var/ossec/bin/wazuh-analysisd -t`.
+- **`firewall-drop` does nothing**: the response requires `WAZUH_ADV_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK` at configure time, `iptables`/`NET_ADMIN` capability inside `wazuh-adv-target`, and the rule `100311` actually firing.
+- **Redteam container can reach the SOAR service**: this is a misconfiguration. Verify `adv-soar-internal` is declared `internal: true` and that `wazuh-adv-redteam` is attached only to `single-node_default`.
+- **Frequency rules trigger too eagerly or never**: the counts and `timeframe` are part of the rule definition — tune them for your exercise pace and restart the manager after editing.
+- **Port conflicts with another Wazuh lab**: stop other tiers with `bash scripts/down.sh --clean` before starting this one.
+
 ## Stop the Lab
 
 ```sh

@@ -25,6 +25,15 @@ An attack-path graph, scope-confirmed finding evidence, and remediation mapped t
 ## Remediation
 Remove unnecessary domain privileges, enforce tiered administration, disable legacy protocols, rotate exposed credentials, protect privileged groups, and apply ACL and delegation reviews.
 
+## Troubleshooting
+
+- **Vagrant stops with `Set LAB_DOMAIN_ADMIN_PASSWORD ...`**: the variable is read by the `Vagrantfile` on every invocation, so `vagrant reload`/`vagrant provision` need it exported again in the same shell.
+- **`dc01` or `ws01` stays unreachable at `192.168.56.10`/`.20`**: confirm the host-only adapter exists outside the guest (`VBoxManage list hostonlyifs`) and that another lab range is not already using `192.168.56.0/24`.
+- **Provisioning times out on cleanup/WinRM**: Windows evaluation boxes need time to boot. Run `vagrant reload dc01` once after the first `up`, then `vagrant up ws01`. On slow disks, raise the boot timeout in the `Vagrantfile`.
+- **Box download fails or the guest has no internet**: the Windows box must be fetched from Vagrant Cloud before provisioning; pre-pull it with `vagrant box add gusztavvargadr/windows-server` on a connected host.
+- **VirtualBox conflicts with Hyper-V/WSL2 on Windows**: disable Hyper-V for the session or use a hypervisor without the conflict; host-only networking must be functional for the range to be isolated.
+- **Domain join fails on `ws01`**: the DC must finish promoting `lab.invalid` first, and both VMs must share the host-only network only. Re-run `vagrant provision ws01` after the DC reports the domain ready.
+
 ## Cleanup
 Snapshot before exercises and revert domain-controller and member-server VMs after testing.
 

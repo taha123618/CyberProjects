@@ -10,7 +10,7 @@ done
 docker compose --env-file .env.example config --quiet && echo "PASS docker compose config"
 grep -q 'sid:2000701;' rules/so-local.rules && echo "PASS Security Onion custom Suricata rules"
 
-for req in .env.example .gitignore README.md docker-compose.yml rules/so-local.rules; do
+for req in .env.example .gitignore README.md docker-compose.yml config/edge-proxy.conf rules/so-local.rules; do
   test -f "$req" && echo "PASS test -f $req"
 done
 

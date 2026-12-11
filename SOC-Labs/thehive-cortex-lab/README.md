@@ -19,6 +19,9 @@ flowchart LR
   C --> ES
 ```
 
+
+Network planes: `ir-net` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so TheHive and Cortex are also on `ir-net-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; Cassandra and Elasticsearch stay only on `ir-net`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
+
 ## Prerequisites & Resources
 
 - Docker Engine / Docker Desktop with Compose v2, `openssl`, `python3`

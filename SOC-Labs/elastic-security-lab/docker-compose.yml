@@ -18,6 +18,7 @@ services:
       - es-lab-data:/usr/share/elasticsearch/data
     networks:
       - elastic-siem-net
+      - elastic-siem-edge
     healthcheck:
       test: ["CMD-SHELL", "printf 'user = elastic:%s\n' \"$$ELASTIC_PASSWORD\" | curl -sf -K - http://localhost:9200/_cluster/health | grep -qE 'green|yellow'"]
       interval: 15s
@@ -66,6 +67,7 @@ services:
       - "127.0.0.1:${KIBANA_PORT:-15601}:5601"
     networks:
       - elastic-siem-net
+      - elastic-siem-edge
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:5601/api/status | grep -q '\"overall\"'"]
       interval: 15s
@@ -91,9 +93,17 @@ services:
     restart: unless-stopped
 
 networks:
+  # Telemetry plane: no route off the host; Filebeat and Kibana talk here.
   elastic-siem-net:
     driver: bridge
     internal: true
+  # Edge plane: only so Docker can publish the loopback ports. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # two browser-facing services join this masquerade-disabled bridge as well.
+  elastic-siem-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
 
 volumes:
   es-lab-data:

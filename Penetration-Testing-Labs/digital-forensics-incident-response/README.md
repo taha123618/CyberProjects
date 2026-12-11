@@ -6,6 +6,9 @@ Practice evidence acquisition, preservation, host and memory analysis, timeline 
 ## Architecture
 An isolated evidence host contains lab artifacts. Velociraptor or a maintained forensic workstation collects data; synthetic logs and memory evidence feed an investigation timeline.
 
+
+Network planes: `dfir-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the evidence host (`pentest-dfir-app`) is also on `dfir-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; no other service joins the edge. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
+
 ## Prerequisites
 - Docker or VM-based Linux endpoint
 - Velociraptor for live triage
@@ -36,6 +39,15 @@ Improve logging coverage, alert on persistence mechanisms, rotate affected crede
 
 ## Cleanup
 Delete volatile copies and reset the lab endpoint; retain only synthetic, hashed evidence required for reporting.
+
+## Troubleshooting
+
+- **`docker exec pentest-dfir-app` fails**: the evidence host is the `evidence-app` service (`pentest-dfir-app`). Confirm it is running with `docker compose ps` and start the lab if needed.
+- **`build_timeline.py` raises `invalid event`**: every line in `samples/incident-events.jsonl` must be valid JSON with `timestamp`, `host`, `source`, and `event`. The error message names the exact file and line.
+- **`shasum: command not found` on Linux**: the exercise script uses `shasum` for portability with macOS. Install it or substitute `sha256sum` for the same evidence hashes.
+- **`docker cp` cannot find `marker.txt`**: the file is created inside `/tmp/lab-evidence` by the exercise script; re-run the script rather than copying the path manually.
+- **Timeline is empty or one-sided**: `timeline.csv` is written to `evidence/` (gitignored). Check that the sample file was not replaced with an empty one, and that timestamps sort as UTC ISO-8601 strings.
+- **Linux host refuses the loopback port `18093`**: free the port or stop the previous run with `bash ../scripts/manage-lab.sh down digital-forensics-incident-response`.
 
 ## Exercise Entrypoint
 

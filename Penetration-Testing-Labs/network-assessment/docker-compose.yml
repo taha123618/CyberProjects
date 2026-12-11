@@ -8,9 +8,37 @@ services:
       - "127.0.0.1:18443:80"
     networks:
       - network-lab
+      - network-lab-edge
     security_opt:
       - no-new-privileges:true
 
+  toolkit:
+    image: pentest-toolkit:local
+    build:
+      context: ../toolkit
+    container_name: pentest-network-toolkit
+    volumes:
+      - .:/lab:ro
+      - ./evidence:/lab/evidence
+    command: ["sleep", "infinity"]
+    networks:
+      - network-lab
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+
 networks:
+  # Assessment plane: no route off the host.
   network-lab:
     internal: true
+  # Edge plane: only so Docker can publish the loopback port. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # scan target joins this second, masquerade-disabled bridge as well.
+  network-lab-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

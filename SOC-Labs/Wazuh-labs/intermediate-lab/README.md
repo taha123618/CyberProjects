@@ -42,6 +42,24 @@ bash scripts/up.sh
      ```
 5. Follow [exercises/README.md](exercises/README.md) to run and verify all Linux, Windows, and macOS intermediate detection exercises.
 
+## Expected Results
+
+- `wazuh-interm-web` and `wazuh-interm-sensor` both appear as **Active** agents, and `wazuh-analysisd -t` accepts the `100200`–`100243` ruleset with the compiled `malicious-ips` CDB list.
+- The Nginx probing and SSH exercises trigger the custom rules (rather than only the stock `57xx` rules), and repeated attempts from the same source correlate into the higher-severity rule across the two endpoints.
+- Requests from an address in the `malicious-ips` CDB list raise the threat-intel rule naming that list, while the same request from a non-listed source does not.
+- Suricata alerts from `wazuh-interm-sensor` and web access logs from `wazuh-interm-web` are both searchable in the dashboard under their respective agent names.
+- With the optional endpoints configured, Sysmon and macOS Unified Log events appear under their own agent entries in the same rule set.
+
+## Troubleshooting
+
+- **Only one agent enrolls**: each endpoint needs its own enrollment command; verify `/var/ossec/bin/wazuh-control status` inside both `wazuh-interm-web` and `wazuh-interm-sensor` and re-enroll the missing one matching `amd64`/`arm64`.
+- **Custom rules never fire**: run `bash scripts/configure-lab.sh` **after** both agents are active, and confirm the rules were accepted with `/var/ossec/bin/wazuh-analysisd -t`. A rejected ruleset silently leaves stock detection in place.
+- **CDB threat-intel matches nothing**: rules look the list up on different fields — `dest_ip` for outbound traffic, `srcip` for SSH activity, and `win.eventdata.destinationIp` for Windows network events — so the exercise must generate the matching event type. The manager also needs a restart after the list changes so it compiles; check `/var/ossec/etc/lists/malicious-ips`.
+- **Nginx access logs not ingested**: `configure-lab.sh` adds `/var/log/nginx/access.log` and `auth.log` collection surgically; re-run it if you enrolled the agents before configuring.
+- **Windows or macOS agent cannot reach the manager**: set `WAZUH_AGENT_BIND_IP=<host-lan-ip>` in `.env` before `setup.sh` and re-run `up.sh`; ports `1514`/`1515` are loopback-only by default.
+- **Sysmon setup rejected on Windows**: the script enforces Microsoft Authenticode, `Sysinternals Sysmon` metadata, and version `>= 15.0`; use the official archive or supply the pinning flags.
+- **Port conflicts with another Wazuh lab**: stop other tiers with `bash scripts/down.sh --clean` before starting this one.
+
 ## Stop the Lab
 
 ```sh

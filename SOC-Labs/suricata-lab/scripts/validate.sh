@@ -19,7 +19,7 @@ for rfile in ("rules/local.rules", "rules/ips-drop-example.rules"):
     print(f"PASS suricata rule syntax {rfile} ({len(lines)} rules)")
 PY
 
-for req in .env.example .gitignore README.md docker-compose.yml config/suricata.yaml config/threshold.config rules/local.rules rules/ips-drop-example.rules; do
+for req in .env.example .gitignore README.md docker-compose.yml config/suricata.yaml config/threshold.config config/edge-proxy.conf rules/local.rules rules/ips-drop-example.rules; do
   test -f "$req" && echo "PASS test -f $req"
 done
 

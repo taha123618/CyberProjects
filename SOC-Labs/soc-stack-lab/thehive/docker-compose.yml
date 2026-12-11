@@ -34,14 +34,22 @@ services:
       - --storage-directory
       - /data/files
       - --no-config-cortex
-    ports: ["127.0.0.1:9000:9000"]
+    ports: ["127.0.0.1:19000:9000"]
     volumes: [thehive-files:/data/files]
     restart: on-failure
-    networks: [internal, soc-net]
+    networks: [internal, edge, soc-net]
 volumes:
   cassandra-data:
   index-data:
   thehive-files:
 networks:
-  internal:
+  # Case plane: Cassandra and the TheHive index stay here only. Docker cannot
+  # publish ports for a container that is solely on an internal network, so
+  # TheHive also joins the masquerade-disabled edge plane purely so its
+  # loopback port publishes; soc-net (external) carries stack integrations.
+  internal: {internal: true}
+  edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
   soc-net: {external: true}

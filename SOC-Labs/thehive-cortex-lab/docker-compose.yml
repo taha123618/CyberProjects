@@ -51,6 +51,7 @@ services:
       - "127.0.0.1:${CORTEX_PORT:-19001}:9001"
     networks:
       - ir-net
+      - ir-net-edge
     restart: unless-stopped
 
   thehive:
@@ -72,12 +73,21 @@ services:
       - "127.0.0.1:${THEHIVE_PORT:-19000}:9000"
     networks:
       - ir-net
+      - ir-net-edge
     restart: unless-stopped
 
 networks:
+  # Case plane: no route off the host; Cassandra and Elasticsearch stay here.
   ir-net:
     driver: bridge
     internal: true
+  # Edge plane: only so Docker can publish the loopback ports. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # two browser-facing services join this masquerade-disabled bridge as well.
+  ir-net-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
 
 volumes:
   thc-cassandra-data:

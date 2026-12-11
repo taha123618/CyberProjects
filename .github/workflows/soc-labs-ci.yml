@@ -40,4 +40,4 @@ jobs:
         run: bash SOC-Labs/scripts/validate-all.sh
 
       - name: Validate penetration testing labs
-        run: bash Penetration-Testing-Labs/validate-pentest-labs.sh
+        run: bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh

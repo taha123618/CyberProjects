@@ -9,6 +9,17 @@ This repository provides isolated, reproducible defensive and offensive security
 | [SOC-Labs](SOC-Labs/README.md) | SIEM, XDR, NIDS/NIPS, NSM, threat intelligence, DFIR, case management, detection engineering | [SOC lab index](SOC-Labs/README.md) |
 | [Penetration-Testing-Labs](Penetration-Testing-Labs/README.md) | Reconnaissance, network, web, infrastructure, identity, cloud, API, DFIR, and reporting exercises | [Pentest lab index](Penetration-Testing-Labs/README.md) |
 
+## Validation
+
+Both lab collections ship static validators that check shell/Python syntax, Compose configuration, loopback-only bindings, internal networks, documentation links, and lab fixtures without starting containers:
+
+```sh
+bash SOC-Labs/scripts/validate-all.sh
+bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
+```
+
+Each lab also has its own `scripts/validate.sh` for local, single-lab checks. On Linux hosts run `bash Penetration-Testing-Labs/scripts/manage-lab.sh up <lab>` to start a containerised target via the shared, safety-checked manager.
+
 ## General Safety Rules
 
 - Run only against systems you own or are explicitly authorized to assess.
@@ -27,8 +38,14 @@ CyberProjects/
 │   ├── security-onion-lab/
 │   ├── suricata-lab/
 │   ├── zeek-lab/
+│   ├── ossim-lab/
+│   ├── thehive-cortex-lab/
+│   ├── misp-lab/
+│   ├── velociraptor-lab/
+│   ├── sigma-yara-hunting-lab/
 │   ├── soc-stack-lab/
-│   └── enterprise-soc-lab/
+│   ├── enterprise-soc-lab/
+│   └── scripts/                    # validate-all.sh
 └── Penetration-Testing-Labs/
     ├── reconnaissance-osint/
     ├── network-assessment/

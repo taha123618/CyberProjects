@@ -12,7 +12,7 @@ docker compose --env-file .env.example config --quiet && echo "PASS docker compo
 
 grep -q 'LabDetections' zeek-scripts/lab-detections.zeek && echo "PASS zeek script structure"
 
-for req in .env.example .gitignore README.md docker-compose.yml zeek-scripts/lab-detections.zeek scripts/hunt-zeek-logs.py; do
+for req in .env.example .gitignore README.md docker-compose.yml config/edge-proxy.conf zeek-scripts/lab-detections.zeek scripts/hunt-zeek-logs.py; do
   test -f "$req" && echo "PASS test -f $req"
 done
 

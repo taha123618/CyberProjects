@@ -3,6 +3,28 @@
 ## Objective
 Assess Dockerfiles, container images, Kubernetes manifests, IaC, IAM, logging, and network boundaries with maintained open-source tools.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph host["Analyst host (trusted)"]
+    M["scripts/manage-lab.sh"]
+    SCAN["Trivy / Checkov /\nDocker Bench / kube-bench\n(optional image scan)"]
+    IAC["checkov-lab.yaml\nkubernetes/lab-pod.yaml"]
+  end
+  subgraph net["container-lab (internal: true)"]
+    APP["pentest-cloud-sample\nnginx-unprivileged 1.27-alpine\nread_only rootfs + cap_drop: ALL\nno-new-privileges"]
+  end
+  M -->|"127.0.0.1:18092 → 8080"| APP
+  M -->|"docker inspect\nposture evidence"| APP
+  SCAN -->|"offline static review"| IAC
+```
+
+The only host binding is loopback `127.0.0.1:18092`; the `container-lab` bridge is `internal: true`, so the fixture has no outbound or inbound path beyond the analyst's loopback. Scanners run on the host and never need credentials or internet access for the local fixtures.
+
+
+Network planes: `container-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the fixture (`pentest-cloud-sample`) is also on `container-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; no other service joins the edge. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
+
 ## Prerequisites
 - Docker Engine
 - Trivy, Checkov, Docker Bench for Security, and optionally kube-bench
@@ -24,6 +46,14 @@ docker inspect pentest-cloud-sample
 5. Review optional AWS lab resources with read-only credentials in a dedicated account; no cloud credentials are required by the local lab.
 6. Apply and validate the smallest effective fix.
 
+## Expected Results
+
+- `curl --fail http://127.0.0.1:18092/` returns the nginx welcome page, confirming the fixture is reachable only over loopback.
+- `docker inspect pentest-cloud-sample` reports `ReadonlyRootfs: true`, `CapDrop: ["ALL"]`, and `no-new-privileges` in `HostConfig`, which is the posture evidence the exercise captures.
+- `trivy image` on the lab image lists any HIGH/CRITICAL package or base-image findings with fixed versions where available.
+- `checkov -d .` reviews `checkov-lab.yaml` and reports the intentionally missing controls (for example encryption or logging), giving you concrete findings to remediate.
+- `kubernetes/lab-pod.yaml` is the hardened counter-example and should pass a policy scanner with no root, host-mount, or privilege errors.
+
 ## Example Commands
 ```sh
 trivy image --severity HIGH,CRITICAL <authorized-lab-image>
@@ -33,6 +63,16 @@ docker run --rm <lab-image>
 
 ## Remediation
 Use pinned, minimal images; run as non-root; make rootfs read-only; drop capabilities; avoid Docker socket mounts; restrict Kubernetes RBAC; separate workloads; and enable workload/runtime logging. The local nginx fixture uses the unprivileged image variant, read-only root filesystem, no added capabilities, and an internal network.
+
+## Troubleshooting
+
+- **`manage-lab.sh` refuses to start the lab**: it validates loopback-only bindings and the `internal: true` network. Revert any local edit that publishes `0.0.0.0` or removes the internal network.
+- **Port `18092` already bound**: another run is active. `bash ../scripts/manage-lab.sh down cloud-container-security`, then start again.
+- **Container starts but the page is unreachable**: the unprivileged nginx image listens on `8080`, not `80`. The published mapping is `127.0.0.1:18092:8080`; keep it intact.
+- **Image pull fails offline**: `nginxinc/nginx-unprivileged:1.27-alpine` must be available locally (`docker pull` it once on a connected host).
+- **`trivy` fails on its first run**: it downloads the vulnerability database. Run it once with internet access, or point `TRIVY_OFFLINE_SCAN=true` / `--skip-db-update` at a cached DB.
+- **`docker inspect pentest-cloud-sample` returns nothing**: the container name comes from `container_name`; confirm with `docker ps --filter name=pentest-cloud-sample` and start the lab if it is absent.
+- **Writing to the container fails with `Read-only file system`**: expected — only `/tmp` is a tmpfs. Use the mounted/`tmpfs` paths, or it is a deliberate hardening control you are verifying.
 
 ## Cleanup
 Remove lab containers, scanner caches, temporary manifests, and dummy cloud resources.

@@ -1,0 +1,43 @@
+id: lab-api-checks
+info:
+  name: Local API lab - token exposure and verbose server banner
+  author: pentest-labs
+  severity: info
+  description: >-
+    Two OWASP-style checks against the local synthetic API fixture only:
+    a JWT returned by the unauthenticated login route, and a verbose
+    framework banner in HTTP response headers.
+
+requests:
+  - method: POST
+    path:
+      - "{{BaseURL}}/login"
+    headers:
+      Content-Type: application/json
+    body: '{"username":"alice","password":"alice-lab-password"}'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - '"access_token"'
+      - type: regex
+        part: body
+        regex:
+          - '"access_token":"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+"'
+
+  - method: GET
+    path:
+      - "{{BaseURL}}/health"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: header
+        words:
+          - "Werkzeug"

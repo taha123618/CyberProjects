@@ -1,0 +1,10 @@
+app
+www
+api
+dev
+admin
+docs
+mail
+staging
+internal
+notfound

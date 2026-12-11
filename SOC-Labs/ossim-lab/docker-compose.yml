@@ -6,6 +6,7 @@ services:
       - "127.0.0.1:${OSSIM_TARGET_WEB_PORT:-18084}:80"
     networks:
       - ossim-lab-net
+      - ossim-lab-edge
     restart: unless-stopped
 
   ossim-log-emitter:
@@ -24,6 +25,14 @@ services:
     entrypoint: ["/bin/sh", "-c", "sleep infinity"]
 
 networks:
+  # Telemetry plane: no route off the host; the log emitter runs here.
   ossim-lab-net:
     driver: bridge
     internal: true
+  # Edge plane: only so Docker can publish the loopback port. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # companion web target joins this masquerade-disabled bridge as well.
+  ossim-lab-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

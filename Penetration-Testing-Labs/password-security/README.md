@@ -3,6 +3,27 @@
 ## Objective
 Study password hashing, weak credential policies, offline auditing, and password storage weaknesses using synthetic accounts and purpose-built hashes.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph host["Analyst host (trusted)"]
+    M["scripts/manage-lab.sh"]
+    WL["wordlist.txt\n(synthetic)"]
+    OUT["Recovered plaintext\nand audit notes"]
+  end
+  subgraph net["password-lab (internal: true, no host ports)"]
+    T["pentest-password-tools\njohn + hashcat\ncap_drop: ALL"]
+    H["lab-hashes.txt\nraw MD5 of 'password'\nmounted read-only"]
+  end
+  M -->|"docker exec"| T
+  H -->|"read-only mount /lab"| T
+  WL -->|"fed into cracking run"| T
+  T -->|"john --format=Raw-MD5\nhashcat -m 0"| OUT
+```
+
+The tool container has **no published port** and no outbound path: the `password-lab` bridge is `internal: true`. Hashes and wordlists are bind-mounted read-only at `/lab`, so a cracking run cannot modify the fixtures, and the recovered plaintext is surfaced only in the analyst's terminal.
+
 ## Prerequisites
 - Docker or a local Linux workstation
 - John the Ripper and Hashcat from maintained packages
@@ -37,6 +58,16 @@ A credential-strength matrix, storage finding, and password-policy remediation p
 
 ## Security and Cleanup
 Never use real credentials or password dumps. Delete synthetic hashes and wordlist outputs after the exercise.
+
+## Troubleshooting
+
+- **`john`/`hashcat` are not installed on the host**: you do not need them. The exercise runs both tools inside `pentest-password-tools`; host installs are optional.
+- **Hashcat reports `No devices found` or an OpenCL error**: the container uses the CPU OpenCL implementation and some Docker Desktop/macOS setups lack it. Use the `john` step, which has no OpenCL dependency, or install CPU OpenCL for the container runtime.
+- **`No password hashes loaded`**: the hash file is mounted read-only at `/lab/lab-hashes.txt`. Point the tools at that path (as the exercise does), not at a host path.
+- **Recovered plaintext does not match expectations**: the fixture is a single raw-MD5 hash of the wordlist entry `password`; use `--format=Raw-MD5` for John and `-m 0` for Hashcat, with `wordlist.txt` as the only wordlist.
+- **Hashcat finds nothing on a second run**: the potfile lives at `/tmp` inside the container and is reset when the container is recreated. That is intentional, so the crack is reproducible.
+- **Windows line endings in a custom wordlist**: convert with `dos2unix` or `tr -d '\r'`; a trailing `\r` prevents a match.
+- **No host port is published by design**: the container is on an `internal: true` network. Use `docker exec` or the manager's exercise entrypoint rather than connecting over the network.
 
 ## Exercise Entrypoint
 

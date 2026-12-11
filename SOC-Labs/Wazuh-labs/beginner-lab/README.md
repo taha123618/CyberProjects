@@ -59,12 +59,32 @@ configure `/etc` FIM, read Suricata `eve.json`, and run:
    docker exec wazuh-lab-target bash -lc 'WAZUH_LAB_AUTHORIZED=I_OWN_THIS_LAB /usr/local/bin/wazuh-lab-exercises'
    ```
 
+## Expected Results
+
+- `wazuh.manager` lists `wazuh-lab-target` as an **Active** agent shortly after `/var/ossec/bin/wazuh-control start` inside the target.
+- The SSH brute-force exercise produces authentication-failure and brute-force alerts from the stock `sshd` ruleset, grouped per source IP in **Security events**.
+- The FIM exercise raises alerts for the modified file under `/etc` with the old and new checksum, and the change is visible in the file integrity view.
+- The NIDS exercise surfaces Suricata `eve.json` alerts in the dashboard, proving the target's IDS log is ingested through the agent.
+- `docker compose ps` shows `wazuh.indexer`, `wazuh.manager`, `wazuh.dashboard`, and `wazuh-lab-target` running, and `https://127.0.0.1` accepts the `admin` login.
+
 Validate repository files and resolved Compose configuration without starting
 containers or pulling images:
 
 ```bash
 bash scripts/validate.sh
 ```
+
+## Troubleshooting
+
+- **`up.sh` fails with `max virtual memory areas vm.max_map_count` (Linux)**: run `sudo sysctl -w vm.max_map_count=262144` and re-run `bash scripts/up.sh`.
+- **Port `443`, `9200`, or `55000` already in use**: another Wazuh lab is running. Stop it with `bash scripts/down.sh --clean` first; all tiers share these host ports.
+- **Dashboard shows `ERROR3099`**: `up.sh` restarts the dashboard only after the manager API answers. Wait for `wazuh-apid`, then restart just the dashboard service (`wazuh.dashboard`) with your Compose project rather than restarting the whole stack.
+- **Agent stays `Never connected`**: re-enroll inside `wazuh-lab-target` matching the container architecture (`amd64`/`arm64`), and verify `wazuh.manager` resolves on the Docker network before starting the agent.
+- **No FIM or Suricata events after enrollment**: re-run `bash scripts/configure-target-agent.sh`, which applies the `/etc` real-time FIM, `auth.log`, and `eve.json` configuration before the exercises.
+- **`.env` rejected on re-run**: retained non-empty passwords must satisfy Wazuh's complexity rules. Blank them to let `setup.sh` generate new credentials, or set compliant ones.
+- **Stale volumes after switching labs**: the `.soc-lab-stamp` guard clears mismatched `single-node_*` volumes; if it still conflicts, `bash scripts/down.sh --clean`.
+
+## Stop the Lab
 
 Stop the lab (pass `--clean` to also remove Docker volumes):
 

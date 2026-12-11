@@ -8,7 +8,7 @@ The catalog includes Docker Compose targets for recon, network assessment, web, 
 
 ```sh
 bash Penetration-Testing-Labs/scripts/manage-lab.sh up web-app-security
-bash Penetration-Testing-Labs/validate-pentest-labs.sh
+bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
 bash Penetration-Testing-Labs/scripts/manage-lab.sh down web-app-security
 ```
 

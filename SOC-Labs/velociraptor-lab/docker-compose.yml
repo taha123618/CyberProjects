@@ -15,6 +15,7 @@ services:
       - ./artifacts:/opt/lab-artifacts:ro
     networks:
       - dfir-net
+      - dfir-net-edge
     restart: unless-stopped
 
   linux-endpoint:
@@ -31,6 +32,14 @@ services:
     restart: unless-stopped
 
 networks:
+  # Endpoint plane: no route off the host; agents enroll here.
   dfir-net:
     driver: bridge
     internal: true
+  # Edge plane: only so Docker can publish the loopback ports. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # server joins this masquerade-disabled bridge as well.
+  dfir-net-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

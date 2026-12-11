@@ -19,6 +19,9 @@ flowchart LR
   R["load-rules.sh<br/>(Detection Rules API)"] --> K
 ```
 
+
+Network planes: `elastic-siem-net` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so Elasticsearch and Kibana are also on `elastic-siem-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; Filebeat and the password-setup job stay only on `elastic-siem-net`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
+
 ## Prerequisites & Resources
 
 - Docker Engine / Docker Desktop with Compose v2, `openssl`, `python3`
@@ -56,6 +59,15 @@ bash scripts/up.sh
    - `Lab - Encoded PowerShell Execution` (high severity, `T1059.001`)
    - `Lab - Suspicious Cron Persistence File Creation` (high severity, `T1053.003`)
 3. **Ecosystem Integration**: Connect this Elastic SIEM pattern with [suricata-lab](../suricata-lab/README.md) (`eve.json`) or upgrade to the unified six-tool stack in [soc-stack-lab](../soc-stack-lab/README.md).
+
+## Expected Results
+
+After `simulate-telemetry.sh` completes and the rule intervals elapse:
+
+- **Ingestion**: `Discover` on `logs-lab.endpoint-*` shows the simulated ECS documents (8 events for the default run), each with `host.name`, `event.category`, and `process.command_line` populated.
+- **Detection**: `Security -> Alerts` contains one alert each for `Lab - SSH Authentication Brute Force Burst` (threshold `>= 5` from `198.51.100.25`), `Lab - Encoded PowerShell Execution`, and `Lab - Suspicious Cron Persistence File Creation`.
+- **Hunting**: the three KQL queries in step 1 each return the matching subset, and a Timeline built from an alert shows the surrounding authentication or process events for the same host.
+- **Rules**: all three rules are listed as enabled under **Security -> Rules -> Detection rules** with `T1110`, `T1059.001`, and `T1053.003` mapped.
 
 ## Security Considerations
 
