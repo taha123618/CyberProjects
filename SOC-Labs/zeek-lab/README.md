@@ -35,6 +35,12 @@ bash scripts/setup.sh
 bash scripts/up.sh
 ```
 
+## Configuration
+
+- `docker-compose.yml` — lab services on an isolated `internal: true` network; host ports bound to `127.0.0.1` only.
+- `config/`, `scripts/`, `templates/` (where present) — detection rules, proxy configs, and helpers.
+- `.env.example` — copy to `.env` before `up.sh`.
+
 ## Exercises & Expected Results
 
 1. Generate behavioral anomalies on the isolated bridge:

@@ -23,6 +23,12 @@ curl --fail --show-error http://127.0.0.1:18090/get
 
 The HTTPBin fixture is loopback-published and attached only to the internal `api-lab` network.
 
+## Configuration
+
+- `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
+- `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
+- `.env.example` — environment variables (copy to `.env` before `up.sh`).
+
 ## Exercises
 1. Enumerate REST/GraphQL operations and schemas.
 2. Test object-level authorization with two dummy tenants.

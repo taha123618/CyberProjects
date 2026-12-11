@@ -1,5 +1,11 @@
 # SOC & DFIR Home Lab
 
+## Purpose & Objectives
+
+- Run a unified six-tool SOC stack (Wazuh + Elastic Security + Suricata + TheHive + MISP + Velociraptor) on a single Docker host.
+- Demonstrate end-to-end detection → triage → case management → threat-intel enrichment → forensic response.
+- Provide rotated Wazuh credentials and secret-file API keys as a production-style baseline.
+
 Wazuh, Elastic Security, Suricata, TheHive, MISP, and Velociraptor on one Docker host (`SOC-Labs/soc-stack-lab/`).
 
 > Status: repository files are complete and syntax-checked. Deployment, credentials, endpoint enrollment, and live testing remain manual.

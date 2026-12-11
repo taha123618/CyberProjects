@@ -18,6 +18,13 @@ flowchart LR
   P --> O2["output/misp-suricata.rules"]
 ```
 
+## Configuration
+
+- `docker-compose.yml` / `docker-compose.override.yml` — MISP + MariaDB + Redis services, loopback bind on `127.0.0.1:18443`.
+- `.env.example` — database passwords, MISP admin credentials, base URL.
+- `scripts/setup.sh` — generates the 4096-bit TLS cert and rotates secrets.
+- `scripts/export-to-wazuh.py` / `scripts/export-to-suricata.py` — IOC feed export helpers.
+
 ## Prerequisites & Resources
 
 - Docker Engine / Docker Desktop with Compose v2, `git`, `openssl`, `python3`

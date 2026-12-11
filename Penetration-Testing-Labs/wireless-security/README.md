@@ -32,6 +32,21 @@ Both scripts hard-stop unless `LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB` is set and th
 - Isolated SSID, private address space, and synthetic clients
 - 2–4 GB RAM for the analyst VM
 
+## Configuration
+
+- `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
+- `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
+- `.env.example` — environment variables (copy to `.env` before `up.sh`).
+
+## Execution / Workflow
+
+```sh
+cd Penetration-Testing-Labs/wireless-security
+bash scripts/validate.sh
+bash scripts/setup.sh
+bash scripts/up.sh
+```
+
 ## Exercises
 1. Inventory SSIDs and encryption modes.
 2. Validate legacy protocol use and default credential exposure.

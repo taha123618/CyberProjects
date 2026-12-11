@@ -46,6 +46,12 @@ john --format=Raw-MD5 --wordlist=wordlist.txt lab-hashes.txt
 hashcat -m 0 -a 0 lab-hashes.txt wordlist.txt
 ```
 
+## Configuration
+
+- `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
+- `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
+- `.env.example` — environment variables (copy to `.env` before `up.sh`).
+
 ## Exercises
 1. Compare unsalted MD5/SHA and modern salted password hashes.
 2. Measure the impact of weak, reused, and predictable lab passwords.

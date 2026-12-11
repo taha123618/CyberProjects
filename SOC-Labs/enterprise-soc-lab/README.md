@@ -1,8 +1,20 @@
 # Enterprise Production SOC Home Lab
 
+## Purpose & Objectives
+
+- Demonstrate production-grade Wazuh engineering controls: mTLS SOAR, per-agent rate limits, `authd` pre-start password, `auditd`, key-only SSH, pinned image digests.
+- Provide Linux, Windows, and macOS endpoint tracks with hardened collection (Sysmon, ScriptBlock logging, Unified Log).
+- Serve as the capstone for the Wazuh lab progression (beginner → intermediate → advanced → enterprise).
+
 A standalone, security-hardened Wazuh `v4.14.7` **Enterprise Production SOC Homelab** under `SOC-Labs/enterprise-soc-lab/`. Built separately from `Wazuh-labs/` and `soc-stack-lab/` to demonstrate production cybersecurity engineering controls across Linux (`auditd` + FIM + Suricata + hardened Nginx/SSH), Windows (`Sysmon` + PowerShell ScriptBlockLogging + Authenticode verification), and macOS (`Unified Log` + `LaunchAgents` + `sudoers`).
 
 > All management endpoints (`443`, `514`, `9200`, `55000`) bind strictly to `127.0.0.1`. Share host ports carefully: stop any other running Wazuh lab with `bash scripts/down.sh --clean` when switching labs (`scripts/up.sh` also maintains a `.soc-lab-stamp` volume guard to detect and reset stale cross-lab or mismatched-credential `single-node_*` volumes automatically).
+
+## Prerequisites
+
+- Docker Engine / Docker Desktop with Compose v2
+- **Minimum**: 6 GB RAM, 4 CPU cores, 20 GB disk
+- Stop any other running Wazuh lab first (`bash scripts/down.sh --clean`)
 
 ## Security Engineering Highlights
 

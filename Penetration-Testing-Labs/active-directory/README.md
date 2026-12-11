@@ -12,6 +12,12 @@ Use a dedicated hypervisor with one domain controller, two member servers, and o
 - 16 GB+ RAM and 100 GB+ disk
 - BloodHound Community Edition and Impacket, used only in the lab
 
+## Configuration
+
+- `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
+- `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
+- `.env.example` — environment variables (copy to `.env` before `up.sh`).
+
 ## Exercises
 1. Enumerate users, groups, computers, trusts, GPOs, and delegation relationships.
 2. Use the BloodHound Community Edition graph to identify an authorized test path.

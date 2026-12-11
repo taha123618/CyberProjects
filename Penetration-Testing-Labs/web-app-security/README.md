@@ -13,6 +13,11 @@ flowchart LR
 
 Network planes: `web-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so Juice Shop and the SQLi target are also on `web-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; the toolkit and ZAP containers stay only on `web-lab`, so ZAP keeps scanning the internal service names. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
+## Prerequisites
+
+- Docker Engine / Docker Desktop with Compose v2, `python3`
+- Free loopback ports as listed in `docker-compose.yml`
+
 ## Resources
 - Minimum 4 GB RAM and 4 GB disk
 - Docker Compose v2
@@ -24,6 +29,12 @@ bash ../scripts/manage-lab.sh up web-app-security
 ```
 
 The Compose file is preconfigured: OWASP Juice Shop `v20.5.0` on `127.0.0.1:3000`, the bundled SQLi target on `127.0.0.1:5001`, a read-only toolkit container, and a ZAP container, all on the internal `web-lab` network, with the two targets also dual-homed on the masquerade-disabled `web-lab-edge` bridge so their loopback ports publish (see Network planes below).
+
+## Configuration
+
+- `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
+- `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
+- `.env.example` — environment variables (copy to `.env` before `up.sh`).
 
 ## Exercises
 1. Inventory routes and API operations.

@@ -22,6 +22,12 @@ flowchart LR
 
 Network planes: `elastic-siem-net` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so Elasticsearch and Kibana are also on `elastic-siem-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; Filebeat and the password-setup job stay only on `elastic-siem-net`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
+## Configuration
+
+- `docker-compose.yml` — lab services on an isolated `internal: true` network; host ports bound to `127.0.0.1` only.
+- `config/`, `scripts/`, `templates/` (where present) — detection rules, proxy configs, and helpers.
+- `.env.example` — copy to `.env` before `up.sh`.
+
 ## Prerequisites & Resources
 
 - Docker Engine / Docker Desktop with Compose v2, `openssl`, `python3`

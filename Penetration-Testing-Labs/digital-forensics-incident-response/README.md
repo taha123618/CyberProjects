@@ -23,6 +23,12 @@ curl --fail --show-error http://127.0.0.1:18093/
 docker exec pentest-dfir-app sh -lc 'date -u; ps; cat /proc/1/cmdline'
 ```
 
+## Configuration
+
+- `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
+- `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
+- `.env.example` — environment variables (copy to `.env` before `up.sh`).
+
 ## Exercises
 1. Establish evidence scope and chain-of-custody metadata.
 2. Acquire volatile and persistent host artifacts.

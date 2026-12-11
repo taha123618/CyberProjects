@@ -30,6 +30,12 @@ nmap -p 18443 -sT -sV -Pn 127.0.0.1
 nmap -p 18443 --script safe,auth -Pn 127.0.0.1
 ```
 
+## Configuration
+
+- `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
+- `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
+- `.env.example` — environment variables (copy to `.env` before `up.sh`).
+
 ## Exercises
 1. Map live hosts with an explicit lab CIDR.
 2. Identify listening services and supported protocols.
