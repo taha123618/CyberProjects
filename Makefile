@@ -15,3 +15,15 @@ validate-soc:
 
 validate-pentest:
 	bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
+
+clean:
+	bash scripts/clean-all.sh
+
+smoke:
+	bash scripts/smoke-test.sh
+
+backup:
+	bash scripts/backup-volumes.sh
+
+restore:
+	bash scripts/restore-volumes.sh

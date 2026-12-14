@@ -24,6 +24,13 @@ bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
 
 Each lab also has its own `scripts/validate.sh` for local, single-lab checks. On Linux hosts run `bash Penetration-Testing-Labs/scripts/manage-lab.sh up <lab>` to start a containerised target via the shared, safety-checked manager.
 
+## Maintenance
+
+- `make clean` stops all labs and removes volumes.
+- `make backup` / `make restore` save and restore Docker volumes.
+- `make smoke` runs a smoke test on a small lab.
+- Resource guidance: [profiles/README.md](profiles/README.md).
+
 ## Lab Status
 
 | Collection | Labs | Heavy Resources | Needs VM |
