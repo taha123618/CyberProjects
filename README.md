@@ -6,6 +6,10 @@ This repository provides isolated, reproducible defensive and offensive security
 
 See [docs/getting-started.md](docs/getting-started.md) for a short first-run guide.
 
+## Demo
+
+See `docs/demo.md` for a sample first lab run.
+
 ## Lab Collections
 
 | Collection | Purpose | Start Here |
