@@ -50,6 +50,26 @@ run_check "Pentest: DFIR timeline reconstruction unit tests" \
 run_check "Pentest: Wireless 802.11 offline posture auditor tests" \
   python3 -m unittest discover -s Penetration-Testing-Labs/wireless-security/scripts -p 'test_*.py'
 
+run_check "Pentest: Active Directory zero-VM Kerberos/ACL graph analyzer tests" \
+  python3 -m unittest discover -s Penetration-Testing-Labs/active-directory/scripts -p 'test_*.py'
+
+run_check "Pentest: CVSS v3.1 calculator & report builder unit tests" \
+  python3 -m unittest discover -s Penetration-Testing-Labs/vulnerability-reporting/scripts -p 'test_*.py'
+
+run_check "Purple-Team: Cowrie->MISP & API->ECS bridge pipeline tests" \
+  python3 -m unittest discover -s scripts/purple-team -p 'test_*.py'
+
+run_check "NSM: Deterministic libpcap v2.4 training PCAP generator tests" \
+  python3 -m unittest discover -s scripts -p 'test_generate_sample_pcap.py'
+
+run_check "SOC: MITRE ATT&CK Navigator layer & coverage matrix integrity" \
+  python3 -c '
+import json, pathlib
+layer = json.loads(pathlib.Path("docs/mitre-attack-layer.json").read_text(encoding="utf-8"))
+assert layer["domain"] == "enterprise-attack" and len(layer["techniques"]) >= 15
+assert pathlib.Path("docs/mitre-coverage.md").is_file()
+'
+
 run_check "Pentest: Cloud IaC insecure vs hardened Terraform/K8s baselines" \
   python3 -c '
 import pathlib

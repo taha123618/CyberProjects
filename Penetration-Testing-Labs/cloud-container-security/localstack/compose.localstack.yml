@@ -1,0 +1,28 @@
+name: pentest-cloud-localstack
+
+services:
+  localstack:
+    image: localstack/localstack:4.2.0
+    container_name: pentest-cloud-localstack
+    environment:
+      - SERVICES=s3,iam,sts
+      - DEFAULT_REGION=us-east-1
+      - EAGER_SERVICE_LOADING=1
+    ports:
+      - "127.0.0.1:14566:4566"
+    networks:
+      - localstack-lab
+      - localstack-edge
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: "no"
+
+networks:
+  localstack-lab:
+    internal: true
+  localstack-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

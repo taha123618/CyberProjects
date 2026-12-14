@@ -4,7 +4,7 @@ A lightweight, containerized **Detection Engineering & Threat Hunting** lab unde
 
 ## Objectives & Use Cases
 
-- Author portable Sigma YAML rules (`rules/sigma/`) mapped to MITRE ATT&CK (`T1059.001`, `T1059.004`) and test them against ECS/Sysmon JSON telemetry (`scripts/run-hunt.py`).
+- Author portable Sigma YAML rules (`rules/sigma/`) mapped across the MITRE ATT&CK Kill Chain (`T1059.001`, `T1059.004`, `T1070.004`, `T1562.001`, `T1021.004`, `T1048`) and test them against ECS/Sysmon JSON telemetry (`scripts/run-hunt.py`).
 - Author YARA binary/text detection rules (`rules/yara/lab_threats.yar`) and run scans inside an isolated, read-only, non-root (`UID 10001`) container.
 - Bridge detection engineering across [elastic-security-lab](../elastic-security-lab/README.md), [Wazuh-labs](../Wazuh-labs/README.md), and [velociraptor-lab](../velociraptor-lab/README.md).
 
@@ -44,7 +44,7 @@ bash scripts/up.sh
    ```sh
    python3 scripts/run-hunt.py
    ```
-   Expected result: 2 high/critical hits (`Lab Suspicious Encoded PowerShell Command` and `Lab Linux Reverse Shell via Bash or Python`) and 0 hits on benign `ls -la /tmp`.
+   Expected result: 5 high/critical/medium hits across Execution, Defense Evasion, Lateral Movement, and Exfiltration, and 0 hits on benign `ls -la /tmp`.
 2. **YARA Artifact Scan (inside hardened container)**:
    ```sh
    docker exec sigma-yara-hunter yara -r /lab/rules/yara/lab_threats.yar /lab/samples/generated

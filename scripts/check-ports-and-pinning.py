@@ -20,7 +20,7 @@ ALLOWED_SHARED_PORTS = {
 
 def check_no_latest() -> list[str]:
     errors: list[str] = []
-    for pat in ("*docker-compose*.yml", "Dockerfile"):
+    for pat in ("*docker-compose*.yml", "compose*.yml", "Dockerfile"):
         for path in sorted(ROOT.rglob(pat)):
             if any(part in path.parts for part in ("vendor", ".venv", ".git")):
                 continue
@@ -37,15 +37,16 @@ def check_port_collisions() -> list[str]:
     port_owners: dict[tuple[str, str], set[str]] = collections.defaultdict(set)
     port_re = re.compile(r'127\.0\.0\.1:(?:\$\{[A-Za-z0-9_]+:-(\d+)\}|(\d+)):\d+(?:/(tcp|udp))?')
 
-    for cf in sorted(ROOT.rglob("*docker-compose*.yml")):
-        if any(part in cf.parts for part in ("vendor", ".venv", ".git")):
-            continue
-        rel = str(cf.relative_to(ROOT))
-        txt = cf.read_text(encoding="utf-8", errors="ignore")
-        for m in port_re.finditer(txt):
-            host_port = m.group(1) or m.group(2)
-            proto = m.group(3) or "tcp"
-            port_owners[(host_port, proto)].add(rel)
+    for pat in ("*docker-compose*.yml", "compose*.yml"):
+        for cf in sorted(ROOT.rglob(pat)):
+            if any(part in cf.parts for part in ("vendor", ".venv", ".git")):
+                continue
+            rel = str(cf.relative_to(ROOT))
+            txt = cf.read_text(encoding="utf-8", errors="ignore")
+            for m in port_re.finditer(txt):
+                host_port = m.group(1) or m.group(2)
+                proto = m.group(3) or "tcp"
+                port_owners[(host_port, proto)].add(rel)
 
     errors: list[str] = []
     for key, owners in sorted(port_owners.items()):

@@ -1,0 +1,164 @@
+{
+  "name": "CyberProjects SOC-Labs Detection Coverage",
+  "versions": {
+    "attack": "16",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Auto-generated MITRE ATT&CK coverage across Wazuh, Elastic Security, Sigma, YARA, MISP, and TheHive labs.",
+  "gradient": {
+    "colors": [
+      "#1e293b",
+      "#22c55e"
+    ],
+    "minValue": 0,
+    "maxValue": 100
+  },
+  "techniques": [
+    {
+      "techniqueID": "T1003",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/sigma-yara-hunting-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1003.001",
+      "score": 95,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/enterprise-soc-lab, SOC-Labs/soc-stack-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1003.008",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/enterprise-soc-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1021.004",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/sigma-yara-hunting-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1048",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/sigma-yara-hunting-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/elastic-security-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.003",
+      "score": 75,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/elastic-security-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 75,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/enterprise-soc-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/elastic-security-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 100,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/elastic-security-lab, SOC-Labs/enterprise-soc-lab, SOC-Labs/sigma-yara-hunting-lab, SOC-Labs/soc-stack-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.002",
+      "score": 75,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/enterprise-soc-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 95,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/enterprise-soc-lab, SOC-Labs/sigma-yara-hunting-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1070.004",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/sigma-yara-hunting-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1071",
+      "score": 100,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/enterprise-soc-lab, SOC-Labs/misp-lab, SOC-Labs/soc-stack-lab, SOC-Labs/thehive-cortex-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1110",
+      "score": 100,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/elastic-security-lab, SOC-Labs/enterprise-soc-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1190",
+      "score": 95,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/enterprise-soc-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1204",
+      "score": 100,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/enterprise-soc-lab, SOC-Labs/soc-stack-lab, SOC-Labs/thehive-cortex-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1218",
+      "score": 75,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/enterprise-soc-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1505.003",
+      "score": 75,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/sigma-yara-hunting-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1543.001",
+      "score": 95,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/enterprise-soc-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 75,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/enterprise-soc-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1548.003",
+      "score": 75,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/enterprise-soc-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1562.001",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/sigma-yara-hunting-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1595.002",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/intermediate-lab",
+      "enabled": true
+    }
+  ]
+}

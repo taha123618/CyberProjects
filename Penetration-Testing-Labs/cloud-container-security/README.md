@@ -69,6 +69,16 @@ trivy image --severity HIGH,CRITICAL nginxinc/nginx-unprivileged:1.27-alpine
 - `insecure/` contains [insecure_aws.tf](insecure/insecure_aws.tf) (public S3 block disabled, `0.0.0.0/0` SSH security group, wildcard IAM policy) and [insecure-pod.yaml](insecure/insecure-pod.yaml) (`privileged: true`, `hostNetwork: true`, `runAsUser: 0`).
 - `hardened/` contains [hardened_aws.tf](hardened/hardened_aws.tf) (KMS-encrypted versioned private S3, `/32` SSH CIDR, least-privilege IAM) and [hardened-pod.yaml](hardened/hardened-pod.yaml) (non-root `10001`, `seccompProfile: RuntimeDefault`, `readOnlyRootFilesystem: true`, `drop: ["ALL"]`) — automatically verified by Trivy in CI.
 
+## Optional Offline AWS API Emulation (LocalStack)
+
+To practice live `aws` CLI S3/IAM/STS enumeration locally without an AWS account (no `docker.sock` mounted, loopback-only `127.0.0.1:14566`):
+
+```sh
+docker compose -f localstack/compose.localstack.yml up -d
+LAB_CLOUD_AUTHORIZED=I_OWN_THIS_LAB bash scripts/seed-localstack.sh
+docker compose -f localstack/compose.localstack.yml down -v --remove-orphans
+```
+
 ## Remediation
 Use pinned, minimal images; run as non-root; make rootfs read-only; drop capabilities; avoid Docker socket mounts; restrict Kubernetes RBAC; separate workloads; and enable workload/runtime logging. The local nginx fixture uses the unprivileged image variant, read-only root filesystem, no added capabilities, and an internal network.
 

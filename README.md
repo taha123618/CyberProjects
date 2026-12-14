@@ -1,6 +1,9 @@
 # Cybersecurity Home Lab and Practical Security Engineering Platform
 
-This repository provides isolated, reproducible defensive and offensive security labs for authorized training.
+[![Security Validation](https://github.com/taha123618/CyberProjects/actions/workflows/soc-labs-ci.yml/badge.svg)](https://github.com/taha123618/CyberProjects/actions/workflows/soc-labs-ci.yml)
+[![Weekly Lab Smoke Tests](https://github.com/taha123618/CyberProjects/actions/workflows/runtime-smoke.yml/badge.svg)](https://github.com/taha123618/CyberProjects/actions/workflows/runtime-smoke.yml)
+
+This repository provides isolated, reproducible defensive and offensive security labs for authorized training. Open directly in VS Code Dev Containers or GitHub Codespaces using [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) for a pre-configured CLI toolchain (`python3`, `shellcheck`, `yara`, `nmap`, `openssl`, Docker).
 
 ## Getting Started
 
@@ -33,7 +36,10 @@ Each SOC lab also has its own `scripts/validate.sh` for local, single-lab checks
 - `make validate` runs image-pinning/port-collision checks plus both collection validators.
 - `make list` / `make up LAB=<name>` / `make down LAB=<name>` / `make status` manage any lab via [scripts/lab.sh](scripts/lab.sh).
 - `make check-ports` verifies zero `:latest` image tags and zero loopback port collisions against [docs/ports.md](docs/ports.md).
-- `make grade` runs the offline self-grading scorecard ([scripts/grade.sh](scripts/grade.sh)) across SOC and Pentest unit tests, Sigma hunting, wireless auditing, and cloud IaC baselines.
+- `make grade` runs the offline 11-check self-grading scorecard ([scripts/grade.sh](scripts/grade.sh)) across SOC and Pentest unit tests, Sigma hunting, Purple-Team bridges, CVSS reporting, wireless auditing, MITRE coverage, and cloud IaC baselines.
+- `make preflight` checks host RAM, disk, Docker daemon, and loopback port availability ([scripts/preflight.sh](scripts/preflight.sh)).
+- `make mitre` regenerates the MITRE ATT&CK Navigator layer ([docs/mitre-attack-layer.json](docs/mitre-attack-layer.json)) and matrix ([docs/mitre-coverage.md](docs/mitre-coverage.md)).
+- Governance & guides: [SECURITY.md](SECURITY.md) · [docs/threat-model.md](docs/threat-model.md) · [docs/capstone-walkthrough.md](docs/capstone-walkthrough.md) · [docs/purple-team-tracks.md](docs/purple-team-tracks.md) · [docs/mitre-coverage.md](docs/mitre-coverage.md) · [docs/ports.md](docs/ports.md) · [profiles/README.md](profiles/README.md).
 - `make clean` stops all labs and removes volumes.
 - `make backup` / `make restore` save and restore Docker volumes.
 - `make smoke` runs a smoke test on a small lab.

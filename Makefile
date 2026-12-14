@@ -1,6 +1,6 @@
 # Cybersecurity Home Lab and Practical Security Engineering Platform
 
-.PHONY: help validate validate-soc validate-pentest check-ports grade list up down status clean smoke backup restore lab-of-the-day export-results prefetch
+.PHONY: help validate validate-soc validate-pentest check-ports grade preflight mitre pcap list up down status clean smoke backup restore lab-of-the-day export-results prefetch
 
 help:
 	@echo "Targets:"
@@ -9,6 +9,9 @@ help:
 	@echo "  validate-pentest Run penetration testing lab validators (11 domains)"
 	@echo "  check-ports      Verify zero :latest image tags and zero loopback port collisions"
 	@echo "  grade            Run offline self-grading scorecard across SOC and Pentest labs"
+	@echo "  preflight        Check host RAM, disk, Docker daemon, and loopback port availability"
+	@echo "  mitre            Regenerate docs/mitre-attack-layer.json and docs/mitre-coverage.md"
+	@echo "  pcap             Generate synthetic training PCAP for Suricata, Zeek, Wireshark & SO"
 	@echo "  list             List all 28 labs across SOC-Labs and Penetration-Testing-Labs"
 	@echo "  up LAB=<name>    Validate and start any SOC or Pentest Docker lab"
 	@echo "  down LAB=<name>  Stop a lab (pass CLEAN=--clean for SOC volume cleanup)"
@@ -28,6 +31,15 @@ check-ports:
 
 grade:
 	bash scripts/grade.sh
+
+preflight:
+	bash scripts/preflight.sh
+
+mitre:
+	python3 scripts/generate-mitre-matrix.py
+
+pcap:
+	python3 scripts/generate-sample-pcap.py
 
 validate-soc:
 	bash SOC-Labs/scripts/validate-all.sh

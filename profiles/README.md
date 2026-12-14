@@ -1,9 +1,13 @@
 # Resource Profiles
 
-Use these profiles as a guide when running labs on limited hardware.
+Run `make preflight` (`bash scripts/preflight.sh`) first to inspect your host CPU, RAM, free disk, Docker daemon status, and loopback port availability.
 
-- `small`: 4 GB RAM, 2 CPU cores. Run only beginner and standalone single-tool labs.
-- `medium`: 8 GB RAM, 4 CPU cores. Run intermediate labs and one standalone lab at a time.
-- `large`: 16 GB+ RAM, 6+ CPU cores. Run full stacks and multiple labs.
+| Profile | Host Hardware | Recommended Labs |
+|---|---|---|
+| **Small** | `4 GB RAM`, `2 CPU`, `15 GB disk` | `suricata-lab`, `zeek-lab`, `honeypot-lab`, `sigma-yara-hunting-lab`, `memory-forensics-lab`, `timeline-forensics-lab`, `velociraptor-lab`, plus all 9 lightweight Docker `Penetration-Testing-Labs` and offline `wireless-security` |
+| **Medium** | `8 GB RAM`, `4 CPU`, `40 GB disk` | Everything in Small plus `Wazuh-labs/{beginner,intermediate,advanced}-lab`, `enterprise-soc-lab`, `elastic-security-lab`, `thehive-cortex-lab`, `misp-lab`, and `ossim-lab` VM (one stack at a time) |
+| **Large** | `16–32 GB RAM`, `6–8 CPU`, `100 GB+ disk` | Everything in Medium plus `soc-stack-lab` (all 6 tools together), `security-onion-lab` VM, `active-directory` Vagrant Windows range, and multi-lab Purple-Team tracks |
 
-Apply limits with Docker Compose resource constraints or your host settings.
+## Reusable Compose Resource Limit Templates
+
+See [small-limits.yml](small-limits.yml) and [medium-limits.yml](medium-limits.yml) for copyable `mem_limit`, `cpus`, and `pids_limit` patterns you can merge into local `docker-compose.override.yml` files to prevent out-of-memory kills on constrained laptops.

@@ -41,6 +41,7 @@ Run only one Wazuh-based stack at a time (`bash scripts/down.sh --clean` before 
 |---|---|---|---|
 | `3000` | TCP | `Penetration-Testing-Labs/web-app-security` | OWASP Juice Shop |
 | `5001` | TCP | `Penetration-Testing-Labs/web-app-security` | Synthetic SQLi Flask target |
+| `14566` | TCP | `Penetration-Testing-Labs/cloud-container-security` | Opt-in LocalStack AWS emulator (`localstack/compose.localstack.yml`) |
 | `15353` | TCP/UDP | `Penetration-Testing-Labs/reconnaissance-osint` | CoreDNS (`lab.test`) |
 | `18080` | TCP | `Penetration-Testing-Labs/reconnaissance-osint` | Recon Nginx target |
 | `18090` | TCP | `Penetration-Testing-Labs/api-microservices-security` | REST & GraphQL Flask fixture |

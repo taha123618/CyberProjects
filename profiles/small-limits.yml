@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# Reference Compose resource-limit anchor for 4 GB RAM hosts (Small profile).
+# Copy the x-small-limits anchor into a lab's local docker-compose.override.yml if needed.
+x-small-limits: &small-limits
+  mem_limit: 512m
+  cpus: "1.0"
+  pids_limit: 256
+
+services: {}

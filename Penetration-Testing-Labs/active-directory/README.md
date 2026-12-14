@@ -21,9 +21,20 @@ flowchart LR
 
 ## Configuration
 
+- [scripts/analyze_ad_graph.py](scripts/analyze_ad_graph.py) + [samples/lab-ad-snapshot.json](samples/lab-ad-snapshot.json) — zero-VM BloodHound-style ACL, AS-REP Roasting, Kerberoasting, and Unconstrained Delegation analyzer (runs natively on macOS Apple Silicon / Linux / Windows).
 - [Vagrantfile](Vagrantfile) — defines `dc01` (`192.168.56.10`) and `ws01` (`192.168.56.20`) on an isolated VirtualBox host-only subnet.
 - [scripts/setup-domain.ps1](scripts/setup-domain.ps1) — promotes `dc01` to the synthetic `lab.invalid` Active Directory forest using `LAB_DOMAIN_ADMIN_PASSWORD`.
 - [scripts/join-domain.ps1](scripts/join-domain.ps1) — points `ws01` DNS to `dc01` and joins `lab.invalid`.
+
+## Zero-VM Option (macOS Apple Silicon / Low-RAM Hosts)
+
+Run the offline Active Directory attack-path and Kerberos posture analyzer without provisioning Windows VMs:
+
+```sh
+cd Penetration-Testing-Labs/active-directory
+python3 scripts/analyze_ad_graph.py samples/lab-ad-snapshot.json
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
+```
 
 ## Exercises
 1. Enumerate users, groups, computers, trusts, GPOs, and delegation relationships.

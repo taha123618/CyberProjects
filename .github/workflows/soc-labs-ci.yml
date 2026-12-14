@@ -9,7 +9,9 @@ on:
       - "scripts/**"
       - "docs/**"
       - "dashboard/**"
+      - "profiles/**"
       - "README.md"
+      - "SECURITY.md"
       - "Makefile"
       - ".github/workflows/soc-labs-ci.yml"
   pull_request:
@@ -19,7 +21,9 @@ on:
       - "scripts/**"
       - "docs/**"
       - "dashboard/**"
+      - "profiles/**"
       - "README.md"
+      - "SECURITY.md"
       - "Makefile"
       - ".github/workflows/soc-labs-ci.yml"
 
@@ -51,7 +55,102 @@ jobs:
       - name: Validate penetration testing labs
         run: bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
 
-  iac-security-scan:
+      - name: Run offline self-grader scorecard
+        run: bash scripts/grade.sh
+
+  detection-engine-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Compile YARA detection rules
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends yara
+          yara -r SOC-Labs/sigma-yara-hunting-lab/rules/yara/lab_threats.yar SOC-Labs/sigma-yara-hunting-lab/samples/sample-events.jsonl || true
+          yarac SOC-Labs/sigma-yara-hunting-lab/rules/yara/lab_threats.yar /tmp/lab_threats.yarc
+          rm -f /tmp/lab_threats.yarc
+
+      - name: Validate Wazuh XML rules with wazuh-analysisd -t (v4.14.7)
+        run: |
+          set -euo pipefail
+          for spec in \
+            "SOC-Labs/Wazuh-labs/intermediate-lab/wazuh/rules/intermediate_rules.xml:SOC-Labs/Wazuh-labs/intermediate-lab/wazuh/lists" \
+            "SOC-Labs/Wazuh-labs/advanced-lab/wazuh/rules/advanced_rules.xml:SOC-Labs/Wazuh-labs/advanced-lab/wazuh/lists" \
+            "SOC-Labs/enterprise-soc-lab/wazuh/rules/enterprise_rules.xml:SOC-Labs/enterprise-soc-lab/wazuh/lists" \
+            "SOC-Labs/soc-stack-lab/wazuh/rules/local_rules.xml:"; do
+            rule_file="${spec%%:*}"
+            lists_dir="${spec#*:}"
+            echo "=== wazuh-analysisd -t $rule_file ==="
+            mounts=(-v "${GITHUB_WORKSPACE}/${rule_file}:/var/ossec/etc/rules/lab_check.xml:ro")
+            if [[ -n "$lists_dir" && -d "$lists_dir" ]]; then
+              for lf in "$lists_dir"/*; do
+                [[ -f "$lf" ]] || continue
+                mounts+=(-v "${GITHUB_WORKSPACE}/${lf}:/var/ossec/etc/lists/$(basename "$lf"):ro")
+              done
+            fi
+            docker run --rm --entrypoint /bin/bash "${mounts[@]}" wazuh/wazuh-manager:4.14.7 -c '/var/ossec/bin/wazuh-analysisd -t'
+          done
+
+      - name: Replay synthetic PCAP through Suricata & Zeek and assert expected alerts
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ci-pcap /tmp/ci-suri /tmp/ci-zeek
+          chmod 777 /tmp/ci-suri /tmp/ci-zeek
+          python3 scripts/generate-sample-pcap.py --output /tmp/ci-pcap/synthetic-training.pcap
+
+          docker run --rm \
+            -v /tmp/ci-pcap:/pcaps:ro \
+            -v "${GITHUB_WORKSPACE}/SOC-Labs/suricata-lab/config/suricata.yaml:/etc/suricata/suricata.yaml:ro" \
+            -v "${GITHUB_WORKSPACE}/SOC-Labs/suricata-lab/config/threshold.config:/etc/suricata/threshold.config:ro" \
+            -v "${GITHUB_WORKSPACE}/SOC-Labs/suricata-lab/rules/local.rules:/var/lib/suricata/rules/local.rules:ro" \
+            -v /tmp/ci-suri:/var/log/suricata \
+            jasonish/suricata:8.0.1 \
+            -k none -r /pcaps/synthetic-training.pcap -c /etc/suricata/suricata.yaml -S /var/lib/suricata/rules/local.rules -l /var/log/suricata
+
+          python3 - <<'PY'
+          import json, pathlib, sys
+          eve = pathlib.Path("/tmp/ci-suri/eve.json")
+          sids = set()
+          for line in eve.read_text(encoding="utf-8", errors="ignore").splitlines():
+              obj = json.loads(line)
+              if obj.get("event_type") == "alert":
+                  sids.add(obj["alert"]["signature_id"])
+          expected = {2000101, 2000102, 2000103, 2000105}
+          missing = expected - sids
+          if missing:
+              print(f"FAIL Suricata missed expected SIDs: {sorted(missing)} (saw {sorted(sids)})", file=sys.stderr)
+              sys.exit(1)
+          print(f"PASS Suricata PCAP replay fired SIDs: {sorted(sids)}")
+          PY
+
+          docker run --rm \
+            -w /logs \
+            -v /tmp/ci-pcap:/pcaps:ro \
+            -v "${GITHUB_WORKSPACE}/SOC-Labs/zeek-lab/zeek-scripts/lab-detections.zeek:/opt/zeek-lab/lab-detections.zeek:ro" \
+            -v /tmp/ci-zeek:/logs \
+            zeek/zeek:7.0.4 \
+            zeek -C -r /pcaps/synthetic-training.pcap LogAscii::use_json=T /opt/zeek-lab/lab-detections.zeek
+
+          python3 - <<'PY'
+          import json, pathlib, sys
+          notice = pathlib.Path("/tmp/ci-zeek/notice.log")
+          notes = set()
+          for line in notice.read_text(encoding="utf-8", errors="ignore").splitlines():
+              if line.strip() and not line.startswith("#"):
+                  notes.add(json.loads(line).get("note"))
+          expected = {
+              "LabDetections::Possible_HTTP_Beacon_URI",
+              "LabDetections::Long_DNS_Tunnel_Query",
+          }
+          missing = expected - notes
+          if missing:
+              print(f"FAIL Zeek missed expected notices: {sorted(missing)} (saw {sorted(notes)})", file=sys.stderr)
+              sys.exit(1)
+          print(f"PASS Zeek PCAP replay fired notices: {sorted(notes)}")
+          PY
+
+  iac-and-static-lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -64,6 +163,21 @@ jobs:
             --severity HIGH,CRITICAL \
             --exit-code 1 \
             /repo/Penetration-Testing-Labs/cloud-container-security/hardened
+
+      - name: ShellCheck lint (advisory)
+        continue-on-error: true
+        run: |
+          find scripts SOC-Labs Penetration-Testing-Labs -path '*/vendor' -prune -o -path '*/.venv' -prune -o -type f -name '*.sh' -print0 \
+            | xargs -0 shellcheck -S warning
+
+      - name: Hadolint Dockerfile lint (advisory)
+        continue-on-error: true
+        run: |
+          find SOC-Labs Penetration-Testing-Labs -path '*/vendor' -prune -o -type f -name 'Dockerfile' -print0 \
+            | while IFS= read -r -d '' df; do
+                echo "=== hadolint $df ==="
+                docker run --rm -i hadolint/hadolint:v2.12.0-alpine < "$df"
+              done
 
   lint-docs:
     runs-on: ubuntu-latest

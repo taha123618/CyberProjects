@@ -78,7 +78,38 @@
     border-radius: 10px;
     padding: 0.9rem 1rem;
   }
+  .card.done { border-color: var(--soc); }
   .card.hidden { display: none; }
+  .progress-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--chip);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0.4rem 0 0.6rem;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--soc);
+    transition: width 0.2s ease;
+  }
+  .progress-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .done-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.55rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
   .card h3 { margin: 0 0 0.35rem; font-size: 1rem; }
   .card p { margin: 0; font-size: 0.9rem; }
   .meta { margin-top: 0.5rem; font-size: 0.78rem; color: var(--muted); }
@@ -110,8 +141,12 @@
     <p>
       <a href="../README.md">Root README</a> ·
       <a href="../docs/getting-started.md">Getting Started</a> ·
+      <a href="../docs/capstone-walkthrough.md">90-Min Capstone</a> ·
       <a href="../docs/purple-team-tracks.md">Purple-Team Tracks</a> ·
+      <a href="../docs/mitre-coverage.md">MITRE ATT&amp;CK Matrix</a> ·
+      <a href="../docs/threat-model.md">Threat Model</a> ·
       <a href="../docs/ports.md">Port Registry</a> ·
+      <a href="../SECURITY.md">Security Policy</a> ·
       <a href="../docs/demo.md">Demo Walkthrough</a> ·
       <a href="../docs/glossary.md">Glossary</a> ·
       <a href="../profiles/README.md">Resource Profiles</a> ·
@@ -132,6 +167,16 @@
     <button class="chip" data-filter="role-detect">Track: Detection Eng</button>
     <button class="chip" data-filter="role-pentest">Track: Pentester</button>
     <button class="chip" data-filter="role-dfir">Track: DFIR</button>
+  </div>
+  <div class="progress-wrap" aria-label="Lab completion tracker">
+    <div id="progress-label">Completed: 0 / 29 (0%)</div>
+    <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+    <div class="progress-actions">
+      <button class="chip" id="btn-export" type="button">Export Progress JSON</button>
+      <button class="chip" id="btn-import" type="button">Import Progress JSON</button>
+      <button class="chip" id="btn-reset" type="button">Reset Progress</button>
+      <input id="import-file" type="file" accept="application/json" style="display:none">
+    </div>
   </div>
   <p id="count"></p>
 
@@ -195,14 +240,96 @@
   }
 
   chips.forEach(function (chip) {
+    if (!chip.hasAttribute("data-filter")) return;
     chip.addEventListener("click", function () {
-      chips.forEach(function (c) { c.classList.remove("active"); });
+      chips.forEach(function (c) { if (c.hasAttribute("data-filter")) c.classList.remove("active"); });
       chip.classList.add("active");
       activeFilter = chip.getAttribute("data-filter");
       apply();
     });
   });
   search.addEventListener("input", apply);
+
+  // Client-side localStorage progress tracker (no backend required)
+  var STORAGE_KEY = "cyberprojects_lab_progress_v1";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch (e) { state = {}; }
+  var progressLabel = document.getElementById("progress-label");
+  var progressFill = document.getElementById("progress-fill");
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function updateProgress() {
+    var doneCount = 0;
+    cards.forEach(function (card) {
+      var id = card.getAttribute("data-lab-id");
+      var checked = !!state[id];
+      card.classList.toggle("done", checked);
+      var cb = card.querySelector("input[type=checkbox]");
+      if (cb) cb.checked = checked;
+      if (checked) doneCount++;
+    });
+    var pct = Math.round((doneCount / cards.length) * 100);
+    progressLabel.textContent = "Completed: " + doneCount + " / " + cards.length + " (" + pct + "%)";
+    progressFill.style.width = pct + "%";
+  }
+
+  cards.forEach(function (card) {
+    var link = card.querySelector("h3 a");
+    var id = link ? link.getAttribute("href") : card.textContent.slice(0, 40);
+    card.setAttribute("data-lab-id", id);
+    var label = document.createElement("label");
+    label.className = "done-toggle";
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!state[id];
+    cb.addEventListener("change", function () {
+      state[id] = cb.checked;
+      saveState();
+      updateProgress();
+    });
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode("Completed"));
+    card.appendChild(label);
+  });
+
+  document.getElementById("btn-export").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "cyberprojects-progress.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  var importInput = document.getElementById("import-file");
+  document.getElementById("btn-import").addEventListener("click", function () { importInput.click(); });
+  importInput.addEventListener("change", function () {
+    var file = importInput.files && importInput.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result || "{}"));
+        if (parsed && typeof parsed === "object") {
+          state = parsed;
+          saveState();
+          updateProgress();
+        }
+      } catch (e) {}
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", function () {
+    state = {};
+    saveState();
+    updateProgress();
+  });
+
+  updateProgress();
   apply();
 })();
 </script>
