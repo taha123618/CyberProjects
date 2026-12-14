@@ -31,6 +31,24 @@ Use `bash Penetration-Testing-Labs/scripts/manage-lab.sh report vulnerability-re
 | DFIR | [Digital Forensics and Incident Response](digital-forensics-incident-response/README.md) | Velociraptor, Volatility concepts, timeline tools | Docker/VM |
 | Reporting | [Vulnerability Assessment and Reporting](vulnerability-reporting/README.md) | CVSS, Nuclei, report templates | Any |
 
+## Shared Toolkit
+
+The [toolkit](toolkit/README.md) image pins Nmap, Nuclei, Gobuster, FFuf, Nikto, SQLMap, and supporting tools. It builds for `linux/amd64` and `linux/arm64`, and every download is checked against a SHA-256 hash. Run `make prefetch` from the repository root to pull base images before working offline.
+
+## Repository Tools
+
+From the repository root:
+
+```sh
+make validate        # run both collection validators
+make lab-of-the-day  # print a random lab and how to start it
+make export-results  # collect evidence folders into one archive
+make smoke           # start one lab and check container health
+make clean           # stop labs and remove volumes
+```
+
+Every lab README has a troubleshooting checklist. See [../docs/glossary.md](../docs/glossary.md) for key terms and [../CONTRIBUTING.md](../CONTRIBUTING.md) to add a lab.
+
 ## Common Workflow
 
 1. **Scope**: Document the target, in-scope hosts, time window, and prohibited actions.

@@ -8,7 +8,7 @@ See [docs/getting-started.md](docs/getting-started.md) for a short first-run gui
 
 ## Demo
 
-See `docs/demo.md` for a sample first lab run. See `docs/glossary.md` for key terms. See `CONTRIBUTING.md` to add or change a lab.
+See [docs/demo.md](docs/demo.md) for a sample first lab run. See [docs/glossary.md](docs/glossary.md) for key terms. See [CONTRIBUTING.md](CONTRIBUTING.md) to add or change a lab. See [CHANGELOG.md](CHANGELOG.md) for recent changes. The static dashboard at [dashboard/index.html](dashboard/index.html) links the main guides.
 
 ## Lab Collections
 
@@ -30,10 +30,16 @@ Each lab also has its own `scripts/validate.sh` for local, single-lab checks. On
 
 ## Maintenance
 
+- `make validate` runs both collection validators.
 - `make clean` stops all labs and removes volumes.
 - `make backup` / `make restore` save and restore Docker volumes.
 - `make smoke` runs a smoke test on a small lab.
+- `make lab-of-the-day` prints a random lab and how to start it.
+- `make export-results` collects evidence folders into `lab-results.tar.gz`.
+- `make prefetch` pulls base images for offline use.
 - Resource guidance: [profiles/README.md](profiles/README.md).
+
+Dependabot checks the toolkit image and GitHub Actions every week: [.github/dependabot.yml](.github/dependabot.yml). The shared toolkit builds for both `linux/amd64` and `linux/arm64` ([toolkit README](Penetration-Testing-Labs/toolkit/README.md)).
 
 ## Lab Status
 
@@ -54,6 +60,15 @@ Each lab also has its own `scripts/validate.sh` for local, single-lab checks. On
 
 ```text
 CyberProjects/
+├── README.md
+├── CONTRIBUTING.md
+├── CHANGELOG.md
+├── Makefile
+├── dashboard/                      # static index page
+├── docs/                           # getting-started, demo, glossary
+├── profiles/                       # resource profiles
+├── scripts/                        # clean, backup, restore, smoke, picker, export
+├── .github/                        # CI workflow and dependabot
 ├── SOC-Labs/
 │   ├── Wazuh-labs/
 │   ├── elastic-security-lab/

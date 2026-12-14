@@ -161,6 +161,22 @@ SOC-Labs/
 └── scripts/                          # validate-all.sh (runs all 17 lab validators)
 ```
 
+## Repository Tools
+
+From the repository root:
+
+```sh
+make validate        # run SOC and pentest validators
+make lab-of-the-day  # print a random lab and how to start it
+make export-results  # collect evidence folders into one archive
+make prefetch        # pull base images for offline use
+make clean           # stop labs and remove volumes
+make backup          # save Docker volumes
+make restore         # restore Docker volumes
+```
+
+Every lab README has a troubleshooting checklist. See [../docs/glossary.md](../docs/glossary.md) for key terms.
+
 ## Validation & Safety Notes
 
 - **Static & Compose validation**: Run `bash scripts/validate.sh` inside any lab directory to verify shell syntax, YAML/Compose configs (including container security posture checks via PyYAML or Ruby fallback), XML rules/templates, Python scripts/unit tests, CDB lists, `.env` permissions/keys, and documentation links without starting containers.

@@ -13,6 +13,15 @@ docker build -t pentest-toolkit:local .
 
 Lab Compose files also declare a `build` context, so `docker compose up` builds the image automatically if it is missing. The build needs network access only at build time; every exercise itself targets local lab containers.
 
+To build for another CPU type:
+
+```sh
+docker buildx build --platform linux/amd64 -t pentest-toolkit:local .
+docker buildx build --platform linux/arm64 -t pentest-toolkit:local .
+```
+
+The Dockerfile picks the correct Nuclei and Gobuster files and checks the matching SHA-256 hash for each CPU type.
+
 The image runs as the unprivileged `lab` user with `HOME=/tmp`. Lab services mount a writable tmpfs at `/tmp` and a read-only root filesystem, so scanners that cache config or scraper data under `$HOME` (FFuf, Nuclei) work without weakening the container. Evidence is written through the dedicated `./evidence:/lab/evidence` mount.
 
 ## Reuse in a lab
