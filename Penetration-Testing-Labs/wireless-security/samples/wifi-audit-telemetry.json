@@ -1,0 +1,42 @@
+{
+  "authorized_ssids": ["CorpLab-Enterprise"],
+  "authorized_bssids": ["02:00:00:aa:bb:01"],
+  "access_points": [
+    {
+      "ssid": "CorpLab-Enterprise",
+      "bssid": "02:00:00:aa:bb:01",
+      "channel": 36,
+      "security": "WPA3-Enterprise",
+      "cipher": "GCMP-256",
+      "pmf": "required",
+      "wps_enabled": false
+    },
+    {
+      "ssid": "CorpLab-Enterprise",
+      "bssid": "02:00:00:de:ad:99",
+      "channel": 6,
+      "security": "WPA2-PSK",
+      "cipher": "CCMP",
+      "pmf": "disabled",
+      "wps_enabled": false
+    },
+    {
+      "ssid": "CorpLab-Guest-Legacy",
+      "bssid": "02:00:00:aa:bb:02",
+      "channel": 11,
+      "security": "WPA2-PSK",
+      "cipher": "TKIP",
+      "pmf": "disabled",
+      "wps_enabled": true
+    },
+    {
+      "ssid": "CorpLab-Printer-Setup",
+      "bssid": "02:00:00:aa:bb:03",
+      "channel": 1,
+      "security": "OPEN",
+      "cipher": "NONE",
+      "pmf": "disabled",
+      "wps_enabled": false
+    }
+  ]
+}

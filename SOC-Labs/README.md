@@ -19,7 +19,7 @@ Modular, Docker-based Security Operations Center (SOC) and Digital Forensics & I
 | Standalone | **[zeek-lab](zeek-lab/README.md)** | Protocol metadata and behavioral detection | Zeek 7 | `2 GB+` RAM | [zeek-lab/README.md](zeek-lab/README.md) |
 | Standalone | **[honeypot-lab](honeypot-lab/README.md)** | Cowrie SSH/Telnet honeypot capturing attacker sessions as JSON | Cowrie, Nginx stream proxy | `1–2 GB` RAM | [honeypot-lab/README.md](honeypot-lab/README.md) |
 | Standalone | **[memory-forensics-lab](memory-forensics-lab/README.md)** | Volatility 3 RAM-image triage: processes, network artifacts, injection detection | Volatility 3.28, Python 3.11 | `2–4 GB` RAM | [memory-forensics-lab/README.md](memory-forensics-lab/README.md) |
-| Standalone | **[timeline-forensics-lab](timeline-forensics-lab/README.md)** | Plaso super-timeline generation from disk images / artifacts | Plaso 20261027 | `2–4 GB` RAM | [timeline-forensics-lab/README.md](timeline-forensics-lab/README.md) |
+| Standalone | **[timeline-forensics-lab](timeline-forensics-lab/README.md)** | Plaso super-timeline generation from disk images / artifacts | Plaso `20240308` | `2–4 GB` RAM | [timeline-forensics-lab/README.md](timeline-forensics-lab/README.md) |
 | Standalone | **[ossim-lab](ossim-lab/README.md)** | OSSIM appliance SIEM, asset discovery, and vulnerability workflows | OSSIM VM, OpenVAS/GVM, Nmap | `8 GB+` RAM for VM | [ossim-lab/README.md](ossim-lab/README.md) |
 | Standalone | **[thehive-cortex-lab](thehive-cortex-lab/README.md)** | Alert and case management with observable analyzers | TheHive 5, Cortex 3 | `6–8 GB` RAM | [thehive-cortex-lab/README.md](thehive-cortex-lab/README.md) |
 | Standalone | **[misp-lab](misp-lab/README.md)** | Threat-intelligence IOC lifecycle and feed export | MISP, MariaDB, Redis | `4–6 GB` RAM | [misp-lab/README.md](misp-lab/README.md) |
@@ -166,7 +166,11 @@ SOC-Labs/
 From the repository root:
 
 ```sh
-make validate        # run SOC and pentest validators
+make validate        # run image-pinning, port-registry, SOC, and pentest validators
+make grade           # run offline 8-check self-grading scorecard
+make list            # list all 28 labs across both collections
+make up LAB=suricata-lab   # start any lab via unified scripts/lab.sh CLI
+make check-ports     # verify zero :latest tags and zero port collisions
 make lab-of-the-day  # print a random lab and how to start it
 make export-results  # collect evidence folders into one archive
 make prefetch        # pull base images for offline use
@@ -175,7 +179,7 @@ make backup          # save Docker volumes
 make restore         # restore Docker volumes
 ```
 
-Every lab README has a troubleshooting checklist. See [../docs/glossary.md](../docs/glossary.md) for key terms.
+Every lab README has a troubleshooting checklist. See [../docs/ports.md](../docs/ports.md) for the port registry, [../docs/purple-team-tracks.md](../docs/purple-team-tracks.md) for cross-collection attack-to-detect playbooks, and [../docs/glossary.md](../docs/glossary.md) for key terms.
 
 ## Validation & Safety Notes
 

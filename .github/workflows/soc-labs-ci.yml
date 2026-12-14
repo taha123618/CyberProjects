@@ -7,14 +7,20 @@ on:
       - "SOC-Labs/**"
       - "Penetration-Testing-Labs/**"
       - "scripts/**"
+      - "docs/**"
+      - "dashboard/**"
       - "README.md"
+      - "Makefile"
       - ".github/workflows/soc-labs-ci.yml"
   pull_request:
     paths:
       - "SOC-Labs/**"
       - "Penetration-Testing-Labs/**"
       - "scripts/**"
+      - "docs/**"
+      - "dashboard/**"
       - "README.md"
+      - "Makefile"
       - ".github/workflows/soc-labs-ci.yml"
 
 permissions:
@@ -31,16 +37,33 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install PyYAML
+      - name: Install PyYAML & test dependencies
         run: |
           python3 -m pip install --no-cache-dir "pyyaml==6.0.4"
           python3 -m pip install --no-cache-dir -r Penetration-Testing-Labs/api-microservices-security/requirements.txt
+
+      - name: Check image pinning and port registry uniqueness
+        run: python3 scripts/check-ports-and-pinning.py
 
       - name: Validate every SOC lab
         run: bash SOC-Labs/scripts/validate-all.sh
 
       - name: Validate penetration testing labs
         run: bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
+
+  iac-security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Trivy IaC check on hardened Kubernetes & Terraform baselines
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/repo:ro" \
+            ghcr.io/aquasecurity/trivy:0.58.2 config \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            /repo/Penetration-Testing-Labs/cloud-container-security/hardened
 
   lint-docs:
     runs-on: ubuntu-latest

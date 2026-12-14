@@ -2,7 +2,7 @@ name: timeline-forensics-lab
 
 services:
   plaso:
-    image: log2timeline/plaso:latest
+    image: log2timeline/plaso:20240308
     container_name: timeline-forensics-plaso
     restart: "no"
     networks:

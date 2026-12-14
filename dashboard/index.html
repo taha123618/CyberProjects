@@ -14,12 +14,13 @@
     --accent: #38bdf8;
     --soc: #22c55e;
     --pentest: #f59e0b;
+    --chip: #0b1220;
   }
   body {
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
-    max-width: 1100px;
+    max-width: 1120px;
     margin: 0 auto;
     padding: 2rem 1.25rem 3rem;
     line-height: 1.55;
@@ -33,7 +34,37 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 1rem 1.25rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .controls input {
+    flex: 1 1 240px;
+    background: var(--chip);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+  }
+  .chip {
+    background: var(--chip);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: rgba(56, 189, 248, 0.18);
+    color: var(--accent);
+    border-color: var(--accent);
   }
   .grid {
     display: grid;
@@ -47,8 +78,10 @@
     border-radius: 10px;
     padding: 0.9rem 1rem;
   }
+  .card.hidden { display: none; }
   .card h3 { margin: 0 0 0.35rem; font-size: 1rem; }
   .card p { margin: 0; font-size: 0.9rem; }
+  .meta { margin-top: 0.5rem; font-size: 0.78rem; color: var(--muted); }
   .tag {
     display: inline-block;
     font-size: 0.72rem;
@@ -56,11 +89,13 @@
     padding: 0.1rem 0.45rem;
     border-radius: 999px;
     margin-bottom: 0.4rem;
+    margin-right: 0.25rem;
   }
   .tag-soc { background: rgba(34, 197, 94, 0.15); color: var(--soc); }
   .tag-pt { background: rgba(245, 158, 11, 0.15); color: var(--pentest); }
+  .tag-tier { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
   code {
-    background: #0b1220;
+    background: var(--chip);
     border: 1px solid var(--border);
     padding: 0.15rem 0.35rem;
     border-radius: 4px;
@@ -75,50 +110,101 @@
     <p>
       <a href="../README.md">Root README</a> ·
       <a href="../docs/getting-started.md">Getting Started</a> ·
+      <a href="../docs/purple-team-tracks.md">Purple-Team Tracks</a> ·
+      <a href="../docs/ports.md">Port Registry</a> ·
       <a href="../docs/demo.md">Demo Walkthrough</a> ·
       <a href="../docs/glossary.md">Glossary</a> ·
       <a href="../profiles/README.md">Resource Profiles</a> ·
       <a href="../CONTRIBUTING.md">Contributing</a> ·
       <a href="../CHANGELOG.md">Changelog</a>
     </p>
-    <p>Quick CLI: <code>make validate</code> · <code>make lab-of-the-day</code> · <code>make smoke</code> · <code>make clean</code></p>
+    <p>Unified CLI: <code>make validate</code> · <code>make list</code> · <code>make up LAB=suricata-lab</code> · <code>make down LAB=suricata-lab</code> · <code>make check-ports</code></p>
   </div>
+
+  <div class="controls" aria-label="Lab filters">
+    <input id="search" type="search" placeholder="Search labs, tools, ports, or MITRE topics (e.g., wazuh, sqlmap, 18543, dfir)...">
+    <button class="chip active" data-filter="all">All (29)</button>
+    <button class="chip" data-filter="soc">SOC-Labs (17)</button>
+    <button class="chip" data-filter="pentest">Pentest-Labs (12)</button>
+    <button class="chip" data-filter="light">Lightweight &le; 4 GB</button>
+    <button class="chip" data-filter="heavy">Heavy / VM</button>
+    <button class="chip" data-filter="role-soc">Track: SOC Analyst</button>
+    <button class="chip" data-filter="role-detect">Track: Detection Eng</button>
+    <button class="chip" data-filter="role-pentest">Track: Pentester</button>
+    <button class="chip" data-filter="role-dfir">Track: DFIR</button>
+  </div>
+  <p id="count"></p>
 
   <h2>SOC-Labs (17 Defensive &amp; DFIR Labs) — <a href="../SOC-Labs/README.md">Full Index</a></h2>
   <div class="grid">
-    <div class="card"><span class="tag tag-soc">Wazuh SIEM</span><h3><a href="../SOC-Labs/Wazuh-labs/beginner-lab/README.md">Wazuh Beginner Lab</a></h3><p>SIEM fundamentals, FIM, SSH brute force, and NIDS on Ubuntu target.</p></div>
-    <div class="card"><span class="tag tag-soc">Wazuh SIEM</span><h3><a href="../SOC-Labs/Wazuh-labs/intermediate-lab/README.md">Wazuh Intermediate Lab</a></h3><p>Multi-endpoint correlation, CDB IP lists, Nginx probing, Windows &amp; macOS.</p></div>
-    <div class="card"><span class="tag tag-soc">Wazuh + SOAR</span><h3><a href="../SOC-Labs/Wazuh-labs/advanced-lab/README.md">Wazuh Advanced Lab</a></h3><p>Hash/IP IOCs, frequency rules, isolated SOAR webhook, active response.</p></div>
-    <div class="card"><span class="tag tag-soc">Enterprise</span><h3><a href="../SOC-Labs/enterprise-soc-lab/README.md">Enterprise SOC Lab</a></h3><p>Hardened Wazuh, internal mTLS SOAR, authd password, auditd, key-only SSH.</p></div>
-    <div class="card"><span class="tag tag-soc">Full Stack</span><h3><a href="../SOC-Labs/soc-stack-lab/README.md">Unified SOC Stack Lab</a></h3><p>Wazuh + Elastic + Suricata + TheHive + MISP + Velociraptor integrated stack.</p></div>
-    <div class="card"><span class="tag tag-soc">SIEM</span><h3><a href="../SOC-Labs/elastic-security-lab/README.md">Elastic Security Lab</a></h3><p>Elasticsearch, Kibana, Filebeat, ECS telemetry, and KQL detection rules.</p></div>
-    <div class="card"><span class="tag tag-soc">NIDS / NIPS</span><h3><a href="../SOC-Labs/suricata-lab/README.md">Suricata Lab</a></h3><p>Custom signatures, threshold tuning, EveBox triage, and IPS drop examples.</p></div>
-    <div class="card"><span class="tag tag-soc">NSM</span><h3><a href="../SOC-Labs/zeek-lab/README.md">Zeek Lab</a></h3><p>JSON protocol metadata extraction and custom behavioral Zeek notices.</p></div>
-    <div class="card"><span class="tag tag-soc">NSM (VM)</span><h3><a href="../SOC-Labs/security-onion-lab/README.md">Security Onion Lab</a></h3><p>Security Onion 2.4 VM blueprint + companion Docker PCAP replay lab.</p></div>
-    <div class="card"><span class="tag tag-soc">SIEM (VM)</span><h3><a href="../SOC-Labs/ossim-lab/README.md">OSSIM Lab</a></h3><p>AlienVault OSSIM VM guide, correlation directives, custom plugin &amp; syslog emitter.</p></div>
-    <div class="card"><span class="tag tag-soc">SIRP / SOAR</span><h3><a href="../SOC-Labs/thehive-cortex-lab/README.md">TheHive &amp; Cortex Lab</a></h3><p>Case orchestration, alert ingestion API, and Cortex observable analysis.</p></div>
-    <div class="card"><span class="tag tag-soc">CTI</span><h3><a href="../SOC-Labs/misp-lab/README.md">MISP Lab</a></h3><p>Threat intel IOC bundles, TLP/ATT&amp;CK tagging, and Wazuh/Suricata feed export.</p></div>
-    <div class="card"><span class="tag tag-soc">Endpoint DFIR</span><h3><a href="../SOC-Labs/velociraptor-lab/README.md">Velociraptor Lab</a></h3><p>Endpoint visibility, live triage, and custom VQL hunting artifacts.</p></div>
-    <div class="card"><span class="tag tag-soc">Hunting</span><h3><a href="../SOC-Labs/sigma-yara-hunting-lab/README.md">Sigma &amp; YARA Hunting Lab</a></h3><p>Portable Sigma SIEM rules and containerized YARA artifact scanning.</p></div>
-    <div class="card"><span class="tag tag-soc">Deception</span><h3><a href="../SOC-Labs/honeypot-lab/README.md">Cowrie Honeypot Lab</a></h3><p>Isolated SSH honeypot with loopback proxy for adversary TTP observation.</p></div>
-    <div class="card"><span class="tag tag-soc">Memory DFIR</span><h3><a href="../SOC-Labs/memory-forensics-lab/README.md">Memory Forensics Lab</a></h3><p>Containerized Volatility 3 workflow with SHA-256 verified memory dumps.</p></div>
-    <div class="card"><span class="tag tag-soc">Timeline DFIR</span><h3><a href="../SOC-Labs/timeline-forensics-lab/README.md">Timeline Forensics Lab</a></h3><p>Plaso log2timeline/psort super-timeline reconstruction on isolated volumes.</p></div>
+    <div class="card" data-tags="soc heavy role-soc"><span class="tag tag-soc">Wazuh SIEM</span><span class="tag tag-tier">6 GB+</span><h3><a href="../SOC-Labs/Wazuh-labs/beginner-lab/README.md">Wazuh Beginner Lab</a></h3><p>SIEM fundamentals, FIM, SSH brute force, and NIDS on Ubuntu target.</p><div class="meta">Port: 127.0.0.1:443 · <code>make up LAB=beginner-lab</code></div></div>
+    <div class="card" data-tags="soc heavy role-soc role-detect"><span class="tag tag-soc">Wazuh SIEM</span><span class="tag tag-tier">6 GB+</span><h3><a href="../SOC-Labs/Wazuh-labs/intermediate-lab/README.md">Wazuh Intermediate Lab</a></h3><p>Multi-endpoint correlation, CDB IP lists, Nginx probing, Windows &amp; macOS.</p><div class="meta">Port: 127.0.0.1:443 · <code>make up LAB=intermediate-lab</code></div></div>
+    <div class="card" data-tags="soc heavy role-detect"><span class="tag tag-soc">Wazuh + SOAR</span><span class="tag tag-tier">6 GB+</span><h3><a href="../SOC-Labs/Wazuh-labs/advanced-lab/README.md">Wazuh Advanced Lab</a></h3><p>Hash/IP IOCs, frequency rules, isolated SOAR webhook, active response.</p><div class="meta">Port: 127.0.0.1:443 · <code>make up LAB=advanced-lab</code></div></div>
+    <div class="card" data-tags="soc heavy role-detect"><span class="tag tag-soc">Enterprise</span><span class="tag tag-tier">6 GB+</span><h3><a href="../SOC-Labs/enterprise-soc-lab/README.md">Enterprise SOC Lab</a></h3><p>Hardened Wazuh, internal mTLS SOAR, authd password, auditd, key-only SSH.</p><div class="meta">Port: 127.0.0.1:443 · <code>make up LAB=enterprise-soc-lab</code></div></div>
+    <div class="card" data-tags="soc heavy role-soc role-detect role-dfir"><span class="tag tag-soc">Full Stack</span><span class="tag tag-tier">24–32 GB</span><h3><a href="../SOC-Labs/soc-stack-lab/README.md">Unified SOC Stack Lab</a></h3><p>Wazuh + Elastic + Suricata + TheHive + MISP + Velociraptor integrated stack.</p><div class="meta">Ports: 443, 5601, 8443, 8889, 19000 · <code>make up LAB=soc-stack-lab</code></div></div>
+    <div class="card" data-tags="soc heavy role-soc role-detect"><span class="tag tag-soc">SIEM</span><span class="tag tag-tier">4–6 GB</span><h3><a href="../SOC-Labs/elastic-security-lab/README.md">Elastic Security Lab</a></h3><p>Elasticsearch, Kibana, Filebeat, ECS telemetry, and KQL detection rules.</p><div class="meta">Ports: 15601, 19200 · <code>make up LAB=elastic-security-lab</code></div></div>
+    <div class="card" data-tags="soc light role-soc role-detect"><span class="tag tag-soc">NIDS / NIPS</span><span class="tag tag-tier">2 GB</span><h3><a href="../SOC-Labs/suricata-lab/README.md">Suricata Lab</a></h3><p>Custom signatures, threshold tuning, EveBox triage, and IPS drop examples.</p><div class="meta">Ports: 15636, 18081 · <code>make up LAB=suricata-lab</code></div></div>
+    <div class="card" data-tags="soc light role-soc role-detect"><span class="tag tag-soc">NSM</span><span class="tag tag-tier">2 GB</span><h3><a href="../SOC-Labs/zeek-lab/README.md">Zeek Lab</a></h3><p>JSON protocol metadata extraction and custom behavioral Zeek notices.</p><div class="meta">Port: 18082 · <code>make up LAB=zeek-lab</code></div></div>
+    <div class="card" data-tags="soc heavy role-soc role-dfir"><span class="tag tag-soc">NSM (VM)</span><span class="tag tag-tier">16 GB+ VM</span><h3><a href="../SOC-Labs/security-onion-lab/README.md">Security Onion Lab</a></h3><p>Security Onion 2.4 VM blueprint + companion Docker PCAP replay lab.</p><div class="meta">Companion Port: 18083 · <code>make up LAB=security-onion-lab</code></div></div>
+    <div class="card" data-tags="soc heavy role-soc"><span class="tag tag-soc">SIEM (VM)</span><span class="tag tag-tier">8 GB+ VM</span><h3><a href="../SOC-Labs/ossim-lab/README.md">OSSIM Lab</a></h3><p>AlienVault OSSIM VM guide, correlation directives, custom plugin &amp; syslog emitter.</p><div class="meta">Companion Port: 18084 · <code>make up LAB=ossim-lab</code></div></div>
+    <div class="card" data-tags="soc heavy role-soc role-dfir"><span class="tag tag-soc">SIRP / SOAR</span><span class="tag tag-tier">6 GB</span><h3><a href="../SOC-Labs/thehive-cortex-lab/README.md">TheHive &amp; Cortex Lab</a></h3><p>Case orchestration, alert ingestion API, and Cortex observable analysis.</p><div class="meta">Ports: 19000, 19001 · <code>make up LAB=thehive-cortex-lab</code></div></div>
+    <div class="card" data-tags="soc light role-soc role-detect"><span class="tag tag-soc">CTI</span><span class="tag tag-tier">4 GB</span><h3><a href="../SOC-Labs/misp-lab/README.md">MISP Lab</a></h3><p>Threat intel IOC bundles, TLP/ATT&amp;CK tagging, and Wazuh/Suricata feed export.</p><div class="meta">Ports: 18180, 18543 · <code>make up LAB=misp-lab</code></div></div>
+    <div class="card" data-tags="soc light role-dfir"><span class="tag tag-soc">Endpoint DFIR</span><span class="tag tag-tier">2 GB</span><h3><a href="../SOC-Labs/velociraptor-lab/README.md">Velociraptor Lab</a></h3><p>Endpoint visibility, live triage, and custom VQL hunting artifacts.</p><div class="meta">Ports: 18889, 18000 · <code>make up LAB=velociraptor-lab</code></div></div>
+    <div class="card" data-tags="soc light role-detect role-dfir"><span class="tag tag-soc">Hunting</span><span class="tag tag-tier">1 GB</span><h3><a href="../SOC-Labs/sigma-yara-hunting-lab/README.md">Sigma &amp; YARA Hunting Lab</a></h3><p>Portable Sigma SIEM rules and containerized YARA artifact scanning.</p><div class="meta">No host ports · <code>make up LAB=sigma-yara-hunting-lab</code></div></div>
+    <div class="card" data-tags="soc light role-soc role-detect"><span class="tag tag-soc">Deception</span><span class="tag tag-tier">1 GB</span><h3><a href="../SOC-Labs/honeypot-lab/README.md">Cowrie Honeypot Lab</a></h3><p>Isolated SSH honeypot with loopback proxy for adversary TTP observation.</p><div class="meta">Port: 2222 · <code>make up LAB=honeypot-lab</code></div></div>
+    <div class="card" data-tags="soc light role-dfir"><span class="tag tag-soc">Memory DFIR</span><span class="tag tag-tier">2 GB</span><h3><a href="../SOC-Labs/memory-forensics-lab/README.md">Memory Forensics Lab</a></h3><p>Containerized Volatility 3 workflow with SHA-256 verified memory dumps.</p><div class="meta">No host ports · <code>make up LAB=memory-forensics-lab</code></div></div>
+    <div class="card" data-tags="soc light role-dfir"><span class="tag tag-soc">Timeline DFIR</span><span class="tag tag-tier">2 GB</span><h3><a href="../SOC-Labs/timeline-forensics-lab/README.md">Timeline Forensics Lab</a></h3><p>Plaso log2timeline/psort super-timeline reconstruction on isolated volumes.</p><div class="meta">No host ports · <code>make up LAB=timeline-forensics-lab</code></div></div>
   </div>
 
   <h2>Penetration-Testing-Labs (11 Domains + Shared Toolkit) — <a href="../Penetration-Testing-Labs/README.md">Full Index</a></h2>
   <div class="grid">
-    <div class="card"><span class="tag tag-pt">01 · Recon</span><h3><a href="../Penetration-Testing-Labs/reconnaissance-osint/README.md">Reconnaissance &amp; OSINT</a></h3><p>Isolated CoreDNS zone, subdomain discovery, and service fingerprinting.</p></div>
-    <div class="card"><span class="tag tag-pt">02 · Network</span><h3><a href="../Penetration-Testing-Labs/network-assessment/README.md">Network Assessment</a></h3><p>Nmap/NSE enumeration, protocol analysis, TLS auditing, and segmentation.</p></div>
-    <div class="card"><span class="tag tag-pt">03 · Web</span><h3><a href="../Penetration-Testing-Labs/web-app-security/README.md">Web Application Security</a></h3><p>OWASP Top 10 (Juice Shop + SQLi fixture), ZAP, Burp CE, FFUF, Nuclei, SQLMap.</p></div>
-    <div class="card"><span class="tag tag-pt">04 · System</span><h3><a href="../Penetration-Testing-Labs/infrastructure-security/README.md">Infrastructure &amp; System Security</a></h3><p>Service posture auditing, DVWA fixture, non-root Linux audit target, hardening.</p></div>
-    <div class="card"><span class="tag tag-pt">05 · Identity (VM)</span><h3><a href="../Penetration-Testing-Labs/active-directory/README.md">Active Directory Security</a></h3><p>Reproducible Vagrant Windows AD range for BloodHound, Kerberos, and ACL defense.</p></div>
-    <div class="card"><span class="tag tag-pt">06 · Passwords</span><h3><a href="../Penetration-Testing-Labs/password-security/README.md">Password Security</a></h3><p>Synthetic hash auditing with John the Ripper, Hashcat, and hashing remediation.</p></div>
-    <div class="card"><span class="tag tag-pt">07 · Wireless</span><h3><a href="../Penetration-Testing-Labs/wireless-security/README.md">Wireless Security</a></h3><p>Controlled Wi-Fi encryption assessment, soft-AP scripts, and WPA3/802.1X defense.</p></div>
-    <div class="card"><span class="tag tag-pt">08 · Cloud</span><h3><a href="../Penetration-Testing-Labs/cloud-container-security/README.md">Cloud &amp; Container Security</a></h3><p>Trivy, Checkov, Kubernetes manifest auditing, and container hardening.</p></div>
-    <div class="card"><span class="tag tag-pt">09 · APIs</span><h3><a href="../Penetration-Testing-Labs/api-microservices-security/README.md">API &amp; Microservices Security</a></h3><p>REST/GraphQL fixture with JWT, BOLA/IDOR, rate-limiting tests, and fixes.</p></div>
-    <div class="card"><span class="tag tag-pt">10 · DFIR</span><h3><a href="../Penetration-Testing-Labs/digital-forensics-incident-response/README.md">Digital Forensics &amp; IR</a></h3><p>Volatile evidence acquisition, SHA-256 chain of custody, and timeline building.</p></div>
-    <div class="card"><span class="tag tag-pt">11 · Reporting</span><h3><a href="../Penetration-Testing-Labs/vulnerability-reporting/README.md">Vulnerability Assessment &amp; Reporting</a></h3><p>CVSS prioritization, guarded local header review, and professional report templates.</p></div>
-    <div class="card"><span class="tag tag-pt">Shared Image</span><h3><a href="../Penetration-Testing-Labs/toolkit/README.md">Pinned Multi-Arch Toolkit</a></h3><p>SHA-256 verified Nmap, Nuclei, Gobuster, FFUF, Nikto, and SQLMap image.</p></div>
+    <div class="card" data-tags="pentest light role-pentest"><span class="tag tag-pt">01 · Recon</span><span class="tag tag-tier">2 GB</span><h3><a href="../Penetration-Testing-Labs/reconnaissance-osint/README.md">Reconnaissance &amp; OSINT</a></h3><p>Isolated CoreDNS zone, subdomain discovery, and service fingerprinting.</p><div class="meta">Ports: 15353, 18080 · <code>make up LAB=reconnaissance-osint</code></div></div>
+    <div class="card" data-tags="pentest light role-pentest"><span class="tag tag-pt">02 · Network</span><span class="tag tag-tier">2 GB</span><h3><a href="../Penetration-Testing-Labs/network-assessment/README.md">Network Assessment</a></h3><p>Nmap/NSE enumeration, protocol analysis, TLS auditing, and segmentation.</p><div class="meta">Port: 18443 · <code>make up LAB=network-assessment</code></div></div>
+    <div class="card" data-tags="pentest light role-pentest"><span class="tag tag-pt">03 · Web</span><span class="tag tag-tier">2 GB</span><h3><a href="../Penetration-Testing-Labs/web-app-security/README.md">Web Application Security</a></h3><p>OWASP Top 10 (Juice Shop + SQLi fixture), ZAP, Burp CE, FFUF, Nuclei, SQLMap.</p><div class="meta">Ports: 3000, 5001 · <code>make up LAB=web-app-security</code></div></div>
+    <div class="card" data-tags="pentest light role-pentest"><span class="tag tag-pt">04 · System</span><span class="tag tag-tier">2 GB / VM</span><h3><a href="../Penetration-Testing-Labs/infrastructure-security/README.md">Infrastructure &amp; System Security</a></h3><p>Service posture auditing, DVWA fixture, non-root Linux audit target, hardening.</p><div class="meta">Port: 18094 · <code>make up LAB=infrastructure-security</code></div></div>
+    <div class="card" data-tags="pentest heavy role-pentest"><span class="tag tag-pt">05 · Identity</span><span class="tag tag-tier">16 GB+ VM</span><h3><a href="../Penetration-Testing-Labs/active-directory/README.md">Active Directory Security</a></h3><p>Reproducible Vagrant Windows AD range for BloodHound, Kerberos, and ACL defense.</p><div class="meta">Host-only 192.168.56.0/24 · Vagrant VirtualBox</div></div>
+    <div class="card" data-tags="pentest light role-pentest"><span class="tag tag-pt">06 · Passwords</span><span class="tag tag-tier">2 GB</span><h3><a href="../Penetration-Testing-Labs/password-security/README.md">Password Security</a></h3><p>Synthetic hash auditing with John the Ripper, Hashcat, and hashing remediation.</p><div class="meta">No host ports · <code>make up LAB=password-security</code></div></div>
+    <div class="card" data-tags="pentest heavy role-pentest"><span class="tag tag-pt">07 · Wireless</span><span class="tag tag-tier">Wi-Fi / VM</span><h3><a href="../Penetration-Testing-Labs/wireless-security/README.md">Wireless Security</a></h3><p>Controlled Wi-Fi encryption assessment, soft-AP scripts, and WPA3/802.1X defense.</p><div class="meta">Isolated adapter · Host / Linux VM</div></div>
+    <div class="card" data-tags="pentest light role-pentest role-detect"><span class="tag tag-pt">08 · Cloud</span><span class="tag tag-tier">2 GB</span><h3><a href="../Penetration-Testing-Labs/cloud-container-security/README.md">Cloud &amp; Container Security</a></h3><p>Trivy, Checkov, insecure-vs-hardened AWS Terraform &amp; Kubernetes manifests.</p><div class="meta">Port: 18092 · <code>make up LAB=cloud-container-security</code></div></div>
+    <div class="card" data-tags="pentest light role-pentest"><span class="tag tag-pt">09 · APIs</span><span class="tag tag-tier">2 GB</span><h3><a href="../Penetration-Testing-Labs/api-microservices-security/README.md">API &amp; Microservices Security</a></h3><p>REST/GraphQL fixture with JWT, BOLA/IDOR, rate-limiting tests, and fixes.</p><div class="meta">Port: 18090 · <code>make up LAB=api-microservices-security</code></div></div>
+    <div class="card" data-tags="pentest light role-dfir role-pentest"><span class="tag tag-pt">10 · DFIR</span><span class="tag tag-tier">2 GB</span><h3><a href="../Penetration-Testing-Labs/digital-forensics-incident-response/README.md">Digital Forensics &amp; IR</a></h3><p>Volatile evidence acquisition, SHA-256 chain of custody, and timeline building.</p><div class="meta">Port: 18093 · <code>make up LAB=digital-forensics-incident-response</code></div></div>
+    <div class="card" data-tags="pentest light role-pentest"><span class="tag tag-pt">11 · Reporting</span><span class="tag tag-tier">1 GB</span><h3><a href="../Penetration-Testing-Labs/vulnerability-reporting/README.md">Vulnerability Assessment &amp; Reporting</a></h3><p>CVSS prioritization, guarded local header review, and professional report templates.</p><div class="meta">Port: 18095 · <code>make up LAB=vulnerability-reporting</code></div></div>
+    <div class="card" data-tags="pentest light role-pentest"><span class="tag tag-pt">Shared Image</span><span class="tag tag-tier">amd64/arm64</span><h3><a href="../Penetration-Testing-Labs/toolkit/README.md">Pinned Multi-Arch Toolkit</a></h3><p>SHA-256 verified Nmap, Nuclei, Gobuster, FFUF, Nikto, and SQLMap image.</p><div class="meta">Built once for Pentest Docker labs</div></div>
   </div>
+
+<script>
+(function () {
+  var search = document.getElementById("search");
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var countEl = document.getElementById("count");
+  var activeFilter = "all";
+
+  function apply() {
+    var q = (search.value || "").trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (card) {
+      var tags = (card.getAttribute("data-tags") || "").split(/\s+/);
+      var matchTag = activeFilter === "all" || tags.indexOf(activeFilter) !== -1;
+      var matchText = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+      var visible = matchTag && matchText;
+      card.classList.toggle("hidden", !visible);
+      if (visible) shown++;
+    });
+    countEl.textContent = "Showing " + shown + " of " + cards.length + " catalog entries.";
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      chips.forEach(function (c) { c.classList.remove("active"); });
+      chip.classList.add("active");
+      activeFilter = chip.getAttribute("data-filter");
+      apply();
+    });
+  });
+  search.addEventListener("input", apply);
+  apply();
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,28 @@
+name: Weekly Lightweight Lab Smoke Tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lab:
+          - suricata-lab
+          - zeek-lab
+          - sigma-yara-hunting-lab
+          - cloud-container-security
+          - digital-forensics-incident-response
+          - vulnerability-reporting
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Smoke test ${{ matrix.lab }}
+        run: bash scripts/smoke-test.sh "${{ matrix.lab }}"

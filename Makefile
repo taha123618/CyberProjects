@@ -1,12 +1,18 @@
 # Cybersecurity Home Lab and Practical Security Engineering Platform
 
-.PHONY: help validate validate-soc validate-pentest clean smoke backup restore lab-of-the-day export-results prefetch
+.PHONY: help validate validate-soc validate-pentest check-ports grade list up down status clean smoke backup restore lab-of-the-day export-results prefetch
 
 help:
 	@echo "Targets:"
-	@echo "  validate         Run all SOC and Penetration Testing lab validators"
+	@echo "  validate         Run image-pinning, port-collision, SOC (17), and Pentest (11) validators"
 	@echo "  validate-soc     Run SOC lab validators (17 labs)"
 	@echo "  validate-pentest Run penetration testing lab validators (11 domains)"
+	@echo "  check-ports      Verify zero :latest image tags and zero loopback port collisions"
+	@echo "  grade            Run offline self-grading scorecard across SOC and Pentest labs"
+	@echo "  list             List all 28 labs across SOC-Labs and Penetration-Testing-Labs"
+	@echo "  up LAB=<name>    Validate and start any SOC or Pentest Docker lab"
+	@echo "  down LAB=<name>  Stop a lab (pass CLEAN=--clean for SOC volume cleanup)"
+	@echo "  status           Show running lab containers and loopback ports"
 	@echo "  clean            Stop all labs and remove Docker volumes"
 	@echo "  smoke            Start a small lab (LAB=suricata-lab) and verify health"
 	@echo "  backup           Back up Docker volumes to ./lab-volumes-backup.tar.gz"
@@ -15,13 +21,31 @@ help:
 	@echo "  export-results   Archive lab evidence folders into ./lab-results.tar.gz"
 	@echo "  prefetch         Pre-pull shared base images for offline use"
 
-validate: validate-soc validate-pentest
+validate: check-ports validate-soc validate-pentest
+
+check-ports:
+	python3 scripts/check-ports-and-pinning.py
+
+grade:
+	bash scripts/grade.sh
 
 validate-soc:
 	bash SOC-Labs/scripts/validate-all.sh
 
 validate-pentest:
 	bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
+
+list:
+	bash scripts/lab.sh list
+
+up:
+	bash scripts/lab.sh up "$(LAB)"
+
+down:
+	bash scripts/lab.sh down "$(LAB)" $(CLEAN)
+
+status:
+	bash scripts/lab.sh status
 
 clean:
 	bash scripts/clean-all.sh

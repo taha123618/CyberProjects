@@ -34,16 +34,26 @@ Both scripts hard-stop unless `LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB` is set and th
 
 ## Configuration
 
-- `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
-- `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
+- [scripts/audit-wireless.sh](scripts/audit-wireless.sh) — lists local wireless interfaces via `iw dev` (requires `LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB`).
+- [scripts/setup-softap.sh](scripts/setup-softap.sh) — pre-flight check for `hostapd`/`dnsmasq` isolated SoftAP setups (requires `LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB`).
+- [scripts/analyze-capture.py](scripts/analyze-capture.py) + [samples/wifi-audit-telemetry.json](samples/wifi-audit-telemetry.json) — zero-hardware offline 802.11 posture auditor detecting rogue BSSIDs, OPEN/WEP networks, TKIP ciphers, WPS, and missing PMF (802.11w).
 
 ## Execution / Workflow
 
+### Option A — Zero-Hardware Offline 802.11 Posture Audit (macOS / Linux)
+
 ```sh
 cd Penetration-Testing-Labs/wireless-security
-bash scripts/validate.sh
-bash scripts/setup.sh
-bash scripts/up.sh
+python3 scripts/analyze-capture.py samples/wifi-audit-telemetry.json
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
+```
+
+### Option B — Controlled Host / Dedicated Adapter Audit (Linux)
+
+```sh
+cd Penetration-Testing-Labs/wireless-security
+LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB bash scripts/audit-wireless.sh
+LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB bash scripts/setup-softap.sh
 ```
 
 ## Exercises

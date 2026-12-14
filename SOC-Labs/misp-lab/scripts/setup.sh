@@ -14,8 +14,8 @@ MISP_ADMIN_PASSWORD="$(grep -E '^MISP_ADMIN_PASSWORD=' .env | head -n1 | cut -d=
 MISP_HTTP_PORT="$(grep -E '^MISP_HTTP_PORT=' .env | head -n1 | cut -d= -f2-)"
 MISP_HTTPS_PORT="$(grep -E '^MISP_HTTPS_PORT=' .env | head -n1 | cut -d= -f2-)"
 MISP_COMMIT="$(grep -E '^MISP_DOCKER_COMMIT=' .env | head -n1 | cut -d= -f2-)"
-MISP_HTTP_PORT="${MISP_HTTP_PORT:-18080}"
-MISP_HTTPS_PORT="${MISP_HTTPS_PORT:-18443}"
+MISP_HTTP_PORT="${MISP_HTTP_PORT:-18180}"
+MISP_HTTPS_PORT="${MISP_HTTPS_PORT:-18543}"
 MISP_COMMIT="${MISP_COMMIT:-e440a17fd5f86a6cf6df51d06ce115a223fb40f0}"
 
 if [[ ! -d vendor/misp-docker ]]; then

@@ -56,10 +56,18 @@ docker inspect pentest-cloud-sample
 
 ## Example Commands
 ```sh
-trivy image --severity HIGH,CRITICAL <authorized-lab-image>
-checkov -d <authorized-iac-directory>
-docker run --rm <lab-image>
+# Compare intentionally misconfigured AWS Terraform & Kubernetes manifests vs hardened baselines:
+trivy config --severity HIGH,CRITICAL insecure/
+trivy config --severity HIGH,CRITICAL hardened/
+checkov -d insecure/
+checkov -d hardened/
+
+# Scan a specific container image:
+trivy image --severity HIGH,CRITICAL nginxinc/nginx-unprivileged:1.27-alpine
 ```
+
+- `insecure/` contains [insecure_aws.tf](insecure/insecure_aws.tf) (public S3 block disabled, `0.0.0.0/0` SSH security group, wildcard IAM policy) and [insecure-pod.yaml](insecure/insecure-pod.yaml) (`privileged: true`, `hostNetwork: true`, `runAsUser: 0`).
+- `hardened/` contains [hardened_aws.tf](hardened/hardened_aws.tf) (KMS-encrypted versioned private S3, `/32` SSH CIDR, least-privilege IAM) and [hardened-pod.yaml](hardened/hardened-pod.yaml) (non-root `10001`, `seccompProfile: RuntimeDefault`, `readOnlyRootFilesystem: true`, `drop: ["ALL"]`) — automatically verified by Trivy in CI.
 
 ## Remediation
 Use pinned, minimal images; run as non-root; make rootfs read-only; drop capabilities; avoid Docker socket mounts; restrict Kubernetes RBAC; separate workloads; and enable workload/runtime logging. The local nginx fixture uses the unprivileged image variant, read-only root filesystem, no added capabilities, and an internal network.

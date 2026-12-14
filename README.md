@@ -30,14 +30,17 @@ Each SOC lab also has its own `scripts/validate.sh` for local, single-lab checks
 
 ## Maintenance
 
-- `make validate` runs both collection validators.
+- `make validate` runs image-pinning/port-collision checks plus both collection validators.
+- `make list` / `make up LAB=<name>` / `make down LAB=<name>` / `make status` manage any lab via [scripts/lab.sh](scripts/lab.sh).
+- `make check-ports` verifies zero `:latest` image tags and zero loopback port collisions against [docs/ports.md](docs/ports.md).
+- `make grade` runs the offline self-grading scorecard ([scripts/grade.sh](scripts/grade.sh)) across SOC and Pentest unit tests, Sigma hunting, wireless auditing, and cloud IaC baselines.
 - `make clean` stops all labs and removes volumes.
 - `make backup` / `make restore` save and restore Docker volumes.
 - `make smoke` runs a smoke test on a small lab.
 - `make lab-of-the-day` prints a random lab and how to start it.
 - `make export-results` collects evidence folders into `lab-results.tar.gz`.
 - `make prefetch` pulls base images for offline use.
-- Resource guidance: [profiles/README.md](profiles/README.md).
+- Cross-collection guides: [docs/purple-team-tracks.md](docs/purple-team-tracks.md) · [docs/ports.md](docs/ports.md) · [profiles/README.md](profiles/README.md).
 
 Dependabot checks the toolkit image and GitHub Actions every week: [.github/dependabot.yml](.github/dependabot.yml). The shared toolkit builds for both `linux/amd64` and `linux/arm64` ([toolkit README](Penetration-Testing-Labs/toolkit/README.md)).
 

@@ -20,7 +20,7 @@ def make_ssl_context() -> ssl.SSLContext:
 
 def main() -> int:
     api_key = os.environ.get("MISP_API_KEY", "").strip()
-    port = os.environ.get("MISP_HTTPS_PORT", "18443").strip()
+    port = os.environ.get("MISP_HTTPS_PORT", "18543").strip()
     if not api_key:
         print("Set MISP_API_KEY in .env (from MISP -> Global Actions -> My Profile -> Auth keys).", file=sys.stderr)
         return 1

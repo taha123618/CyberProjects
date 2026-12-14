@@ -25,8 +25,8 @@ Use `bash Penetration-Testing-Labs/scripts/manage-lab.sh report vulnerability-re
 | Infrastructure | [Infrastructure and System Security](infrastructure-security/README.md) | Linux privilege checks, Metasploit, Nmap, Trivy | Docker + VM |
 | Active Directory | [Active Directory Security](active-directory/README.md) | BloodHound Community Edition, Impacket, Rubeus concepts | VM/isolated range |
 | Passwords | [Password Security](password-security/README.md) | John the Ripper, Hashcat, synthetic hashes | Docker + host CLI |
-| Wireless | [Wireless Security](wireless-security/README.md) | Aircrack-ng workflow, controlled AP | Physical/Vmware lab |
-| Cloud & Containers | [Cloud and Container Security](cloud-container-security/README.md) | Trivy, Checkov, Docker Bench, kube-bench | Docker |
+| Wireless | [Wireless Security](wireless-security/README.md) | Offline 802.11 posture auditor (`analyze-capture.py`), Aircrack-ng workflow, controlled AP | Offline Python + Host/VM |
+| Cloud & Containers | [Cloud and Container Security](cloud-container-security/README.md) | Trivy, Checkov, insecure/hardened AWS Terraform & Kubernetes manifests, Docker Bench | Docker + IaC CLI |
 | APIs & Microservices | [API and Microservices Security](api-microservices-security/README.md) | OWASP ZAP, curl, JWT tooling | Docker |
 | DFIR | [Digital Forensics and Incident Response](digital-forensics-incident-response/README.md) | Velociraptor, Volatility concepts, timeline tools | Docker/VM |
 | Reporting | [Vulnerability Assessment and Reporting](vulnerability-reporting/README.md) | CVSS, Nuclei, report templates | Any |
@@ -40,14 +40,18 @@ The [toolkit](toolkit/README.md) image pins Nmap, Nuclei, Gobuster, FFuf, Nikto,
 From the repository root:
 
 ```sh
-make validate        # run both collection validators
+make validate        # run image-pinning, port-registry, SOC, and pentest validators
+make grade           # run offline 8-check self-grading scorecard
+make list            # list all 28 labs across both collections
+make up LAB=web-app-security  # start any lab via unified scripts/lab.sh CLI
+make check-ports     # verify zero :latest tags and zero port collisions
 make lab-of-the-day  # print a random lab and how to start it
 make export-results  # collect evidence folders into one archive
 make smoke           # start one lab and check container health
 make clean           # stop labs and remove volumes
 ```
 
-Every lab README has a troubleshooting checklist. See [../docs/glossary.md](../docs/glossary.md) for key terms and [../CONTRIBUTING.md](../CONTRIBUTING.md) to add a lab.
+Every lab README has a troubleshooting checklist. See [../docs/ports.md](../docs/ports.md) for the port registry, [../docs/purple-team-tracks.md](../docs/purple-team-tracks.md) for cross-collection attack-to-detect playbooks, [../docs/glossary.md](../docs/glossary.md) for key terms, and [../CONTRIBUTING.md](../CONTRIBUTING.md) to add a lab.
 
 ## Common Workflow
 

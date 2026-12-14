@@ -15,7 +15,7 @@ services:
       - infrastructure-lab
 
   dvwa:
-    image: vulnerables/web-dvwa:latest
+    image: vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7
     container_name: pentest-dvwa
     ports:
       - "127.0.0.1:18094:80"

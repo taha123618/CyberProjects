@@ -6,6 +6,15 @@ All notable changes to this project are listed here.
 
 ### Added
 
+- Unified cross-collection lab CLI (`scripts/lab.sh`) and `Makefile` shortcuts (`list`, `up`, `down`, `status`, `check-ports`, `grade`).
+- Centralized loopback port registry (`docs/ports.md`) and automated image-pinning / port-collision validator (`scripts/check-ports-and-pinning.py`).
+- Cross-collection purple-team attack-to-detect playbooks (`docs/purple-team-tracks.md`).
+- Insecure vs. hardened AWS Terraform and Kubernetes Pod IaC pairs in `Penetration-Testing-Labs/cloud-container-security/` with `Trivy` IaC config scanning in CI.
+- Weekly scheduled live smoke-test GitHub Actions workflow (`.github/workflows/runtime-smoke.yml`).
+- Zero-hardware offline 802.11 wireless posture auditor (`Penetration-Testing-Labs/wireless-security/scripts/analyze-capture.py`) with synthetic telemetry and unit tests.
+- Offline self-grading scorecard (`scripts/grade.sh` / `make grade`).
+- Interactive search, resource-tier filtering, and role-based learning tracks in `dashboard/index.html`.
+- Inline Mermaid architecture diagrams across all 28 lab READMEs.
 - Glossary of lab terms in `docs/glossary.md`.
 - Contributing guide in `CONTRIBUTING.md`.
 - Demo transcript in `docs/demo.md`.

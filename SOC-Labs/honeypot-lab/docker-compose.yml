@@ -2,7 +2,7 @@ name: honeypot-lab
 
 services:
   cowrie:
-    image: cowrie/cowrie:latest
+    image: cowrie/cowrie:3.1.9
     container_name: honeypot-cowrie
     restart: "no"
     networks:
