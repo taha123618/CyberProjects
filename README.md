@@ -2,6 +2,10 @@
 
 This repository provides isolated, reproducible defensive and offensive security labs for authorized training.
 
+## Getting Started
+
+See [docs/getting-started.md](docs/getting-started.md) for a short first-run guide.
+
 ## Lab Collections
 
 | Collection | Purpose | Start Here |
@@ -19,6 +23,13 @@ bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
 ```
 
 Each lab also has its own `scripts/validate.sh` for local, single-lab checks. On Linux hosts run `bash Penetration-Testing-Labs/scripts/manage-lab.sh up <lab>` to start a containerised target via the shared, safety-checked manager.
+
+## Lab Status
+
+| Collection | Labs | Heavy Resources | Needs VM |
+|---|---|---|---|
+| SOC-Labs | 17 | soc-stack, enterprise, Security Onion, OSSIM | Security Onion, OSSIM |
+| Penetration-Testing-Labs | 11 | Active Directory, Wireless | Active Directory, Wireless |
 
 ## General Safety Rules
 
