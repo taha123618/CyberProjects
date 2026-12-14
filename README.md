@@ -8,7 +8,7 @@ See [docs/getting-started.md](docs/getting-started.md) for a short first-run gui
 
 ## Demo
 
-See `docs/demo.md` for a sample first lab run.
+See `docs/demo.md` for a sample first lab run. See `docs/glossary.md` for key terms.
 
 ## Lab Collections
 
