@@ -6,6 +6,7 @@ All notable changes to this project are listed here.
 
 ### Added
 
+- Tag-triggered GitHub Release workflow (`.github/workflows/release.yml`) generating CycloneDX SBOM (`Trivy`), MITRE ATT&CK Navigator layer artifact, and `SHA256SUMS.txt` after `make validate` and `make grade` pass.
 - End-to-end PCAP -> Suricata (`eve.json`) and PCAP -> Zeek (`notice.log`) automated detection-regression tests in `.github/workflows/soc-labs-ci.yml`.
 - Platform threat model (`docs/threat-model.md`), 90-minute end-to-end capstone walkthrough (`docs/capstone-walkthrough.md`), and browser `localStorage` progress tracker with JSON export/import in `dashboard/index.html`.
 - Deterministic offline libpcap v2.4 training PCAP generator (`scripts/generate-sample-pcap.py` / `make pcap`) and SHA-pinned GitHub Pages portal deployment workflow (`.github/workflows/pages.yml`).
