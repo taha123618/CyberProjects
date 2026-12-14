@@ -50,3 +50,11 @@ bash scripts/up.sh
    bash scripts/down.sh          # stop containers, keep volumes
    bash scripts/down.sh --clean  # stop containers and remove volumes
    ```
+
+## Troubleshooting Checklist
+
+- **Port already in use**: stop the other Wazuh tier with `bash scripts/down.sh`.
+- **Dashboard not loading**: wait 2–3 minutes, then check `docker compose ps`.
+- **Indexer exits**: confirm `vm.max_map_count` is at least `262144`.
+- **Agent not enrolling**: confirm the target can reach `wazuh.manager` on the lab network.
+- **Stale volumes after switching tiers**: run `bash scripts/down.sh --clean` once.

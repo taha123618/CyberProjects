@@ -54,6 +54,14 @@ docker compose -f Penetration-Testing-Labs/<lab>/docker-compose.yml run --rm too
 
 Complementary official images are used where they are the upstream distribution channel: OWASP ZAP (`zaproxy/zap-stable:2.17.1`), Trivy (`aquasec/trivy:0.77.0`) and Checkov (`bridgecrew/checkov:3.4.14`).
 
+## Troubleshooting Checklist
+
+- **Build fails on checksum**: confirm the release asset matches the pinned version.
+- **Unknown architecture**: build with `--platform linux/amd64` or `linux/arm64`.
+- **Scanner cannot write config**: confirm `/tmp` is a writable tmpfs and `HOME=/tmp`.
+- **Download blocked**: the build needs network access. Run it once, then use the cached image.
+- **Permission denied on evidence**: confirm `./evidence` exists and is writable.
+
 ## Safety
 
 The toolkit is never exposed on a host port and every lab network is `internal: true`. Use it only against lab targets on that network. Evidence is written to the lab's gitignored `evidence/` directory.
