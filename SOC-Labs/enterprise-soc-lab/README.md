@@ -28,6 +28,14 @@ A standalone, security-hardened Wazuh `v4.14.7` **Enterprise Production SOC Home
 
 See [architecture-and-hardening.md](docs/architecture-and-hardening.md) for architecture and hardening details.
 
+```mermaid
+flowchart LR
+  R["wazuh-ent-redteam<br/>(UID 10002)"] -->|"Probes"| T["wazuh-ent-target<br/>(Key-Only SSH, Nginx, Suricata, auditd)"]
+  T -->|"Agent TLS + authd Password"| M["wazuh.manager"]
+  M -->|"mTLS TLSv1.2+ + Secret File Token<br/>(enterprise-siem-internal, internal: true)"| S["wazuh-ent-soar<br/>(UID 10001)"]
+  M <--> I["wazuh.indexer"] <--> D["wazuh.dashboard<br/>(127.0.0.1:443)"]
+```
+
 ## Quick Start
 
 ```sh

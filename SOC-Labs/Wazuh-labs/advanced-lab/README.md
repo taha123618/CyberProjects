@@ -4,6 +4,14 @@ An advanced Wazuh `v4.14.7` cross-platform detection engineering, SOAR webhook i
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  R["wazuh-adv-redteam<br/>(Non-Root Probes)"] -->|"single-node_default"| T["wazuh-adv-target<br/>(Nginx + sshd + Suricata + iptables)"]
+  T -->|"Agent TLS 1514/1515"| M["wazuh.manager<br/>(Rules 100300-100343 + CDB)"]
+  M -->|"Bearer Secret File<br/>(adv-soar-internal, internal: true)"| S["wazuh-adv-soar<br/>(Non-Root Python Webhook)"]
+  M <--> I["wazuh.indexer"] <--> D["wazuh.dashboard<br/>(127.0.0.1:443)"]
+```
+
 - **Wazuh Indexer, Manager, and Dashboard (`v4.14.7`)**: Core SIEM stack bound strictly to `127.0.0.1` (`443`, `514`, `9200`, `55000`); agent ingestion/enrollment ports (`1514`, `1515`) default to `127.0.0.1` and are configurable via `WAZUH_AGENT_BIND_IP` for LAN VMs. `scripts/up.sh` checks a per-lab `.soc-lab-stamp` to reset stale cross-lab `single-node_*` volumes automatically and verifies `wazuh-apid` authentication before restarting `wazuh.dashboard`.
 - **`wazuh-adv-target`**: Ubuntu `22.04` endpoint running `nginx`, `sshd`, `rsyslogd`, `suricata`, `iptables`, and the Wazuh agent.
 - **`wazuh-adv-soar`**: Non-root Python SOAR webhook receiver (`http://wazuh-adv-soar:8080/alerts`, zero host ports published, `cap_drop: ALL`, `no-new-privileges`, `read_only: true`, `pids_limit`/`mem_limit`/`cpus` quotas) isolated on a private `--internal` Docker network (`adv-soar-internal`) shared only with `wazuh.manager`. Fails closed when `SOAR_WEBHOOK_TOKEN` is unset, enforces `10s` socket timeouts, concurrency bounds, per-IP rate limiting, `application/json` validation, and `/data/webhooks.jsonl` rotation.
@@ -54,6 +62,11 @@ bash scripts/up.sh
 - The Python SOAR webhook receives one JSON alert per emitted alert at `http://wazuh-adv-soar:8080/alerts`, appends it to `/data/webhooks.jsonl`, and returns `401` for a missing or wrong bearer token.
 - `wazuh-adv-redteam` can reach the target on `single-node_default` but **cannot** reach `wazuh-adv-soar`, because `adv-soar-internal` is `internal: true` and shared only with the manager.
 - With `--active-response`, rule `100311` triggers `firewall-drop` for 300 seconds on the target, and the block is visible in the active-response log; the optional Windows/macOS tracks produce their counterpart events.
+
+## Security Considerations
+
+- `wazuh-adv-soar` runs non-root with `read_only: true`, `cap_drop: ALL`, zero published host ports, and `adv-soar-internal` (`internal: true`) shared only with `wazuh.manager`; the bearer token is stored in mode-`640` `/var/ossec/etc/secrets/soar_token` rather than XML.
+- Active response (`--active-response`) is opt-in and requires `WAZUH_ADV_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK` to prevent accidental host lockouts outside isolated lab containers.
 
 ## Troubleshooting
 

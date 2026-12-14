@@ -2,6 +2,16 @@
 
 A separate, isolated four-container Wazuh 4.14 single-node lab (`wazuh.indexer`, `wazuh.manager`, `wazuh.dashboard`, and `wazuh-lab-target` running Ubuntu 22.04 with the Wazuh agent and Suricata).
 
+## Architecture
+
+```mermaid
+flowchart LR
+  U["Analyst Browser<br/>(https://127.0.0.1:443)"] --> D["wazuh.dashboard"]
+  D <--> M["wazuh.manager"]
+  M <--> I["wazuh.indexer"]
+  T["wazuh-lab-target<br/>(Ubuntu 22.04 + sshd + Suricata + Agent)"] -->|"Agent TLS 1514/1515"| M
+```
+
 ## Requirements
 
 - Docker Engine or Docker Desktop

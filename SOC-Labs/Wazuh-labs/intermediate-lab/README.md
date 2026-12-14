@@ -4,6 +4,16 @@ A multi-endpoint intermediate Wazuh `v4.14.7` lab building on [beginner-lab](../
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  U["Analyst Browser<br/>(https://127.0.0.1:443)"] --> D["wazuh.dashboard"]
+  D <--> M["wazuh.manager<br/>(Rules 100200-100243 + CDB)"]
+  M <--> I["wazuh.indexer"]
+  W["wazuh-interm-web<br/>(Nginx + sshd + Agent)"] -->|"1514/1515"| M
+  S["wazuh-interm-sensor<br/>(Suricata + sshd + Agent)"] -->|"1514/1515"| M
+  O["Optional Native macOS / Windows Endpoints"] -->|"1514/1515"| M
+```
+
 - **Wazuh Indexer, Manager, and Dashboard (`v4.14.7`)**: Core SIEM stack bound strictly to `127.0.0.1` (`443`, `514`, `9200`, `55000`); agent ingestion/enrollment ports (`1514`, `1515`) default to `127.0.0.1` and are configurable via `WAZUH_AGENT_BIND_IP` for LAN VMs. `scripts/up.sh` checks a per-lab `.soc-lab-stamp` to clear stale cross-lab `single-node_*` volumes automatically and verifies `wazuh-apid` authentication before restarting `wazuh.dashboard`.
 - **`wazuh-interm-web`**: Ubuntu `22.04` web endpoint running `nginx`, `sshd`, `rsyslogd`, and the Wazuh agent.
 - **`wazuh-interm-sensor`**: Ubuntu `22.04` sensor/client endpoint running `suricata`, `sshd`, `rsyslogd`, and the Wazuh agent.
@@ -49,6 +59,11 @@ bash scripts/up.sh
 - Requests from an address in the `malicious-ips` CDB list raise the threat-intel rule naming that list, while the same request from a non-listed source does not.
 - Suricata alerts from `wazuh-interm-sensor` and web access logs from `wazuh-interm-web` are both searchable in the dashboard under their respective agent names.
 - With the optional endpoints configured, Sysmon and macOS Unified Log events appear under their own agent entries in the same rule set.
+
+## Security Considerations
+
+- Management ports (`443`, `514`, `9200`, `55000`) bind strictly to `127.0.0.1`; keep `WAZUH_AGENT_BIND_IP=127.0.0.1` unless enrolling a LAN VM on an isolated lab subnet.
+- Generated secrets live in gitignored `.env` (`chmod 600`), and exercise scripts require explicit `WAZUH_INTERM_AUTHORIZED=I_OWN_THIS_LAB` confirmation.
 
 ## Troubleshooting
 
