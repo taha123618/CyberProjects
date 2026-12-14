@@ -6,6 +6,11 @@ Teach port scanning, service enumeration, protocol analysis, TLS assessment, and
 ## Architecture
 Nmap scans a synthetic scan target on an internal bridge, while Wireshark/tcpdump or an analyst container records protocol metadata. No host network scanning is required.
 
+```mermaid
+flowchart LR
+  H["Analyst Host<br/>(127.0.0.1:18443)"] -->|"network-lab-edge (no NAT)"| S["pentest-network-target<br/>(scan-target:80)"]
+  T["pentest-network-toolkit<br/>(Nmap / OpenSSL / curl)"] -->|"network-lab (internal: true)"| S
+```
 
 Network planes: `network-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the scan target (`pentest-network-target`) is also on `network-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; the toolkit container stays only on `network-lab`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 

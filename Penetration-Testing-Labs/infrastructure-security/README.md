@@ -6,6 +6,12 @@ Assess Linux and Windows misconfigurations, exposed services, local privilege bo
 ## Architecture
 An isolated Linux target and optional Windows target use a host-only lab network. The analyst VM has no route to production networks.
 
+```mermaid
+flowchart LR
+  A["Analyst Host<br/>(127.0.0.1:18094)"] -->|"infrastructure-lab-edge (no NAT)"| D["pentest-dvwa<br/>(Web Posture Fixture)"]
+  T["pentest-toolkit"] -->|"infrastructure-lab (internal: true)"| D
+  T -->|"infrastructure-lab (internal: true)"| L["pentest-linux-audit-target<br/>(Non-Root Read-Only Alpine)"]
+```
 
 Network planes: `infrastructure-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the DVWA fixture (`pentest-dvwa`) is also on `infrastructure-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; the Linux audit target stays only on `infrastructure-lab`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 

@@ -26,7 +26,7 @@ bash SOC-Labs/scripts/validate-all.sh
 bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
 ```
 
-Each lab also has its own `scripts/validate.sh` for local, single-lab checks. On Linux hosts run `bash Penetration-Testing-Labs/scripts/manage-lab.sh up <lab>` to start a containerised target via the shared, safety-checked manager.
+Each SOC lab also has its own `scripts/validate.sh` for local, single-lab checks, while `Penetration-Testing-Labs` provides `bash Penetration-Testing-Labs/scripts/manage-lab.sh validate`. On Linux or macOS hosts with Docker, run `bash Penetration-Testing-Labs/scripts/manage-lab.sh up <lab>` to start a containerised target via the shared, safety-checked manager.
 
 ## Maintenance
 

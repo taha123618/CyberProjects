@@ -51,6 +51,11 @@ Every lab README has a troubleshooting checklist. See [../docs/glossary.md](../d
 
 ## Common Workflow
 
+```mermaid
+flowchart LR
+  S["1. Scope & RoE"] --> R["2. Recon & OSINT"] --> A["3. Assessment"] --> V["4. Validation"] --> F["5. Remediation"] --> Rep["6. CVSS Report"]
+```
+
 1. **Scope**: Document the target, in-scope hosts, time window, and prohibited actions.
 2. **Rule of engagement**: Require explicit authorization and a rollback point.
 3. **Reconnaissance**: Confirm asset ownership and inventory exposed services.
@@ -58,6 +63,11 @@ Every lab README has a troubleshooting checklist. See [../docs/glossary.md](../d
 5. **Validation**: Reproduce findings locally and collect exact evidence.
 6. **Remediation**: Record the smallest effective fix and regression check.
 7. **Report**: Assign CVSS 3.1/4.0, likelihood, impact, evidence, and remediation.
+
+## Resource Summary
+
+- **Lightweight Docker labs** (`2–4 GB RAM`, `2 vCPU`): `reconnaissance-osint`, `network-assessment`, `web-app-security`, `password-security`, `cloud-container-security`, `api-microservices-security`, `digital-forensics-incident-response`, `infrastructure-security`, `vulnerability-reporting`.
+- **VM / Hardware labs** (`16 GB+ RAM` or dedicated Wi-Fi adapter): `active-directory` (VirtualBox/Vagrant Windows range) and `wireless-security` (Linux host/VM with monitor-capable adapter). See [../profiles/README.md](../profiles/README.md) for full resource profiles.
 
 ## Safety Baseline
 

@@ -25,9 +25,19 @@ Docker labs:
 EOF
 }
 
+validate_lab_name() {
+  local lab="$1"
+  if [[ ! "$lab" =~ ^[a-z0-9-]+$ ]]; then
+    echo "Invalid lab name: $lab" >&2
+    usage >&2
+    exit 1
+  fi
+}
+
 case "${1:-}" in
   up)
     lab="${2:-}"
+    validate_lab_name "$lab"
     compose="$ROOT/$lab/docker-compose.yml"
     test -f "$compose" || { echo "Unknown Docker lab: $lab" >&2; usage >&2; exit 1; }
     # Shared safety check: loopback-only ports, internal assessment plane, and
@@ -38,15 +48,17 @@ case "${1:-}" in
     ;;
   down)
     lab="${2:-}"
+    validate_lab_name "$lab"
     compose="$ROOT/$lab/docker-compose.yml"
     test -f "$compose" || { echo "Unknown Docker lab: $lab" >&2; usage >&2; exit 1; }
     docker compose -f "$compose" down --volumes --remove-orphans
     ;;
   validate)
-    bash "$ROOT/validate-pentest-labs.sh"
+    bash "$ROOT/scripts/validate-pentest-labs.sh"
     ;;
   exercise)
     lab="${2:-}"
+    validate_lab_name "$lab"
     script="$ROOT/$lab/scripts/exercise.sh"
     test -f "$script" || { echo "Unknown or unimplemented exercise: $lab" >&2; usage >&2; exit 1; }
     bash "$ROOT/scripts/manage-lab.sh" up "$lab"

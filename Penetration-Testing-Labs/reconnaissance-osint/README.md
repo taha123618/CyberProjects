@@ -41,8 +41,8 @@ Bind all exposed ports to `127.0.0.1`.
 - `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
 
 ## Exercises
-1. Confirm authorization and scope for `lab.local` and the lab subnet.
-2. Enumerate DNS records with synthetic records only.
+1. Confirm authorization and scope for `lab.test` and the isolated lab subnet.
+2. Enumerate DNS records with synthetic records only (`app.lab.test`, `api.lab.test`).
 3. Run `nmap -sV -sC -Pn 127.0.0.1` against the loopback-published target.
 4. Use Gobuster or FFUF only against the lab host.
 5. Run Nuclei in passive/template mode, constrained to the lab host.
@@ -52,6 +52,10 @@ Bind all exposed ports to `127.0.0.1`.
 - Asset inventory with DNS, IP, hostname, open ports, protocols, and service versions.
 - A scoped wordlist or subdomain result set.
 - No tests against public or third-party infrastructure.
+
+## Security Considerations
+- Restrict all active DNS/HTTP probing strictly to `127.0.0.1:15353`, `127.0.0.1:18080`, and internal container names on `recon-lab`.
+- Never point Nuclei, Gobuster, or FFUF at public domains without written authorization.
 
 ## Remediation
 Remove unnecessary DNS records and public exposure, minimize service banners, restrict DNS zone transfers, and document asset ownership.

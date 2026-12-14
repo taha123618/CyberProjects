@@ -4,18 +4,26 @@
 Build an isolated Active Directory range to study domain enumeration, identity weaknesses, Kerberos, delegation, ACL abuse, and privilege escalation.
 
 ## Architecture
-Use a dedicated hypervisor with one domain controller, two member servers, and one analyst VM on an internal-only network. Do not attach this range to a corporate domain or VPN.
+Use a dedicated hypervisor with one domain controller, two member servers, and one analyst VM on an internal-only host-only network. Do not attach this range to a corporate domain or VPN.
+
+```mermaid
+flowchart LR
+  A["Analyst VM<br/>(BloodHound CE / Impacket)"] -->|"Host-Only 192.168.56.0/24"| DC["dc01 (Windows Server)<br/>192.168.56.10 · lab.invalid"]
+  A -->|"Host-Only 192.168.56.0/24"| WS["ws01 (Windows 10)<br/>192.168.56.20 · Domain Member"]
+  WS <-->|"Kerberos / LDAP / SMB"| DC
+```
 
 ## Prerequisites
-- Hypervisor with host-only networking
+- Hypervisor with host-only networking (VirtualBox + Vagrant)
 - Windows Server evaluation images and Windows 10/11 evaluation VMs
 - 16 GB+ RAM and 100 GB+ disk
 - BloodHound Community Edition and Impacket, used only in the lab
 
 ## Configuration
 
-- `docker-compose.yml` — lab services, isolated `internal: true` network, loopback-bound ports.
-- `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
+- [Vagrantfile](Vagrantfile) — defines `dc01` (`192.168.56.10`) and `ws01` (`192.168.56.20`) on an isolated VirtualBox host-only subnet.
+- [scripts/setup-domain.ps1](scripts/setup-domain.ps1) — promotes `dc01` to the synthetic `lab.invalid` Active Directory forest using `LAB_DOMAIN_ADMIN_PASSWORD`.
+- [scripts/join-domain.ps1](scripts/join-domain.ps1) — points `ws01` DNS to `dc01` and joins `lab.invalid`.
 
 ## Exercises
 1. Enumerate users, groups, computers, trusts, GPOs, and delegation relationships.

@@ -2,28 +2,123 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Cybersecurity Home Lab Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cybersecurity Home Lab Platform</title>
 <style>
-body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; }
-h1 { margin-bottom: 0.5rem; }
-ul { line-height: 1.8; }
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --soc: #22c55e;
+    --pentest: #f59e0b;
+  }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+    line-height: 1.55;
+  }
+  h1, h2 { margin-top: 1.5rem; margin-bottom: 0.5rem; }
+  p { color: var(--muted); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 0.9rem;
+    margin-top: 0.75rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+  }
+  .card h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+  .card p { margin: 0; font-size: 0.9rem; }
+  .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    margin-bottom: 0.4rem;
+  }
+  .tag-soc { background: rgba(34, 197, 94, 0.15); color: var(--soc); }
+  .tag-pt { background: rgba(245, 158, 11, 0.15); color: var(--pentest); }
+  code {
+    background: #0b1220;
+    border: 1px solid var(--border);
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+  }
 </style>
 </head>
 <body>
-<h1>Cybersecurity Home Lab Dashboard</h1>
-<p>Defensive and offensive security labs. Run only on systems you own or are authorized to test.</p>
-<h2>SOC Labs</h2>
-<ul>
-<li><a href="../SOC-Labs/README.md">SOC Labs index</a></li>
-</ul>
-<h2>Penetration Testing Labs</h2>
-<ul>
-<li><a href="../Penetration-Testing-Labs/README.md">Penetration Testing Labs index</a></li>
-</ul>
-<h2>Docs</h2>
-<ul>
-<li><a href="../docs/getting-started.md">Getting started</a></li>
-<li><a href="../README.md">Root README</a></li>
-</ul>
+  <h1>Cybersecurity Home Lab &amp; Practical Security Engineering Platform</h1>
+  <div class="banner">
+    <p><strong>Authorized Lab Use Only:</strong> Run offensive and defensive exercises strictly against isolated Docker networks, loopback-bound fixtures, or systems you own.</p>
+    <p>
+      <a href="../README.md">Root README</a> ·
+      <a href="../docs/getting-started.md">Getting Started</a> ·
+      <a href="../docs/demo.md">Demo Walkthrough</a> ·
+      <a href="../docs/glossary.md">Glossary</a> ·
+      <a href="../profiles/README.md">Resource Profiles</a> ·
+      <a href="../CONTRIBUTING.md">Contributing</a> ·
+      <a href="../CHANGELOG.md">Changelog</a>
+    </p>
+    <p>Quick CLI: <code>make validate</code> · <code>make lab-of-the-day</code> · <code>make smoke</code> · <code>make clean</code></p>
+  </div>
+
+  <h2>SOC-Labs (17 Defensive &amp; DFIR Labs) — <a href="../SOC-Labs/README.md">Full Index</a></h2>
+  <div class="grid">
+    <div class="card"><span class="tag tag-soc">Wazuh SIEM</span><h3><a href="../SOC-Labs/Wazuh-labs/beginner-lab/README.md">Wazuh Beginner Lab</a></h3><p>SIEM fundamentals, FIM, SSH brute force, and NIDS on Ubuntu target.</p></div>
+    <div class="card"><span class="tag tag-soc">Wazuh SIEM</span><h3><a href="../SOC-Labs/Wazuh-labs/intermediate-lab/README.md">Wazuh Intermediate Lab</a></h3><p>Multi-endpoint correlation, CDB IP lists, Nginx probing, Windows &amp; macOS.</p></div>
+    <div class="card"><span class="tag tag-soc">Wazuh + SOAR</span><h3><a href="../SOC-Labs/Wazuh-labs/advanced-lab/README.md">Wazuh Advanced Lab</a></h3><p>Hash/IP IOCs, frequency rules, isolated SOAR webhook, active response.</p></div>
+    <div class="card"><span class="tag tag-soc">Enterprise</span><h3><a href="../SOC-Labs/enterprise-soc-lab/README.md">Enterprise SOC Lab</a></h3><p>Hardened Wazuh, internal mTLS SOAR, authd password, auditd, key-only SSH.</p></div>
+    <div class="card"><span class="tag tag-soc">Full Stack</span><h3><a href="../SOC-Labs/soc-stack-lab/README.md">Unified SOC Stack Lab</a></h3><p>Wazuh + Elastic + Suricata + TheHive + MISP + Velociraptor integrated stack.</p></div>
+    <div class="card"><span class="tag tag-soc">SIEM</span><h3><a href="../SOC-Labs/elastic-security-lab/README.md">Elastic Security Lab</a></h3><p>Elasticsearch, Kibana, Filebeat, ECS telemetry, and KQL detection rules.</p></div>
+    <div class="card"><span class="tag tag-soc">NIDS / NIPS</span><h3><a href="../SOC-Labs/suricata-lab/README.md">Suricata Lab</a></h3><p>Custom signatures, threshold tuning, EveBox triage, and IPS drop examples.</p></div>
+    <div class="card"><span class="tag tag-soc">NSM</span><h3><a href="../SOC-Labs/zeek-lab/README.md">Zeek Lab</a></h3><p>JSON protocol metadata extraction and custom behavioral Zeek notices.</p></div>
+    <div class="card"><span class="tag tag-soc">NSM (VM)</span><h3><a href="../SOC-Labs/security-onion-lab/README.md">Security Onion Lab</a></h3><p>Security Onion 2.4 VM blueprint + companion Docker PCAP replay lab.</p></div>
+    <div class="card"><span class="tag tag-soc">SIEM (VM)</span><h3><a href="../SOC-Labs/ossim-lab/README.md">OSSIM Lab</a></h3><p>AlienVault OSSIM VM guide, correlation directives, custom plugin &amp; syslog emitter.</p></div>
+    <div class="card"><span class="tag tag-soc">SIRP / SOAR</span><h3><a href="../SOC-Labs/thehive-cortex-lab/README.md">TheHive &amp; Cortex Lab</a></h3><p>Case orchestration, alert ingestion API, and Cortex observable analysis.</p></div>
+    <div class="card"><span class="tag tag-soc">CTI</span><h3><a href="../SOC-Labs/misp-lab/README.md">MISP Lab</a></h3><p>Threat intel IOC bundles, TLP/ATT&amp;CK tagging, and Wazuh/Suricata feed export.</p></div>
+    <div class="card"><span class="tag tag-soc">Endpoint DFIR</span><h3><a href="../SOC-Labs/velociraptor-lab/README.md">Velociraptor Lab</a></h3><p>Endpoint visibility, live triage, and custom VQL hunting artifacts.</p></div>
+    <div class="card"><span class="tag tag-soc">Hunting</span><h3><a href="../SOC-Labs/sigma-yara-hunting-lab/README.md">Sigma &amp; YARA Hunting Lab</a></h3><p>Portable Sigma SIEM rules and containerized YARA artifact scanning.</p></div>
+    <div class="card"><span class="tag tag-soc">Deception</span><h3><a href="../SOC-Labs/honeypot-lab/README.md">Cowrie Honeypot Lab</a></h3><p>Isolated SSH honeypot with loopback proxy for adversary TTP observation.</p></div>
+    <div class="card"><span class="tag tag-soc">Memory DFIR</span><h3><a href="../SOC-Labs/memory-forensics-lab/README.md">Memory Forensics Lab</a></h3><p>Containerized Volatility 3 workflow with SHA-256 verified memory dumps.</p></div>
+    <div class="card"><span class="tag tag-soc">Timeline DFIR</span><h3><a href="../SOC-Labs/timeline-forensics-lab/README.md">Timeline Forensics Lab</a></h3><p>Plaso log2timeline/psort super-timeline reconstruction on isolated volumes.</p></div>
+  </div>
+
+  <h2>Penetration-Testing-Labs (11 Domains + Shared Toolkit) — <a href="../Penetration-Testing-Labs/README.md">Full Index</a></h2>
+  <div class="grid">
+    <div class="card"><span class="tag tag-pt">01 · Recon</span><h3><a href="../Penetration-Testing-Labs/reconnaissance-osint/README.md">Reconnaissance &amp; OSINT</a></h3><p>Isolated CoreDNS zone, subdomain discovery, and service fingerprinting.</p></div>
+    <div class="card"><span class="tag tag-pt">02 · Network</span><h3><a href="../Penetration-Testing-Labs/network-assessment/README.md">Network Assessment</a></h3><p>Nmap/NSE enumeration, protocol analysis, TLS auditing, and segmentation.</p></div>
+    <div class="card"><span class="tag tag-pt">03 · Web</span><h3><a href="../Penetration-Testing-Labs/web-app-security/README.md">Web Application Security</a></h3><p>OWASP Top 10 (Juice Shop + SQLi fixture), ZAP, Burp CE, FFUF, Nuclei, SQLMap.</p></div>
+    <div class="card"><span class="tag tag-pt">04 · System</span><h3><a href="../Penetration-Testing-Labs/infrastructure-security/README.md">Infrastructure &amp; System Security</a></h3><p>Service posture auditing, DVWA fixture, non-root Linux audit target, hardening.</p></div>
+    <div class="card"><span class="tag tag-pt">05 · Identity (VM)</span><h3><a href="../Penetration-Testing-Labs/active-directory/README.md">Active Directory Security</a></h3><p>Reproducible Vagrant Windows AD range for BloodHound, Kerberos, and ACL defense.</p></div>
+    <div class="card"><span class="tag tag-pt">06 · Passwords</span><h3><a href="../Penetration-Testing-Labs/password-security/README.md">Password Security</a></h3><p>Synthetic hash auditing with John the Ripper, Hashcat, and hashing remediation.</p></div>
+    <div class="card"><span class="tag tag-pt">07 · Wireless</span><h3><a href="../Penetration-Testing-Labs/wireless-security/README.md">Wireless Security</a></h3><p>Controlled Wi-Fi encryption assessment, soft-AP scripts, and WPA3/802.1X defense.</p></div>
+    <div class="card"><span class="tag tag-pt">08 · Cloud</span><h3><a href="../Penetration-Testing-Labs/cloud-container-security/README.md">Cloud &amp; Container Security</a></h3><p>Trivy, Checkov, Kubernetes manifest auditing, and container hardening.</p></div>
+    <div class="card"><span class="tag tag-pt">09 · APIs</span><h3><a href="../Penetration-Testing-Labs/api-microservices-security/README.md">API &amp; Microservices Security</a></h3><p>REST/GraphQL fixture with JWT, BOLA/IDOR, rate-limiting tests, and fixes.</p></div>
+    <div class="card"><span class="tag tag-pt">10 · DFIR</span><h3><a href="../Penetration-Testing-Labs/digital-forensics-incident-response/README.md">Digital Forensics &amp; IR</a></h3><p>Volatile evidence acquisition, SHA-256 chain of custody, and timeline building.</p></div>
+    <div class="card"><span class="tag tag-pt">11 · Reporting</span><h3><a href="../Penetration-Testing-Labs/vulnerability-reporting/README.md">Vulnerability Assessment &amp; Reporting</a></h3><p>CVSS prioritization, guarded local header review, and professional report templates.</p></div>
+    <div class="card"><span class="tag tag-pt">Shared Image</span><h3><a href="../Penetration-Testing-Labs/toolkit/README.md">Pinned Multi-Arch Toolkit</a></h3><p>SHA-256 verified Nmap, Nuclei, Gobuster, FFUF, Nikto, and SQLMap image.</p></div>
+  </div>
 </body>
 </html>

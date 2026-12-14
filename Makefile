@@ -1,12 +1,19 @@
 # Cybersecurity Home Lab and Practical Security Engineering Platform
 
-.PHONY: validate validate-soc validate-pentest help
+.PHONY: help validate validate-soc validate-pentest clean smoke backup restore lab-of-the-day export-results prefetch
 
 help:
 	@echo "Targets:"
-	@echo "  validate         Run all validators"
-	@echo "  validate-soc     Run SOC lab validators"
-	@echo "  validate-pentest Run penetration testing lab validators"
+	@echo "  validate         Run all SOC and Penetration Testing lab validators"
+	@echo "  validate-soc     Run SOC lab validators (17 labs)"
+	@echo "  validate-pentest Run penetration testing lab validators (11 domains)"
+	@echo "  clean            Stop all labs and remove Docker volumes"
+	@echo "  smoke            Start a small lab (LAB=suricata-lab) and verify health"
+	@echo "  backup           Back up Docker volumes to ./lab-volumes-backup.tar.gz"
+	@echo "  restore          Restore Docker volumes from ./lab-volumes-backup.tar.gz"
+	@echo "  lab-of-the-day   Pick a random lab and print its start command"
+	@echo "  export-results   Archive lab evidence folders into ./lab-results.tar.gz"
+	@echo "  prefetch         Pre-pull shared base images for offline use"
 
 validate: validate-soc validate-pentest
 
@@ -20,7 +27,7 @@ clean:
 	bash scripts/clean-all.sh
 
 smoke:
-	bash scripts/smoke-test.sh
+	bash scripts/smoke-test.sh $(LAB)
 
 backup:
 	bash scripts/backup-volumes.sh
