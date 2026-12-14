@@ -27,3 +27,12 @@ backup:
 
 restore:
 	bash scripts/restore-volumes.sh
+
+lab-of-the-day:
+	bash scripts/lab-of-the-day.sh
+
+export-results:
+	bash scripts/export-results.sh
+
+prefetch:
+	bash scripts/prefetch-images.sh
