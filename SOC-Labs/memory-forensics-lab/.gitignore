@@ -1,0 +1,9 @@
+# Memory dumps and analysis output are large / potentially malicious; never commit.
+samples/*.vmem
+samples/*.raw
+samples/*.mem
+samples/*.dmp
+output/
+.env
+__pycache__/
+*.pyc

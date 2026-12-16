@@ -1,0 +1,21 @@
+title: Lab Linux Reverse Shell via Bash or Python
+id: 9b1f7b2a-4e82-4e11-9d2a-100000000002
+status: experimental
+description: Detects interactive reverse shell patterns in Linux process creation telemetry.
+author: SOC-Labs Engineering
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+      - '/dev/tcp/'
+      - 'pty.spawn'
+      - 'nc -e /bin/'
+  condition: selection
+falsepositives:
+  - Authorized red-team exercises in isolated lab environments
+level: critical
+tags:
+  - attack.execution
+  - attack.t1059.004

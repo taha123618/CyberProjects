@@ -1,0 +1,5 @@
+.env
+vendor/
+output/
+__pycache__/
+*.pyc

@@ -1,0 +1,10 @@
+graphql
+health
+login
+api/users/101
+api/users/202
+api/tenants/alpha/orders
+api/tenants/beta/orders
+admin
+debug
+metrics

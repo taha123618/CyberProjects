@@ -44,6 +44,7 @@ PY
   elif command -v ruby >/dev/null 2>&1; then
     ruby -ryaml -e '
       src = File.read(ARGV[0])
+      src = src.gsub(/!(?:override|reset)(?=\s|$)/, "")
       if YAML.method(:safe_load).parameters.any? { |_, name| name == :aliases }
         YAML.safe_load(src, aliases: true)
       else
@@ -104,6 +105,49 @@ check_no_path_drift() {
   ! grep -qE "(~/soc-stack|\bsoc-lab/)" "$path"
 }
 
+# Every published port must be reachable: Docker silently drops publishing
+# for a container solely on an internal network, and web UIs must stay
+# loopback-only (the single deliberate exception is Velociraptor's
+# DOCKER_HOST_IP:8000 client-frontend bind for LAN endpoint enrollment).
+check_publishable_ports() {
+  python3 - <<'PYEOF'
+import json, subprocess, sys
+
+def main():
+    allowed_lan = {("velociraptor", "8000")}
+    for sub in ("elastic", "thehive", "velociraptor"):
+        path = f"{sub}/docker-compose.yml"
+        proc = subprocess.run(
+            ["docker", "compose", "--env-file", ".env.example", "-f", path,
+             "config", "--format", "json"],
+            capture_output=True, text=True)
+        if proc.returncode != 0:
+            print(f"FAIL compose config {path}: {proc.stderr.strip()}")
+            return 1
+        data = json.loads(proc.stdout)
+        nets = data.get("networks") or {}
+        internal = {n for n, c in nets.items() if (c or {}).get("internal")}
+        for svc, cfg in (data.get("services") or {}).items():
+            svc_nets = cfg.get("networks") or []
+            if isinstance(svc_nets, dict):
+                svc_nets = list(svc_nets)
+            for port in cfg.get("ports") or []:
+                if not isinstance(port, dict) or not port.get("published"):
+                    continue
+                if internal and svc_nets and all(n in internal for n in svc_nets):
+                    print(f"FAIL {path}:{svc} publishes {port.get('published')} but is only on internal networks {svc_nets}")
+                    return 1
+                host_ip = port.get("host_ip")
+                if host_ip not in ("127.0.0.1", "::1") and (svc, str(port.get("published"))) not in allowed_lan:
+                    print(f"FAIL {path}:{svc} non-loopback bind host_ip={host_ip!r} published={port.get('published')}")
+                    return 1
+    print("PASS publishable ports on elastic/thehive/velociraptor sub-stacks")
+    return 0
+
+sys.exit(main())
+PYEOF
+}
+
 for path in scripts/*.sh; do
   check bash -n "$path"
 done
@@ -125,6 +169,7 @@ if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; 
     velociraptor/docker-compose.yml; do
     check validate_compose --env-file .env.example -f "$path" config -q
   done
+  check check_publishable_ports
 fi
 
 check validate_xml fragment wazuh/rules/local_rules.xml

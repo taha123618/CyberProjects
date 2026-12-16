@@ -1,0 +1,9 @@
+.env
+*.pcap
+*.pcapng
+captures/
+evidence/
+output/
+vulnerability-reporting/reports/
+__pycache__/
+*.pyc

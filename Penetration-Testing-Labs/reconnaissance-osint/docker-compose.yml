@@ -1,0 +1,64 @@
+name: pentest-recon-lab
+
+services:
+  dns:
+    image: coredns/coredns:1.12.0
+    container_name: pentest-recon-dns
+    command: ["-conf", "/etc/coredns/Corefile"]
+    ports:
+      - "127.0.0.1:15353:53/udp"
+      - "127.0.0.1:15353:53/tcp"
+    volumes:
+      - ./config/Corefile:/etc/coredns/Corefile:ro
+      - ./config/hosts:/etc/coredns/hosts:ro
+    networks:
+      - recon-lab
+      - recon-lab-edge
+    security_opt:
+      - no-new-privileges:true
+
+  recon-target:
+    image: nginx:1.27-alpine
+    container_name: pentest-recon-target
+    ports:
+      - "127.0.0.1:18080:80"
+    networks:
+      - recon-lab
+      - recon-lab-edge
+    depends_on:
+      - dns
+    security_opt:
+      - no-new-privileges:true
+
+  toolkit:
+    image: pentest-toolkit:local
+    build:
+      context: ../toolkit
+    container_name: pentest-recon-toolkit
+    volumes:
+      - .:/lab:ro
+      - ./evidence:/lab/evidence
+    environment:
+      HOME: /tmp
+    command: ["sleep", "infinity"]
+    networks:
+      - recon-lab
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+
+networks:
+  # Assessment plane: no route off the host.
+  recon-lab:
+    internal: true
+  # Edge plane: only so Docker can publish the loopback ports. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # DNS server and web target join this masquerade-disabled bridge as well.
+  recon-lab-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

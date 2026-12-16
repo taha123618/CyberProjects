@@ -1,0 +1,69 @@
+[
+  {
+    "rule_id": "lab-ssh-bruteforce-ecs",
+    "name": "Lab - SSH Authentication Brute Force Burst",
+    "description": "Detects 5 or more failed SSH login events from a single source IP within 5 minutes.",
+    "risk_score": 65,
+    "severity": "medium",
+    "type": "threshold",
+    "index": ["logs-lab.endpoint-*"],
+    "query": "event.category: authentication and event.outcome: failure and service.name: sshd",
+    "threshold": {
+      "field": ["source.ip"],
+      "value": 5
+    },
+    "interval": "1m",
+    "from": "now-5m",
+    "tags": ["SOC-Lab", "Credential Access", "T1110"],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {"id": "TA0006", "name": "Credential Access"},
+        "technique": [{"id": "T1110", "name": "Brute Force"}]
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "rule_id": "lab-encoded-powershell-ecs",
+    "name": "Lab - Encoded PowerShell Execution",
+    "description": "Detects PowerShell or pwsh invocations with -EncodedCommand / -enc flags.",
+    "risk_score": 80,
+    "severity": "high",
+    "type": "query",
+    "index": ["logs-lab.endpoint-*"],
+    "query": "event.category: process and process.name: (powershell.exe or pwsh) and process.command_line: (*-enc* or *-EncodedCommand* or *FromBase64String*)",
+    "interval": "1m",
+    "from": "now-5m",
+    "tags": ["SOC-Lab", "Execution", "T1059.001"],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {"id": "TA0002", "name": "Execution"},
+        "technique": [{"id": "T1059", "name": "Command and Scripting Interpreter"}]
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "rule_id": "lab-cron-persistence-ecs",
+    "name": "Lab - Suspicious Cron Persistence File Creation",
+    "description": "Detects file creation or modification inside /etc/cron.d/ or /etc/cron.daily/.",
+    "risk_score": 73,
+    "severity": "high",
+    "type": "query",
+    "index": ["logs-lab.endpoint-*"],
+    "query": "event.category: file and file.path: (/etc/cron.d/* or /etc/cron.daily/*) and event.action: (creation or modification)",
+    "interval": "1m",
+    "from": "now-5m",
+    "tags": ["SOC-Lab", "Persistence", "T1053.003"],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {"id": "TA0003", "name": "Persistence"},
+        "technique": [{"id": "T1053", "name": "Scheduled Task/Job"}]
+      }
+    ],
+    "enabled": true
+  }
+]

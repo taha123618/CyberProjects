@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<directives>
+  <directive id="500101" name="OSSIM Lab: Repeated Web Admin Probe Followed by Auth Failure" priority="4">
+    <rule type="detector" name="Admin URI Probing" from="ANY" to="ANY" port_from="ANY" port_to="80,443" reliability="2" occurrence="3" plugin_id="1501" plugin_sid="403,404">
+      <rules>
+        <rule type="detector" name="Follow-on SSH Auth Failure" from="1:SRC_IP" to="1:DST_IP" port_from="ANY" port_to="22" reliability="6" time_out="120" occurrence="3" plugin_id="4003" plugin_sid="1,2"/>
+      </rules>
+    </rule>
+  </directive>
+</directives>

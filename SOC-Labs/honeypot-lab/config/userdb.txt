@@ -1,0 +1,11 @@
+# ':' separated: username:uid:password
+# '*' accepts any value; a leading '!' would DENY that password.
+root:x:root
+root:x:123456
+root:x:toor
+admin:x:admin
+admin:x:password
+user:x:user
+user:x:password
+test:x:test
+*:x:*

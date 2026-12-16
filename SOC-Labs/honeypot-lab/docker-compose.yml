@@ -1,0 +1,45 @@
+name: honeypot-lab
+
+services:
+  cowrie:
+    image: cowrie/cowrie:3.1.9
+    container_name: honeypot-cowrie
+    restart: "no"
+    networks:
+      - honeypot-net
+    volumes:
+      - ./config/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg:ro
+      - ./config/userdb.txt:/cowrie/cowrie-git/etc/userdb.txt:ro
+      - cowrie-logs:/cowrie/cowrie-git/var/log/cowrie
+      - cowrie-downloads:/cowrie/cowrie-git/var/lib/cowrie/downloads
+    environment:
+      - TZ=UTC
+
+  # Edge proxy: single host-facing hop, loopback-only, no masquerade.
+  edge-proxy:
+    image: nginx:1.27-alpine
+    container_name: honeypot-edge-proxy
+    restart: "no"
+    networks:
+      - honeypot-net
+      - honeypot-edge
+    ports:
+      - "127.0.0.1:2222:2222"
+    volumes:
+      - ./config/edge-proxy.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - cowrie
+
+networks:
+  honeypot-net:
+    driver: bridge
+    internal: true
+  honeypot-edge:
+    driver: bridge
+    internal: false
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+
+volumes:
+  cowrie-logs:
+  cowrie-downloads:

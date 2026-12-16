@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+samples/*.plaso
+samples/*.raw
+samples/*.img
+output/

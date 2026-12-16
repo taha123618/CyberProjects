@@ -1,0 +1,72 @@
+services:
+  nsm-victim-web:
+    image: nginx:1.27-alpine
+    container_name: so-lab-victim-web
+    networks:
+      - so-span-net
+    restart: unless-stopped
+
+  nsm-traffic-gen:
+    image: curlimages/curl:8.11.1
+    container_name: so-lab-traffic-gen
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+    networks:
+      - so-span-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Single host-facing hop. The victim keeps a single interface on the span
+  # network so tcpdump's eth0 capture still sees the synthetic traffic.
+  edge-proxy:
+    image: nginx:1.27-alpine
+    container_name: so-lab-edge-proxy
+    ports:
+      - "127.0.0.1:${SO_VICTIM_WEB_PORT:-18083}:8080"
+    volumes:
+      - ./config/edge-proxy.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - so-span-net
+      - so-span-net-edge
+    depends_on:
+      - nsm-victim-web
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - NET_BIND_SERVICE
+
+  pcap-recorder:
+    image: nicolaka/netshoot:v0.13
+    container_name: so-lab-pcap
+    network_mode: "service:nsm-victim-web"
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    volumes:
+      - ./pcaps:/pcaps
+    command: ["tcpdump", "-i", "eth0", "-w", "/pcaps/so-lab-exercise.pcap", "-U"]
+    depends_on:
+      - nsm-victim-web
+    restart: unless-stopped
+
+networks:
+  # Span plane: no route off the host; the recorder captures the victim's only
+  # interface here.
+  so-span-net:
+    driver: bridge
+    internal: true
+  # Edge plane: only so Docker can publish the loopback port. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # proxy joins this masquerade-disabled bridge as well.
+  so-span-net-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

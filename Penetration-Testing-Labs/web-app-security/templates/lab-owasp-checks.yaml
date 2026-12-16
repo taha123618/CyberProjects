@@ -1,0 +1,37 @@
+id: lab-owasp-checks
+info:
+  name: Local OWASP-style checks - exposed API docs and missing CSP
+  author: pentest-labs
+  severity: info
+  description: >-
+    Two checks against the local Juice Shop only: Swagger UI exposed at
+    /api-docs/, and a missing Content-Security-Policy response header.
+
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/api-docs/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - "Swagger UI"
+
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: header
+        words:
+          - "content-security-policy"
+        case-insensitive: true
+        negative: true

@@ -1,0 +1,38 @@
+name: pentest-infrastructure-lab
+
+services:
+  linux-audit-target:
+    image: alpine:3.21
+    container_name: pentest-linux-audit-target
+    command: ["sh", "-c", "while :; do sleep 3600; done"]
+    user: "65534:65534"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - infrastructure-lab
+
+  dvwa:
+    image: vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7
+    container_name: pentest-dvwa
+    ports:
+      - "127.0.0.1:18094:80"
+    networks:
+      - infrastructure-lab
+      - infrastructure-lab-edge
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  # Assessment plane: no route off the host.
+  infrastructure-lab:
+    internal: true
+  # Edge plane: only so Docker can publish the loopback port. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # DVWA fixture joins this second, masquerade-disabled bridge as well.
+  infrastructure-lab-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

@@ -1,0 +1,18 @@
+id: lab-tech-detect
+
+info:
+  name: Lab nginx technology detection
+  author: pentest-labs
+  severity: info
+  description: Detects the synthetic nginx target by its HTTP Server header.
+  tags: lab,tech,nginx
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers:
+      - type: word
+        part: header
+        words:
+          - "Server: nginx"

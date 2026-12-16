@@ -1,0 +1,3 @@
+# Custom Security Onion Suricata Rule (add to /opt/so/rules/nids/local.rules on SO VM)
+alert http any any -> $HOME_NET any (msg:"SO-LAB Simulated Reconnaissance & Beacon Traffic"; http.uri; content:"/so-lab-beacon"; classtype:trojan-activity; sid:2000701; rev:1;)
+alert http any any -> $HOME_NET any (msg:"SO-LAB Suspicious Path Traversal Probe"; http.uri; content:"../etc/passwd"; classtype:web-application-attack; sid:2000702; rev:1;)

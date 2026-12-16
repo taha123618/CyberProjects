@@ -1,0 +1,53 @@
+{
+  "domain": "lab.invalid",
+  "users": [
+    {
+      "samAccountName": "j.analyst",
+      "enabled": true,
+      "dont_req_preauth": true,
+      "spns": [],
+      "adminCount": false
+    },
+    {
+      "samAccountName": "svc_sql_lab",
+      "enabled": true,
+      "dont_req_preauth": false,
+      "spns": ["MSSQLSvc/sql01.lab.invalid:1433"],
+      "supported_enctypes": ["RC4_HMAC"],
+      "adminCount": false
+    },
+    {
+      "samAccountName": "svc_backup_hardened",
+      "enabled": true,
+      "dont_req_preauth": false,
+      "spns": ["BackupSvc/bk01.lab.invalid"],
+      "supported_enctypes": ["AES256_CTS_HMAC_SHA1_96"],
+      "gmsa": true,
+      "adminCount": false
+    },
+    {
+      "samAccountName": "tier0_admin",
+      "enabled": true,
+      "dont_req_preauth": false,
+      "spns": [],
+      "adminCount": true,
+      "protected_users_member": true
+    }
+  ],
+  "computers": [
+    {
+      "name": "DC01.lab.invalid",
+      "is_dc": true,
+      "unconstrained_delegation": true
+    },
+    {
+      "name": "APP01.lab.invalid",
+      "is_dc": false,
+      "unconstrained_delegation": true
+    }
+  ],
+  "acls": [
+    {"principal": "j.analyst", "right": "GenericAll", "target": "IT-Helpdesk"},
+    {"principal": "IT-Helpdesk", "right": "WriteDacl", "target": "Domain Admins"}
+  ]
+}

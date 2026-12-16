@@ -1,0 +1,14 @@
+# Intentionally insecure Kubernetes Pod manifest for Trivy / Checkov scanning ONLY.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-insecure-nginx
+spec:
+  hostNetwork: true
+  containers:
+    - name: nginx
+      image: nginx:1.27-alpine
+      securityContext:
+        privileged: true
+        allowPrivilegeEscalation: true
+        runAsUser: 0

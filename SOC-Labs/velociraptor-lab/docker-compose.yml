@@ -1,0 +1,45 @@
+services:
+  velociraptor-server:
+    image: ghcr.io/velocidex/velociraptor-server:${VELOCIRAPTOR_VERSION:-0.77.3}
+    container_name: velo-lab-server
+    environment:
+      - VELOCIRAPTOR_USERNAME=admin
+      - VELOCIRAPTOR_PASSWORD=${VELOCIRAPTOR_PASSWORD}
+      - VELOCIRAPTOR_HOSTNAME=velociraptor-server
+    ports:
+      - "127.0.0.1:${VELOCIRAPTOR_GUI_PORT:-18889}:8889"
+      - "127.0.0.1:${VELOCIRAPTOR_FRONTEND_PORT:-18000}:8000"
+    volumes:
+      - ./etc:/etc/velociraptor
+      - ./datastore:/var/lib/velociraptor
+      - ./artifacts:/opt/lab-artifacts:ro
+    networks:
+      - dfir-net
+      - dfir-net-edge
+    restart: unless-stopped
+
+  linux-endpoint:
+    image: ubuntu:22.04
+    container_name: velo-lab-endpoint
+    depends_on:
+      - velociraptor-server
+    volumes:
+      - ./etc:/opt/velo-config:ro
+      - ./artifacts:/opt/lab-artifacts:ro
+    command: ["/bin/bash", "-c", "mkdir -p /var/tmp/lab-forensics && sleep infinity"]
+    networks:
+      - dfir-net
+    restart: unless-stopped
+
+networks:
+  # Endpoint plane: no route off the host; agents enroll here.
+  dfir-net:
+    driver: bridge
+    internal: true
+  # Edge plane: only so Docker can publish the loopback ports. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # server joins this masquerade-disabled bridge as well.
+  dfir-net-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

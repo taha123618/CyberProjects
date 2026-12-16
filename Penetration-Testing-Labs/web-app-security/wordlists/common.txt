@@ -1,0 +1,13 @@
+api
+api-docs
+assets
+favicon.ico
+index.html
+login
+logout
+main.js
+package.json
+privacy-policy
+profile
+robots.txt
+swagger.json

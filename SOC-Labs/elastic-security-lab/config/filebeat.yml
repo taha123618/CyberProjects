@@ -1,0 +1,23 @@
+filebeat.inputs:
+  - type: filestream
+    id: elastic-lab-endpoint-events
+    enabled: true
+    paths:
+      - /var/log/lab-telemetry/*.jsonl
+    parsers:
+      - ndjson:
+          keys_under_root: true
+          overwrite_keys: true
+          add_error_key: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  username: "elastic"
+  password: "${ELASTIC_PASSWORD}"
+  index: "logs-lab.endpoint-%{+yyyy.MM.dd}"
+
+setup.ilm.enabled: false
+setup.template.name: "logs-lab-endpoint"
+setup.template.pattern: "logs-lab.endpoint-*"
+setup.kibana:
+  host: "http://kibana:5601"

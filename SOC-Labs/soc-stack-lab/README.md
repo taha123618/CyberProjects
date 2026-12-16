@@ -1,5 +1,11 @@
 # SOC & DFIR Home Lab
 
+## Purpose & Objectives
+
+- Run a unified six-tool SOC stack (Wazuh + Elastic Security + Suricata + TheHive + MISP + Velociraptor) on a single Docker host.
+- Demonstrate end-to-end detection → triage → case management → threat-intel enrichment → forensic response.
+- Provide rotated Wazuh credentials and secret-file API keys as a production-style baseline.
+
 Wazuh, Elastic Security, Suricata, TheHive, MISP, and Velociraptor on one Docker host (`SOC-Labs/soc-stack-lab/`).
 
 > Status: repository files are complete and syntax-checked. Deployment, credentials, endpoint enrollment, and live testing remain manual.
@@ -94,6 +100,8 @@ TheHive may require a free Community license; see StrangeBee's licensing documen
 
 Web UIs defined in the Compose files and in the Wazuh/MISP overrides (via `!override`) bind to `127.0.0.1` (and `${DOCKER_HOST_IP}:8000` for Velociraptor client traffic). Keep the host on an isolated lab network; from another machine, access localhost-bound UIs via `ssh -L`.
 
+Each first-party sub-stack (`elastic`, `thehive`, `velociraptor`) has two network planes: an `internal`/`soc-net` data plane where backends and integrations live, plus a masquerade-disabled `edge` bridge. Docker cannot publish ports for a container that is solely on an internal network, so only the browser/API-facing services (Elasticsearch, Kibana, TheHive, Velociraptor GUI) also join `edge`; backends (Filebeat, Cassandra, the TheHive index) stay off it. The edge grants no outbound NAT and all host bindings there remain `127.0.0.1`-only. The one deliberate exception is Velociraptor's client-frontend port `8000`, bound to `${DOCKER_HOST_IP}` so endpoints on the lab LAN can enroll; set `DOCKER_HOST_IP=127.0.0.1` for a single-host deployment. Vendored upstream stacks (`vendor/wazuh-docker`, `vendor/misp-docker`) are not edited in place: this repo pins them via `setup.sh` and enforces loopback bindings through the `docker-compose.override.yml` wrappers in `wazuh/` and `misp/`, which is why `scripts/up.sh` must be used rather than running Compose inside `vendor/` directly.
+
 ## Endpoints
 
 See the [endpoint enrollment and integrations guide](docs/endpoints-and-integrations.md) for Linux/Windows Wazuh agents, Sysmon, Velociraptor clients, custom Wazuh rules, and active response.
@@ -101,6 +109,24 @@ See the [endpoint enrollment and integrations guide](docs/endpoints-and-integrat
 ## Test the pipeline
 
 See the [purple-team walkthrough](docs/purple-team.md).
+
+## Expected Results
+
+- `docker compose ps` (or `docker ps`) shows the Wazuh stack, Elasticsearch, Kibana, Filebeat, Suricata, TheHive, Cassandra, MISP, and Velociraptor containers in a `running`/`healthy` state after `up.sh` returns.
+- Each UI in the access table answers over its loopback port: `https://localhost` (Wazuh), `http://localhost:5601` (Kibana), `http://localhost:9000` (TheHive), `https://localhost:8443` (MISP), `https://localhost:8889` (Velociraptor).
+- After `bash scripts/configure-wazuh.sh`, `wazuh-analysisd -t` passes and the custom rules plus MISP/TheHive integrations are active with keys read from `/var/ossec/etc/secrets/`.
+- The purple-team walkthrough produces Wazuh alerts (level 10+ forwarded to TheHive), a MISP indicator lookup match, a TheHive case, `eve.json`-derived Suricata events, and Filebeat-shipped documents visible in Kibana `Discover`.
+
+## Troubleshooting
+
+- **`up.sh` aborts on a port conflict**: another Wazuh lab already holds `443`, `1514`, `1515`, `9200`, or `55000`. Run `bash scripts/down.sh --clean` in that lab before starting this stack.
+- **Stale volume or credential mismatch on startup**: the `.soc-lab-stamp` guard resets `single-node_*` volumes automatically; if it still fails, `bash scripts/down.sh --clean` and re-run `setup.sh`, which rotates credentials consistently.
+- **`vm.max_map_count` errors from Wazuh Indexer/Elasticsearch**: `sudo sysctl -w vm.max_map_count=262144` on Linux hosts.
+- **`analysisd` crashes during configuration**: `up.sh` fails fast here by design. Run `bash scripts/configure-wazuh.sh` on a clean start and keep rule IDs unique; the script validates with `wazuh-analysisd -t` before restarting.
+- **MISP or TheHive integration silently inactive**: the API keys must exist in `.env` before `configure-wazuh.sh` runs, and the secret files must be mode `640`. Re-run the script after adding them.
+- **Velociraptor client cannot enroll**: clients connect to `https://<DOCKER_HOST_IP>:8000/`, so `DOCKER_HOST_IP` must be set to the host's lab IP before `setup.sh`, not left as `127.0.0.1`.
+- **No LAN packets in Suricata**: Docker Desktop / WSL2 cannot capture real LAN traffic. Set `CAPTURE_IFACE` to a Linux host interface and use a Linux host for the PCAP ring.
+- **TheHive asks for a license**: TheHive 5 requires a free Community license for some features; register it with StrangeBee before relying on case workflows.
 
 ## Docs
 

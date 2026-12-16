@@ -6,6 +6,10 @@ services:
     environment:
       - VELOCIRAPTOR_HOSTNAME=${DOCKER_HOST_IP}
       - VELOCIRAPTOR_INITIAL_ADMIN_PASSWORD=${VELOCIRAPTOR_PASSWORD}
+    # GUI stays loopback-only (reachable via the edge plane). The frontend
+    # port 8000 is client enrollment: by design it binds DOCKER_HOST_IP so
+    # endpoints on the lab LAN can enroll; set DOCKER_HOST_IP=127.0.0.1 in
+    # .env for a single-host deployment. See docs/docker-setup.md.
     ports:
       - "${DOCKER_HOST_IP}:8000:8000"
       - "127.0.0.1:8889:8889"
@@ -13,6 +17,13 @@ services:
       - ./etc:/etc/velociraptor
       - ./datastore:/datastore
     restart: unless-stopped
-    networks: [soc-net]
+    networks: [soc-net, edge]
 networks:
   soc-net: {external: true}
+  # Edge plane: so Docker can publish the loopback GUI port (a container
+  # solely on an internal/external integration network cannot reliably
+  # publish). Masquerade disabled: no outbound NAT is granted here.
+  edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

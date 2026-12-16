@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/Penetration-Testing-Labs/toolkit"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/Penetration-Testing-Labs/api-microservices-security"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/Penetration-Testing-Labs/password-security"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/Penetration-Testing-Labs/web-app-security/sqli-target"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/SOC-Labs/sigma-yara-hunting-lab"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/SOC-Labs/memory-forensics-lab"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "pip"
+    directory: "/Penetration-Testing-Labs/api-microservices-security"
+    schedule:
+      interval: "weekly"

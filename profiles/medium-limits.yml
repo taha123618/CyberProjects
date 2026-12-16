@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# Reference Compose resource-limit anchor for 8 GB RAM hosts (Medium profile).
+# Copy the x-medium-limits anchor into a lab's local docker-compose.override.yml if needed.
+x-medium-limits: &medium-limits
+  mem_limit: 1536m
+  cpus: "2.0"
+  pids_limit: 512
+
+services: {}

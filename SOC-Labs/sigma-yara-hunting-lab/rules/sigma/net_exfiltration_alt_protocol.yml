@@ -1,0 +1,21 @@
+title: Lab Suspicious Sensitive File Exfiltration Over HTTP or Raw TCP
+id: 9b1f7b2a-4e82-4e11-9d2a-100000000005
+status: experimental
+description: Detects command-line exfiltration patterns posting sensitive files over HTTP/curl or piping archives to netcat.
+author: SOC-Labs Engineering
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+      - '--data-binary @/etc/'
+      - '-F file=@/etc/'
+      - '| nc '
+  condition: selection
+falsepositives:
+  - Authorized configuration backup transfers in staging
+level: high
+tags:
+  - attack.exfiltration
+  - attack.t1048

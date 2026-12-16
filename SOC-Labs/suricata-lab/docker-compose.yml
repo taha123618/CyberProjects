@@ -1,0 +1,92 @@
+services:
+  victim-web:
+    image: nginx:1.27-alpine
+    container_name: suricata-lab-victim
+    networks:
+      - suricata-lab-net
+    restart: unless-stopped
+
+  suricata:
+    image: jasonish/suricata:${SURICATA_VERSION:-8.0.1}
+    container_name: suricata-lab-ids
+    network_mode: "service:victim-web"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./config/suricata.yaml:/etc/suricata/suricata.yaml:ro
+      - ./rules/local.rules:/var/lib/suricata/rules/local.rules:ro
+      - ./config/threshold.config:/etc/suricata/threshold.config:ro
+      - ./logs:/var/log/suricata
+    command: ["-i", "eth0", "-c", "/etc/suricata/suricata.yaml", "-S", "/var/lib/suricata/rules/local.rules"]
+    depends_on:
+      - victim-web
+    restart: unless-stopped
+
+  evebox:
+    image: jasonish/evebox:${EVEBOX_VERSION:-0.32.0}
+    container_name: suricata-lab-evebox
+    ports:
+      - "127.0.0.1:${EVEBOX_PORT:-15636}:5636"
+    volumes:
+      - ./logs:/var/log/suricata:ro
+      - evebox-data:/root/.cache/evebox
+    command: ["evebox", "oneshot", "--host", "0.0.0.0", "--no-open", "--no-wait", "/var/log/suricata/eve.json"]
+    networks:
+      - suricata-lab-edge
+    depends_on:
+      - suricata
+    restart: unless-stopped
+
+  # Single host-facing hop for the victim UI. The victim itself stays on the
+  # internal detection network, so IDS traffic is never routed through here.
+  edge-proxy:
+    image: nginx:1.27-alpine
+    container_name: suricata-lab-edge-proxy
+    ports:
+      - "127.0.0.1:${VICTIM_WEB_PORT:-18081}:8080"
+    volumes:
+      - ./config/edge-proxy.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - suricata-lab-net
+      - suricata-lab-edge
+    depends_on:
+      - victim-web
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - NET_BIND_SERVICE
+
+  traffic-gen:
+    image: curlimages/curl:8.11.1
+    container_name: suricata-lab-traffic
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+    networks:
+      - suricata-lab-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  # Detection plane: no route off the host, used by the IDS and the traffic generator.
+  suricata-lab-net:
+    driver: bridge
+    internal: true
+  # Edge plane: exists only so Docker can publish loopback ports for the two
+  # browser-facing services. IP masquerade is disabled so containers get no
+  # outbound NAT on this bridge; only 127.0.0.1 host bindings are exposed.
+  suricata-lab-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+
+volumes:
+  evebox-data:

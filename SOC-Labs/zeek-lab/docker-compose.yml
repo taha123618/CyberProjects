@@ -1,0 +1,74 @@
+services:
+  victim-web:
+    image: nginx:1.27-alpine
+    container_name: zeek-lab-victim
+    networks:
+      - zeek-lab-net
+    restart: unless-stopped
+
+  zeek:
+    image: zeek/zeek:${ZEEK_VERSION:-7.0.4}
+    container_name: zeek-lab-sensor
+    network_mode: "service:victim-web"
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    working_dir: /logs
+    volumes:
+      - ./zeek-scripts/lab-detections.zeek:/opt/zeek-lab/lab-detections.zeek:ro
+      - ./logs:/logs
+    command: ["zeek", "-C", "-i", "eth0", "LogAscii::use_json=T", "/opt/zeek-lab/lab-detections.zeek"]
+    depends_on:
+      - victim-web
+    restart: unless-stopped
+
+  # Single host-facing hop. The victim keeps a single interface on the internal
+  # network so the Zeek sensor's eth0 capture still sees the attack traffic.
+  edge-proxy:
+    image: nginx:1.27-alpine
+    container_name: zeek-lab-edge-proxy
+    ports:
+      - "127.0.0.1:${VICTIM_WEB_PORT:-18082}:8080"
+    volumes:
+      - ./config/edge-proxy.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - zeek-lab-net
+      - zeek-lab-edge
+    depends_on:
+      - victim-web
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - NET_BIND_SERVICE
+
+  traffic-gen:
+    image: curlimages/curl:8.11.1
+    container_name: zeek-lab-traffic
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+    networks:
+      - zeek-lab-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  # Detection plane: no route off the host; the sensor and traffic generator
+  # both live here, and the victim's only NIC is on this bridge.
+  zeek-lab-net:
+    driver: bridge
+    internal: true
+  # Edge plane: only so Docker can publish the loopback port. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # proxy joins this masquerade-disabled bridge as well.
+  zeek-lab-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

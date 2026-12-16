@@ -1,0 +1,20 @@
+name: Custom.Linux.Detection.CronAndTmpHunt
+description: |
+  Hunts for newly created persistence entries under /etc/cron.d/ and suspicious
+  scripts or marker files dropped inside /var/tmp/lab-forensics/.
+author: SOC-Labs Engineering
+type: CLIENT
+parameters:
+  - name: CronGlob
+    default: /etc/cron.d/*
+  - name: TmpGlob
+    default: /var/tmp/lab-forensics/*
+sources:
+  - name: CronEntries
+    query: |
+      SELECT OSPath, Size, Mtime, read_file(filename=OSPath, length=512) AS Preview
+      FROM glob(globs=CronGlob)
+  - name: LabForensicsDrops
+    query: |
+      SELECT OSPath, Size, Mtime, hash(path=OSPath).SHA256 AS SHA256
+      FROM glob(globs=TmpGlob)

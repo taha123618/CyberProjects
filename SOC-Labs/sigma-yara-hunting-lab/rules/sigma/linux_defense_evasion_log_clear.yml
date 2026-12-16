@@ -1,0 +1,23 @@
+title: Lab Linux Log Tampering or Security Agent Disabling
+id: 9b1f7b2a-4e82-4e11-9d2a-100000000003
+status: experimental
+description: Detects attempts to clear audit/system logs or stop endpoint security services (auditd/wazuh-agent).
+author: SOC-Labs Engineering
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+      - 'truncate -s 0 /var/log/'
+      - 'shred -u /var/log/'
+      - 'systemctl stop wazuh-agent'
+      - 'systemctl stop auditd'
+  condition: selection
+falsepositives:
+  - Authorized log-rotation or maintenance windows
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1070.004
+  - attack.t1562.001

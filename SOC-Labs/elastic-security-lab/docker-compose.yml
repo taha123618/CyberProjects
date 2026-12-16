@@ -1,0 +1,110 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-8.19.0}
+    container_name: es-lab-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - ES_JAVA_OPTS=-Xms${ES_HEAP_SIZE:-1g} -Xmx${ES_HEAP_SIZE:-1g}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "127.0.0.1:${ELASTIC_PORT:-19200}:9200"
+    volumes:
+      - es-lab-data:/usr/share/elasticsearch/data
+    networks:
+      - elastic-siem-net
+      - elastic-siem-edge
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf --user \"elastic:$$ELASTIC_PASSWORD\" http://localhost:9200/_cluster/health | grep -qE 'green|yellow'"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+
+  kibana-password-setup:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-8.19.0}
+    container_name: es-lab-kibana-setup
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - KIBANA_PASSWORD=${KIBANA_PASSWORD}
+    command:
+      - /bin/bash
+      - -c
+      - |
+        set -euo pipefail
+        # Use --user (not `-K -`) so stdin is left free for the JSON body.
+        curl -sf --user "elastic:$$ELASTIC_PASSWORD" \
+          http://elasticsearch:9200/_security/user/kibana_system/_password \
+          -H 'Content-Type: application/json' \
+          -d @- <<EOF
+        {"password":"$$KIBANA_PASSWORD"}
+        EOF
+    networks:
+      - elastic-siem-net
+    restart: "no"
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:${ELASTIC_VERSION:-8.19.0}
+    container_name: es-lab-kibana
+    depends_on:
+      kibana-password-setup:
+        condition: service_completed_successfully
+    environment:
+      - ELASTICSEARCH_HOSTS=["http://elasticsearch:9200"]
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD}
+      - XPACK_SECURITY_ENCRYPTIONKEY=${KIBANA_ENCRYPTION_KEY}
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=${KIBANA_ENCRYPTION_KEY}
+      - XPACK_REPORTING_ENCRYPTIONKEY=${KIBANA_ENCRYPTION_KEY}
+    ports:
+      - "127.0.0.1:${KIBANA_PORT:-15601}:5601"
+    networks:
+      - elastic-siem-net
+      - elastic-siem-edge
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:5601/api/status | grep -q '\"overall\"'"]
+      interval: 15s
+      timeout: 10s
+      retries: 25
+    restart: unless-stopped
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:${ELASTIC_VERSION:-8.19.0}
+    container_name: es-lab-filebeat
+    user: root
+    depends_on:
+      kibana:
+        condition: service_healthy
+    environment:
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+    volumes:
+      - ./config/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./logs:/var/log/lab-telemetry:ro
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    networks:
+      - elastic-siem-net
+    restart: unless-stopped
+
+networks:
+  # Telemetry plane: no route off the host; Filebeat and Kibana talk here.
+  elastic-siem-net:
+    driver: bridge
+    internal: true
+  # Edge plane: only so Docker can publish the loopback ports. Docker cannot
+  # publish ports for a container that is solely on an internal network, so the
+  # two browser-facing services join this masquerade-disabled bridge as well.
+  elastic-siem-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+
+volumes:
+  es-lab-data:

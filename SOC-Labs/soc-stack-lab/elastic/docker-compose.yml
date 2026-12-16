@@ -15,7 +15,7 @@ services:
       test: ["CMD-SHELL", "printf 'user = \"elastic:%s\"\\n' \"$$ELASTIC_PASSWORD\" | curl -sf -K - http://localhost:9200 >/dev/null"]
       interval: 10s
       retries: 30
-    networks: [internal]
+    networks: [internal, edge]
 
   setup:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.19.0
@@ -44,7 +44,7 @@ services:
       - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD}
       - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=${KIBANA_ENCRYPTION_KEY}
     ports: ["127.0.0.1:5601:5601"]
-    networks: [internal]
+    networks: [internal, edge]
 
   filebeat:
     image: docker.elastic.co/beats/filebeat:8.19.0
@@ -66,4 +66,12 @@ volumes:
     external: true
     name: single-node_wazuh_logs
 networks:
-  internal:
+  # Telemetry plane: no route off the host; Kibana talks to Elasticsearch here
+  # and Filebeat ships here. Docker cannot publish ports for a container that
+  # is solely on an internal network, so the two browser/API-facing services
+  # also join the edge plane purely so their loopback ports publish.
+  internal: {internal: true}
+  edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
