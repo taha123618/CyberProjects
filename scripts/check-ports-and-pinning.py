@@ -75,7 +75,7 @@ def main() -> int:
         for e in port_errors:
             print(f"  - {e}", file=sys.stderr)
     else:
-        print("PASS zero unintended loopback port collisions across all 28 labs")
+        print("PASS zero unintended loopback port collisions across all labs")
 
     return 1 if (pin_errors or port_errors) else 0
 

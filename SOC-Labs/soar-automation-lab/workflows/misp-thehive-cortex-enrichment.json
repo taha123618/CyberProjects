@@ -1,0 +1,77 @@
+{
+  "name": "SOC SOAR: SIEM Alert -> MISP/Cortex Enrichment -> TheHive Case",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "SIEM Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "soc-alert-ingest",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Enrich Observable (MISP / Cortex Relay)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://enrichment-relay:8088/enrich",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"src_ip\": \"{{$json.body.src_ip}}\", \"rule_id\": \"{{$json.body.rule_id}}\"}"
+      }
+    },
+    {
+      "id": "3",
+      "name": "High-Confidence IOC?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.matched}}",
+              "value2": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4",
+      "name": "Open TheHive Case",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 220],
+      "parameters": {
+        "method": "POST",
+        "url": "http://enrichment-relay:8088/thehive/case",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"title\": \"SOAR Alert: \" + $json.observable, \"verdict\": $json.enrichment.cortex_verdict}"
+      }
+    }
+  ],
+  "connections": {
+    "SIEM Alert Webhook": {
+      "main": [[{"node": "Enrich Observable (MISP / Cortex Relay)", "type": "main", "index": 0}]]
+    },
+    "Enrich Observable (MISP / Cortex Relay)": {
+      "main": [[{"node": "High-Confidence IOC?", "type": "main", "index": 0}]]
+    },
+    "High-Confidence IOC?": {
+      "main": [[{"node": "Open TheHive Case", "type": "main", "index": 0}], []]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

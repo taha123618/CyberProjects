@@ -61,7 +61,7 @@
         '<div><strong>CyberProjects</strong> — Isolated SOC, DFIR, Threat Hunting &amp; Penetration Testing Engineering Platform (Authorized Lab Use Only).</div>' +
         '<div>' +
           '<a href="index.html">Overview</a> &middot; ' +
-          '<a href="catalog.html">29 Labs</a> &middot; ' +
+          '<a href="catalog.html">37 Labs</a> &middot; ' +
           '<a href="architecture.html">Threat Model</a> &middot; ' +
           '<a href="mitre.html">MITRE ATT&amp;CK</a> &middot; ' +
           '<a href="' + REPO_URL + '" target="_blank" rel="noopener">GitHub Source</a>' +

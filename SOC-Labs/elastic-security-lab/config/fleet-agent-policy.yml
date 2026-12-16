@@ -1,0 +1,32 @@
+# Reference Elastic Fleet & Elastic Agent Policy (Defend + System + Network Telemetry)
+# Import or replicate in Kibana -> Management -> Fleet -> Agent Policies.
+id: soc-lab-endpoint-policy
+name: SOC Lab Endpoint & Security Policy
+namespace: soc_lab
+monitoring_enabled:
+  - logs
+  - metrics
+package_policies:
+  - name: elastic-defend-lab
+    package:
+      name: endpoint
+      version: 8.19.0
+    inputs:
+      - type: endpoint
+        enabled: true
+        streams: []
+  - name: system-auth-and-syslog
+    package:
+      name: system
+      version: 1.59.0
+    inputs:
+      - type: logfile
+        enabled: true
+        streams:
+          - data_stream:
+              dataset: system.auth
+              type: logs
+            vars:
+              paths:
+                - /var/log/auth.log*
+                - /var/log/secure*

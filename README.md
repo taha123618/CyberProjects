@@ -18,8 +18,9 @@ See [docs/demo.md](docs/demo.md) for a sample first lab run. See [docs/glossary.
 
 | Collection | Purpose | Start Here |
 |---|---|---|
-| [SOC-Labs](SOC-Labs/README.md) | SIEM, XDR, NIDS/NIPS, NSM, threat intelligence, DFIR, case management, detection engineering | [SOC lab index](SOC-Labs/README.md) |
-| [Penetration-Testing-Labs](Penetration-Testing-Labs/README.md) | Reconnaissance, network, web, infrastructure, identity, cloud, API, DFIR, and reporting exercises | [Pentest lab index](Penetration-Testing-Labs/README.md) |
+| [SOC-Labs](SOC-Labs/README.md) | SIEM, XDR, NIDS/NIPS, NSM, SOAR, Graylog, AD Telemetry, CTI, DFIR, detection engineering (20 labs) | [SOC lab index](SOC-Labs/README.md) |
+| [Penetration-Testing-Labs](Penetration-Testing-Labs/README.md) | Reconnaissance, network, web, infrastructure, identity, cloud, API, DFIR, and CVSS reporting (11 domains + toolkit) | [Pentest domain index](Penetration-Testing-Labs/README.md) |
+| [pentest-labs](pentest-labs/README.md) | Multi-service OWASP Web/API, 3-tier pivoting, AD/ADCS auditing, LocalStack Cloud, and isolated analyst workstation ranges (5 ranges) | [Pentest ranges index](pentest-labs/README.md) |
 
 ## Validation
 
@@ -40,7 +41,7 @@ Each SOC lab also has its own `scripts/validate.sh` for local, single-lab checks
 - `make grade` runs the offline 11-check self-grading scorecard ([scripts/grade.sh](scripts/grade.sh)) across SOC and Pentest unit tests, Sigma hunting, Purple-Team bridges, CVSS reporting, wireless auditing, MITRE coverage, and cloud IaC baselines.
 - `make preflight` checks host RAM, disk, Docker daemon, and loopback port availability ([scripts/preflight.sh](scripts/preflight.sh)).
 - `make mitre` regenerates the MITRE ATT&CK Navigator layer ([docs/mitre-attack-layer.json](docs/mitre-attack-layer.json)) and matrix ([docs/mitre-coverage.md](docs/mitre-coverage.md)).
-- Governance & guides: [SECURITY.md](SECURITY.md) · [docs/threat-model.md](docs/threat-model.md) · [docs/capstone-walkthrough.md](docs/capstone-walkthrough.md) · [docs/purple-team-tracks.md](docs/purple-team-tracks.md) · [docs/mitre-coverage.md](docs/mitre-coverage.md) · [docs/ports.md](docs/ports.md) · [profiles/README.md](profiles/README.md).
+- Governance & guides: [SECURITY.md](SECURITY.md) · [docs/safe-usage-disclaimer.md](docs/safe-usage-disclaimer.md) · [docs/lab-selection-guide.md](docs/lab-selection-guide.md) · [docs/threat-model.md](docs/threat-model.md) · [docs/capstone-walkthrough.md](docs/capstone-walkthrough.md) · [docs/purple-team-tracks.md](docs/purple-team-tracks.md) · [docs/mitre-coverage.md](docs/mitre-coverage.md) · [docs/ports.md](docs/ports.md) · [profiles/README.md](profiles/README.md).
 - `make clean` stops all labs and removes volumes.
 - `make backup` / `make restore` save and restore Docker volumes.
 - `make smoke` runs a smoke test on a small lab.

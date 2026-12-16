@@ -1,0 +1,32 @@
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <CheckRevocation/>
+  <EventFiltering>
+    <!-- Event ID 1: Process Creation (focus on LOLBins, Kerberos/AD tools, PowerShell) -->
+    <RuleGroup name="ProcessCreation" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image condition="end with">powershell.exe</Image>
+        <Image condition="end with">cmd.exe</Image>
+        <Image condition="end with">certutil.exe</Image>
+        <Image condition="end with">ntdsutil.exe</Image>
+        <Image condition="end with">nltest.exe</Image>
+        <Image condition="end with">wmic.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+    <!-- Event ID 3: Network Connection (LDAP, Kerberos, SMB, WinRM) -->
+    <RuleGroup name="NetworkConnect" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <DestinationPort condition="is">88</DestinationPort>
+        <DestinationPort condition="is">389</DestinationPort>
+        <DestinationPort condition="is">445</DestinationPort>
+        <DestinationPort condition="is">5985</DestinationPort>
+      </NetworkConnect>
+    </RuleGroup>
+    <!-- Event ID 10: ProcessAccess targeting LSASS -->
+    <RuleGroup name="LSASSAccess" groupRelation="or">
+      <ProcessAccess onmatch="include">
+        <TargetImage condition="end with">lsass.exe</TargetImage>
+      </ProcessAccess>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

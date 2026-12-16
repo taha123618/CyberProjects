@@ -1,0 +1,21 @@
+# Reference Filebeat / Elastic & Wazuh EVE JSON Pipeline for Suricata Alerts
+# Forward Suricata eve.json directly into SOC-Labs/elastic-security-lab or Wazuh Manager.
+filebeat.inputs:
+  - type: filestream
+    id: suricata-eve-json
+    enabled: true
+    paths:
+      - /var/log/suricata/eve.json
+    parsers:
+      - ndjson:
+          target: suricata.eve
+          add_error_key: true
+    fields:
+      event.module: suricata
+      event.dataset: suricata.eve
+      lab.source: suricata-lab
+    fields_under_root: true
+
+output.elasticsearch:
+  hosts: ["http://127.0.0.1:19200"]
+  index: "suricata-eve-%{+yyyy.MM.dd}"

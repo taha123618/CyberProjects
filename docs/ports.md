@@ -7,8 +7,13 @@ All published host ports across `SOC-Labs/` and `Penetration-Testing-Labs/` bind
 | Port (`127.0.0.1`) | Protocol | Lab | Service |
 |---|---|---|---|
 | `2222` | TCP | `SOC-Labs/honeypot-lab` | Cowrie SSH honeypot (via loopback edge proxy) |
+| `12201` | TCP/UDP | `SOC-Labs/opensearch-graylog-lab` | Graylog GELF structured log input |
+| `15140` | UDP | `SOC-Labs/opensearch-graylog-lab` | Graylog Syslog input |
 | `15601` | TCP | `SOC-Labs/elastic-security-lab` | Kibana / Elastic Security UI |
+| `15602` | TCP | `SOC-Labs/ad-telemetry-lab` | OpenSearch Dashboards (AD & Sysmon telemetry) |
 | `15636` | TCP | `SOC-Labs/suricata-lab` | EveBox alert triage UI |
+| `15678` | TCP | `SOC-Labs/soar-automation-lab` | n8n SOAR UI & Alert Webhooks |
+| `15985` | TCP | `SOC-Labs/ad-telemetry-lab` | Fluent Bit HTTP Windows/Sysmon telemetry receiver |
 | `18000` | TCP | `SOC-Labs/velociraptor-lab` | Velociraptor client frontend |
 | `18081` | TCP | `SOC-Labs/suricata-lab` | Suricata victim web target |
 | `18082` | TCP | `SOC-Labs/zeek-lab` | Zeek victim web target |
@@ -19,7 +24,9 @@ All published host ports across `SOC-Labs/` and `Penetration-Testing-Labs/` bind
 | `18889` | TCP | `SOC-Labs/velociraptor-lab` | Velociraptor admin GUI |
 | `19000` | TCP | `SOC-Labs/thehive-cortex-lab` | TheHive 5 UI (shared only with `soc-stack-lab/thehive`) |
 | `19001` | TCP | `SOC-Labs/thehive-cortex-lab` | Cortex 3 UI / API |
+| `19002` | TCP | `SOC-Labs/opensearch-graylog-lab` | Graylog Web UI & REST API |
 | `19200` | TCP | `SOC-Labs/elastic-security-lab` | Elasticsearch REST API |
+| `19202` | TCP | `SOC-Labs/ad-telemetry-lab` | OpenSearch AD Telemetry REST API |
 
 > Labs with **no host ports**: `sigma-yara-hunting-lab`, `memory-forensics-lab`, `timeline-forensics-lab`.
 
@@ -52,3 +59,16 @@ Run only one Wazuh-based stack at a time (`bash scripts/down.sh --clean` before 
 | `18443` | TCP | `Penetration-Testing-Labs/network-assessment` | Network scan target |
 
 > Labs with **no host ports**: `password-security` (internal container only), `active-directory` (Vagrant host-only `192.168.56.0/24`), `wireless-security` (isolated Wi-Fi adapter).
+
+## `pentest-labs/` Multi-Service Range Ports (Non-Overlapping)
+
+| Port (`127.0.0.1`) | Protocol | Range | Service |
+|---|---|---|---|
+| `23000` | TCP | `pentest-labs/web-api-range` | OWASP Juice Shop |
+| `24566` | TCP | `pentest-labs/cloud-container-range` | LocalStack AWS IAM/S3/STS Emulator |
+| `28080` | TCP | `pentest-labs/web-api-range` | OWASP WebGoat |
+| `28081` | TCP | `pentest-labs/web-api-range` | DVWA |
+| `28082` | TCP | `pentest-labs/network-pivoting-range` | DMZ Gateway HTTP entry (internal `corp` & `vault` have zero host ports) |
+| `28092` | TCP | `pentest-labs/cloud-container-range` | Hardened unprivileged Nginx container audit target |
+| `28389` | TCP | `pentest-labs/ad-attack-path-lab` | Synthetic OpenLDAP directory (`dc=corp,dc=lab`) |
+| `28443` | TCP | `pentest-labs/attacker-workstation` | Benign Purple-Team ATT&CK telemetry beacon sandbox |

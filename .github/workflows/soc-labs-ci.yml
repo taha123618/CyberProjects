@@ -6,6 +6,7 @@ on:
     paths:
       - "SOC-Labs/**"
       - "Penetration-Testing-Labs/**"
+      - "pentest-labs/**"
       - "scripts/**"
       - "docs/**"
       - "dashboard/**"
@@ -44,6 +45,9 @@ jobs:
 
       - name: Validate penetration testing labs
         run: bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
+
+      - name: Validate pentest-labs ranges
+        run: bash pentest-labs/scripts/validate-all.sh
 
       - name: Run offline self-grader scorecard
         run: bash scripts/grade.sh
@@ -198,7 +202,7 @@ jobs:
 
       - name: ShellCheck lint
         run: |
-          find scripts SOC-Labs Penetration-Testing-Labs -path '*/vendor' -prune -o -path '*/.venv' -prune -o -type f -name '*.sh' -print0 \
+          find scripts SOC-Labs Penetration-Testing-Labs pentest-labs -path '*/vendor' -prune -o -path '*/.venv' -prune -o -type f -name '*.sh' -print0 \
             | xargs -0 shellcheck -S warning
 
       - name: Hadolint Dockerfile lint
@@ -213,7 +217,7 @@ jobs:
               hadolint --config /config/.hadolint.yaml - < "$df"; then
               status=1
             fi
-          done < <(find SOC-Labs Penetration-Testing-Labs -path '*/vendor' -prune -o -type f -name 'Dockerfile' -print0 | sort -z)
+          done < <(find SOC-Labs Penetration-Testing-Labs pentest-labs -path '*/vendor' -prune -o -type f -name 'Dockerfile' -print0 | sort -z)
           exit "$status"
 
   lint-docs:

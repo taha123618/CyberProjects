@@ -1,0 +1,72 @@
+services:
+  n8n-soar:
+    image: n8nio/n8n:1.80.3
+    container_name: soc-soar-n8n
+    restart: unless-stopped
+    mem_limit: 1024m
+    cpus: 1.0
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - N8N_HOST=127.0.0.1
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://127.0.0.1:${N8N_PORT:-15678}/
+      - GENERIC_TIMEZONE=${TZ:-UTC}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-change-me-32-char-local-soar-key}
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+      - N8N_VERSION_NOTIFICATIONS_ENABLED=false
+      - DB_TYPE=sqlite
+    ports:
+      - "127.0.0.1:${N8N_PORT:-15678}:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    networks:
+      - soar_edge
+      - soar_internal
+
+  enrichment-relay:
+    image: python:3.12-alpine
+    container_name: soc-soar-enrichment-relay
+    restart: unless-stopped
+    user: "65534:65534"
+    read_only: true
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command: ["python3", "/app/server.py"]
+    volumes:
+      - ./mock-relay/server.py:/app/server.py:ro
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/healthz', timeout=3)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - soar_internal
+
+volumes:
+  n8n_data:
+
+networks:
+  soar_edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+  soar_internal:
+    driver: bridge
+    internal: true
