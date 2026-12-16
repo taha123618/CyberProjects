@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Deep-Dive — CyberProjects</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container" id="lab-root"></main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/labs.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    (function () {
+      var esc = window.CyberSite.escapeHtml;
+      var codeBlock = window.CyberSite.codeBlockHtml;
+      var labs = window.CYBER_DATA.LABS;
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get("id") || "enterprise-soc-lab";
+      var lab = window.CYBER_DATA.getLabById(id) || labs[0];
+      var idx = labs.indexOf(lab);
+      var prevLab = idx > 0 ? labs[idx - 1] : null;
+      var nextLab = idx < labs.length - 1 ? labs[idx + 1] : null;
+
+      document.title = lab.name + " — CyberProjects";
+
+      var state = window.CyberSite.getProgress();
+      var isDone = !!state[lab.id];
+      var colLabel = lab.collection === "soc" ? "SOC-Labs" : "Penetration-Testing-Labs";
+      var tagCls = lab.collection === "soc" ? "tag-soc" : "tag-pt";
+
+      var flowHtml = (lab.architecture || []).map(function (node, i) {
+        return '<div class="flow-node">' + esc(node) + "</div>" + (i < lab.architecture.length - 1 ? '<span class="flow-arrow">&rarr;</span>' : "");
+      }).join("");
+
+      var toolsHtml = (lab.tools || []).map(function (t) {
+        return '<span class="tag tag-accent">' + esc(t) + "</span>";
+      }).join("");
+
+      var mitreHtml = (lab.mitre && lab.mitre.length)
+        ? lab.mitre.map(function (tid) {
+            return '<a class="tag tag-purple" href="mitre.html?tech=' + encodeURIComponent(tid) + '">' + esc(tid) + "</a>";
+          }).join("")
+        : '<span class="tag tag-tier">General Hardening</span>';
+
+      var capsHtml = (lab.capabilities || []).map(function (c) {
+        return "<li>" + esc(c) + "</li>";
+      }).join("");
+
+      var exHtml = (lab.exercises || []).map(function (ex) {
+        return "<li>" + esc(ex) + "</li>";
+      }).join("");
+
+      var portsHtml = (lab.ports || []).map(function (p) {
+        return "<li><code>" + esc(p) + "</code></li>";
+      }).join("");
+
+      var root = document.getElementById("lab-root");
+      root.innerHTML =
+        '<nav class="breadcrumb" aria-label="Breadcrumb">' +
+          '<a href="index.html">Overview</a> <span>/</span> ' +
+          '<a href="catalog.html?filter=' + esc(lab.collection) + '">' + esc(colLabel) + "</a> <span>/</span> " +
+          "<span>" + esc(lab.name) + "</span>" +
+        "</nav>" +
+
+        '<section class="hero" style="padding: 1.75rem 1.85rem;">' +
+          '<div class="badges">' +
+            '<span class="tag ' + tagCls + '">' + esc(lab.category) + "</span>" +
+            '<span class="tag tag-tier">' + esc(lab.tier) + "</span>" +
+            '<span class="tag tag-accent">' + esc(lab.deployment) + "</span>" +
+          "</div>" +
+          "<h1>" + esc(lab.name) + "</h1>" +
+          '<p class="hero-lead">' + esc(lab.summary) + "</p>" +
+          '<div class="btn-row">' +
+            '<a class="btn btn-primary" href="' + esc(lab.githubUrl) + '" target="_blank" rel="noopener">View Source &amp; Files on GitHub &rarr;</a>' +
+            '<a class="btn" href="catalog.html">&larr; Back to Catalog</a>' +
+            '<label class="btn" style="cursor:pointer;"><input type="checkbox" id="detail-done"' + (isDone ? " checked" : "") + '> Mark Lab Completed</label>' +
+          "</div>" +
+        "</section>" +
+
+        '<div class="detail-layout">' +
+          "<div>" +
+            '<section class="panel">' +
+              "<h2>Engineering Overview</h2>" +
+              '<p style="color: var(--muted); margin: 0;">' + esc(lab.overview) + "</p>" +
+            "</section>" +
+
+            '<section class="panel">' +
+              "<h2>Architecture &amp; Telemetry Flow</h2>" +
+              '<div class="diagram-box"><div class="flow-strip">' + flowHtml + "</div></div>" +
+            "</section>" +
+
+            '<section class="panel">' +
+              "<h2>Key Security Capabilities</h2>" +
+              '<ul class="clean-list">' + capsHtml + "</ul>" +
+            "</section>" +
+
+            '<section class="panel">' +
+              "<h2>Hands-On Exercise Playbook</h2>" +
+              '<ol class="step-list">' + exHtml + "</ol>" +
+            "</section>" +
+
+            '<section class="panel">' +
+              "<h2>Defensive Engineering &amp; Hardening Controls</h2>" +
+              '<div class="callout" style="margin: 0;">' + esc(lab.defensiveContext) + "</div>" +
+            "</section>" +
+          "</div>" +
+
+          "<aside>" +
+            '<section class="panel">' +
+              "<h3>Quick-Start CLI</h3>" +
+              codeBlock("Launch Lab", lab.cliUp) +
+              codeBlock("Run Exercise / Verification", lab.cliExercise) +
+              codeBlock("Validate Configuration", lab.cliValidate) +
+              codeBlock("Clean Teardown", lab.cliDown) +
+            "</section>" +
+
+            '<section class="panel">' +
+              "<h3>Technology Stack</h3>" +
+              '<div class="badges">' + toolsHtml + "</div>" +
+            "</section>" +
+
+            '<section class="panel">' +
+              "<h3>Loopback Port Bindings</h3>" +
+              '<ul class="clean-list">' + portsHtml + "</ul>" +
+              '<p class="meta"><a href="ports.html">Inspect Full Port Registry &rarr;</a></p>' +
+            "</section>" +
+
+            '<section class="panel">' +
+              "<h3>MITRE ATT&amp;CK&reg; Mapping</h3>" +
+              '<div class="badges">' + mitreHtml + "</div>" +
+              '<p class="meta"><a href="mitre.html">Explore Interactive ATT&amp;CK Matrix &rarr;</a></p>' +
+            "</section>" +
+
+            '<section class="panel">' +
+              "<h3>Repository Path</h3>" +
+              '<p style="margin: 0 0 0.65rem;"><code>' + esc(lab.repoPath) + "</code></p>" +
+              '<a class="btn btn-sm" href="' + esc(lab.githubUrl) + '" target="_blank" rel="noopener">Open Directory on GitHub &rarr;</a>' +
+            "</section>" +
+          "</aside>" +
+        "</div>" +
+
+        '<div class="card-footer" style="margin-top: 1.5rem; padding-top: 1rem;">' +
+          (prevLab ? '<a class="btn btn-sm" href="lab.html?id=' + encodeURIComponent(prevLab.id) + '">&larr; ' + esc(prevLab.name) + "</a>" : "<span></span>") +
+          (nextLab ? '<a class="btn btn-sm" href="lab.html?id=' + encodeURIComponent(nextLab.id) + '">' + esc(nextLab.name) + " &rarr;</a>" : "<span></span>") +
+        "</div>";
+
+      window.CyberSite.wireCopyButtons(root);
+
+      var cb = document.getElementById("detail-done");
+      cb.addEventListener("change", function () {
+        state[lab.id] = cb.checked;
+        window.CyberSite.saveProgress(state);
+      });
+    })();
+  </script>
+</body>
+</html>

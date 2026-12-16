@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Catalog &amp; Progress Tracker — CyberProjects</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="hero" style="padding: 1.65rem 1.8rem;">
+      <div class="eyebrow">Interactive Explorer · 29 Entries</div>
+      <h1>Complete Lab Catalog &amp; Role Tracks</h1>
+      <p class="hero-lead" style="margin-bottom: 0;">
+        Click any lab to open its dedicated HTML deep-dive page with architecture flow, CLI commands, MITRE ATT&amp;CK mappings, exercises, and hardening controls. Track your hands-on completion locally in your browser.
+      </p>
+    </section>
+
+    <div class="progress-wrap" aria-label="Lab completion tracker">
+      <div class="progress-top">
+        <span id="progress-label">Completed: 0 / 29 (0%)</span>
+        <div class="btn-row">
+          <button class="chip" id="btn-export" type="button">Export Progress JSON</button>
+          <button class="chip" id="btn-import" type="button">Import Progress JSON</button>
+          <button class="chip" id="btn-reset" type="button">Reset Progress</button>
+          <input id="import-file" type="file" accept="application/json" style="display:none">
+        </div>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+
+    <div class="controls" aria-label="Lab filters">
+      <input id="search" type="search" placeholder="Search labs, tools, ports, or MITRE IDs (e.g., wazuh, mTLS, sqlmap, 18543, T1059.001)...">
+      <button class="chip active" data-filter="all">All (29)</button>
+      <button class="chip" data-filter="soc">SOC-Labs (17)</button>
+      <button class="chip" data-filter="pentest">Pentest-Labs (12)</button>
+      <button class="chip" data-filter="light">Lightweight &le; 4 GB</button>
+      <button class="chip" data-filter="heavy">Heavy / VM</button>
+      <button class="chip" data-filter="role-soc">Track: SOC Analyst</button>
+      <button class="chip" data-filter="role-detect">Track: Detection Eng</button>
+      <button class="chip" data-filter="role-pentest">Track: Pentester</button>
+      <button class="chip" data-filter="role-dfir">Track: DFIR</button>
+    </div>
+
+    <p id="count" class="section-sub" style="margin-bottom: 1rem;"></p>
+
+    <section class="section" style="margin-top: 1rem;" id="sec-soc">
+      <div class="section-head">
+        <h2>SOC-Labs (17 Defensive, CTI &amp; DFIR Labs)</h2>
+        <a class="btn btn-sm" href="architecture.html">Threat Model &amp; Controls</a>
+      </div>
+      <div class="grid" id="soc-grid"></div>
+    </section>
+
+    <section class="section" id="sec-pentest">
+      <div class="section-head">
+        <h2>Penetration-Testing-Labs (11 Domains + Shared Multi-Arch Toolkit)</h2>
+        <a class="btn btn-sm" href="tracks.html">Purple-Team Playbooks</a>
+      </div>
+      <div class="grid" id="pentest-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/labs.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    (function () {
+      var data = window.CYBER_DATA.LABS;
+      var esc = window.CyberSite.escapeHtml;
+      var socGrid = document.getElementById("soc-grid");
+      var ptGrid = document.getElementById("pentest-grid");
+      var search = document.getElementById("search");
+      var chips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-filter]"));
+      var countEl = document.getElementById("count");
+      var progressLabel = document.getElementById("progress-label");
+      var progressFill = document.getElementById("progress-fill");
+      var state = window.CyberSite.getProgress();
+      var activeFilter = "all";
+
+      function buildCard(lab) {
+        var tagCls = lab.collection === "soc" ? "tag-soc" : "tag-pt";
+        var tags = [lab.collection, lab.weight].concat(lab.roles || []).join(" ");
+        var searchBlob = [
+          lab.name, lab.category, lab.summary, lab.tier, lab.cliUp,
+          (lab.tools || []).join(" "), (lab.ports || []).join(" "), (lab.mitre || []).join(" ")
+        ].join(" ").toLowerCase();
+
+        var checked = !!(state[lab.id] || state["../" + lab.repoPath + "/README.md"]);
+        if (checked && !state[lab.id]) {
+          state[lab.id] = true;
+        }
+
+        return (
+          '<article class="card card-interactive' + (checked ? " done" : "") + '" data-lab-id="' + esc(lab.id) + '" data-tags="' + esc(tags) + '" data-search="' + esc(searchBlob) + '">' +
+            '<div class="badges">' +
+              '<span class="tag ' + tagCls + '">' + esc(lab.category) + "</span>" +
+              '<span class="tag tag-tier">' + esc(lab.tier) + "</span>" +
+            "</div>" +
+            '<h3><a href="lab.html?id=' + encodeURIComponent(lab.id) + '">' + esc(lab.name) + "</a></h3>" +
+            "<p>" + esc(lab.summary) + "</p>" +
+            '<div class="meta">' + esc((lab.ports && lab.ports[0]) || "Isolated") + " &middot; <code>" + esc(lab.cliUp) + "</code></div>" +
+            '<div class="card-footer">' +
+              '<label class="done-toggle"><input type="checkbox"' + (checked ? " checked" : "") + '> Completed</label>' +
+              '<a href="lab.html?id=' + encodeURIComponent(lab.id) + '" style="font-size:0.84rem; font-weight:600;">Open Lab Page &rarr;</a>' +
+            "</div>" +
+          "</article>"
+        );
+      }
+
+      socGrid.innerHTML = data.filter(function (l) { return l.collection === "soc"; }).map(buildCard).join("");
+      ptGrid.innerHTML = data.filter(function (l) { return l.collection === "pentest"; }).map(buildCard).join("");
+
+      var cards = Array.prototype.slice.call(document.querySelectorAll("article.card"));
+
+      function updateProgress() {
+        var doneCount = 0;
+        cards.forEach(function (card) {
+          var id = card.getAttribute("data-lab-id");
+          var isDone = !!state[id];
+          card.classList.toggle("done", isDone);
+          var cb = card.querySelector("input[type=checkbox]");
+          if (cb) cb.checked = isDone;
+          if (isDone) doneCount++;
+        });
+        var pct = Math.round((doneCount / cards.length) * 100);
+        progressLabel.textContent = "Completed: " + doneCount + " / " + cards.length + " (" + pct + "%)";
+        progressFill.style.width = pct + "%";
+      }
+
+      cards.forEach(function (card) {
+        var id = card.getAttribute("data-lab-id");
+        var cb = card.querySelector("input[type=checkbox]");
+        cb.addEventListener("change", function () {
+          state[id] = cb.checked;
+          window.CyberSite.saveProgress(state);
+          updateProgress();
+        });
+      });
+
+      function apply() {
+        var q = (search.value || "").trim().toLowerCase();
+        var shown = 0;
+        var socShown = 0;
+        var ptShown = 0;
+        cards.forEach(function (card) {
+          var tags = (card.getAttribute("data-tags") || "").split(/\s+/);
+          var blob = card.getAttribute("data-search") || "";
+          var matchTag = activeFilter === "all" || tags.indexOf(activeFilter) !== -1;
+          var matchText = !q || blob.indexOf(q) !== -1;
+          var visible = matchTag && matchText;
+          card.classList.toggle("hidden", !visible);
+          if (visible) {
+            shown++;
+            if (tags.indexOf("soc") !== -1) socShown++;
+            if (tags.indexOf("pentest") !== -1) ptShown++;
+          }
+        });
+        document.getElementById("sec-soc").style.display = socShown ? "" : "none";
+        document.getElementById("sec-pentest").style.display = ptShown ? "" : "none";
+        countEl.textContent = "Showing " + shown + " of " + cards.length + " labs.";
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          chips.forEach(function (c) { c.classList.remove("active"); });
+          chip.classList.add("active");
+          activeFilter = chip.getAttribute("data-filter");
+          apply();
+        });
+      });
+      search.addEventListener("input", apply);
+
+      // URL query pre-filter (?filter=soc or ?filter=pentest or ?q=...)
+      var params = new URLSearchParams(window.location.search);
+      var initialFilter = params.get("filter");
+      if (initialFilter) {
+        chips.forEach(function (c) {
+          if (c.getAttribute("data-filter") === initialFilter) {
+            chips.forEach(function (x) { x.classList.remove("active"); });
+            c.classList.add("active");
+            activeFilter = initialFilter;
+          }
+        });
+      }
+      if (params.get("q")) {
+        search.value = params.get("q");
+      }
+
+      // Export / Import / Reset
+      document.getElementById("btn-export").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "cyberprojects-progress.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      var importInput = document.getElementById("import-file");
+      document.getElementById("btn-import").addEventListener("click", function () {
+        importInput.click();
+      });
+      importInput.addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || "{}"));
+            if (parsed && typeof parsed === "object") {
+              state = parsed;
+              window.CyberSite.saveProgress(state);
+              updateProgress();
+            }
+          } catch (e) {}
+        };
+        reader.readAsText(file);
+        importInput.value = "";
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", function () {
+        state = {};
+        window.CyberSite.saveProgress(state);
+        updateProgress();
+      });
+
+      updateProgress();
+      apply();
+    })();
+  </script>
+</body>
+</html>

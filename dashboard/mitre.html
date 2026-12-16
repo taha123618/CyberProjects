@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MITRE ATT&amp;CK Coverage Matrix — CyberProjects</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="hero" style="padding: 1.75rem 1.85rem;">
+      <div class="eyebrow">MITRE ATT&amp;CK&reg; Enterprise v16 · Navigator Layer v4.5</div>
+      <h1>Interactive MITRE ATT&amp;CK&reg; Detection Coverage Matrix</h1>
+      <p class="hero-lead">
+        Explore all <strong>24 ATT&amp;CK techniques</strong> mapped across Wazuh XML correlation rules, Elastic Security KQL detections, Sigma &amp; YARA rules, Suricata/Zeek NSM sensors, and Purple-Team labs. Click any technique to inspect covering labs.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="../docs/mitre-attack-layer.json" download="cyberprojects-mitre-attack-layer.json">Download ATT&amp;CK Navigator JSON</a>
+        <a class="btn" href="catalog.html?filter=role-detect">Detection Engineering Track &rarr;</a>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value purple" id="stat-techs">24</div>
+        <div class="stat-label">Mapped Techniques</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value accent" id="stat-tactics">10</div>
+        <div class="stat-label">ATT&amp;CK Tactics Covered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value soc" id="stat-high">0</div>
+        <div class="stat-label">Multi-Lab Depth (Score &ge; 95)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value pentest"><code>make mitre</code></div>
+        <div class="stat-label">Auto-Regenerated From Rule Files</div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <input id="mitre-search" type="search" placeholder="Filter by technique ID, name, tactic, or lab (e.g., T1059.001, LSASS, PowerShell, sigma)...">
+      <button class="chip active" data-score="all">All Scores</button>
+      <button class="chip" data-score="high">High Depth (&ge; 95)</button>
+      <button class="chip" data-score="mid">Medium (75)</button>
+      <button class="chip" data-score="base">Baseline (55)</button>
+    </div>
+
+    <div class="panel" id="inspector-panel" style="display: none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <div>
+          <span class="tag tag-purple" id="insp-id"></span>
+          <span class="tag tag-accent" id="insp-tactic"></span>
+          <span class="tag tag-soc" id="insp-score"></span>
+        </div>
+        <a id="insp-mitre-link" href="#" target="_blank" rel="noopener" class="btn btn-sm">Official MITRE ATT&amp;CK Reference &rarr;</a>
+      </div>
+      <h2 id="insp-name" style="margin-top: 0.65rem;"></h2>
+      <p class="section-sub" style="margin-bottom: 0.75rem;">Covered in the following repository labs (click to open dedicated lab showcase page):</p>
+      <div class="btn-row" id="insp-labs"></div>
+    </div>
+
+    <section class="section" style="margin-top: 1.25rem;">
+      <div class="mitre-grid" id="mitre-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/labs.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    (function () {
+      var esc = window.CyberSite.escapeHtml;
+      var techniques = window.CYBER_DATA.MITRE_TECHNIQUES;
+      var TACTIC_ORDER = [
+        "Reconnaissance",
+        "Initial Access",
+        "Execution",
+        "Persistence",
+        "Privilege Escalation",
+        "Defense Evasion",
+        "Credential Access",
+        "Lateral Movement",
+        "Command and Control",
+        "Exfiltration"
+      ];
+
+      var grid = document.getElementById("mitre-grid");
+      var search = document.getElementById("mitre-search");
+      var scoreChips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-score]"));
+      var activeScore = "all";
+      var selectedId = null;
+
+      document.getElementById("stat-techs").textContent = techniques.length;
+      document.getElementById("stat-tactics").textContent = TACTIC_ORDER.length;
+      document.getElementById("stat-high").textContent = techniques.filter(function (t) { return t.score >= 95; }).length;
+
+      function scoreMatch(score) {
+        if (activeScore === "all") return true;
+        if (activeScore === "high") return score >= 95;
+        if (activeScore === "mid") return score === 75;
+        if (activeScore === "base") return score <= 55;
+        return true;
+      }
+
+      function showInspector(tech) {
+        selectedId = tech.id;
+        var panel = document.getElementById("inspector-panel");
+        panel.style.display = "block";
+        document.getElementById("insp-id").textContent = tech.id;
+        document.getElementById("insp-tactic").textContent = tech.tactic;
+        document.getElementById("insp-score").textContent = "Coverage Score: " + tech.score + "/100";
+        document.getElementById("insp-name").textContent = tech.name;
+        var attackPath = tech.id.replace(".", "/");
+        document.getElementById("insp-mitre-link").href = "https://attack.mitre.org/techniques/" + attackPath + "/";
+
+        var labsHtml = tech.labs.map(function (labId) {
+          var lab = window.CYBER_DATA.getLabById(labId);
+          var label = lab ? lab.name : labId;
+          return '<a class="btn btn-sm" href="lab.html?id=' + encodeURIComponent(labId) + '">' + esc(label) + " &rarr;</a>";
+        }).join("");
+        document.getElementById("insp-labs").innerHTML = labsHtml;
+
+        Array.prototype.forEach.call(document.querySelectorAll(".tech-btn"), function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-tech-id") === tech.id);
+        });
+      }
+
+      function render() {
+        var q = (search.value || "").trim().toLowerCase();
+        var html = TACTIC_ORDER.map(function (tactic) {
+          var items = techniques.filter(function (t) {
+            if (t.tactic !== tactic) return false;
+            if (!scoreMatch(t.score)) return false;
+            if (!q) return true;
+            var blob = (t.id + " " + t.name + " " + t.tactic + " " + t.labs.join(" ")).toLowerCase();
+            return blob.indexOf(q) !== -1;
+          });
+          if (!items.length) return "";
+          var btns = items.map(function (t) {
+            var sCls = t.score >= 100 ? "score-100" : (t.score >= 95 ? "score-95" : (t.score >= 75 ? "score-75" : "score-55"));
+            var sel = t.id === selectedId ? " selected" : "";
+            return (
+              '<button type="button" class="tech-btn ' + sCls + sel + '" data-tech-id="' + esc(t.id) + '">' +
+                '<div class="tech-top">' +
+                  "<span>" + esc(t.id) + "</span>" +
+                  '<span style="color: var(--soc);">' + t.labs.length + (t.labs.length === 1 ? " lab" : " labs") + "</span>" +
+                "</div>" +
+                '<div class="tech-name">' + esc(t.name) + "</div>" +
+              "</button>"
+            );
+          }).join("");
+          return (
+            '<div class="mitre-tactic">' +
+              '<div class="mitre-tactic-title"><span>' + esc(tactic) + "</span><span>" + items.length + "</span></div>" +
+              btns +
+            "</div>"
+          );
+        }).join("");
+
+        grid.innerHTML = html || '<div class="panel"><p>No ATT&amp;CK techniques match your filter.</p></div>';
+
+        Array.prototype.forEach.call(grid.querySelectorAll(".tech-btn"), function (btn) {
+          btn.addEventListener("click", function () {
+            var tid = btn.getAttribute("data-tech-id");
+            var found = techniques.filter(function (x) { return x.id === tid; })[0];
+            if (found) showInspector(found);
+          });
+        });
+      }
+
+      scoreChips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          scoreChips.forEach(function (c) { c.classList.remove("active"); });
+          chip.classList.add("active");
+          activeScore = chip.getAttribute("data-score");
+          render();
+        });
+      });
+      search.addEventListener("input", render);
+
+      render();
+
+      var params = new URLSearchParams(window.location.search);
+      var initialTech = params.get("tech") || "T1059.001";
+      var match = techniques.filter(function (x) { return x.id === initialTech; })[0];
+      if (match) showInspector(match);
+    })();
+  </script>
+</body>
+</html>

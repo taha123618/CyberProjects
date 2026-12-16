@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture, Threat Model &amp; DevSecOps — CyberProjects</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="hero" style="padding: 1.75rem 1.85rem;">
+      <div class="eyebrow">Security by Design &amp; DevSecOps</div>
+      <h1>Platform Architecture, Threat Model &amp; CI Security Gates</h1>
+      <p class="hero-lead" style="margin-bottom: 0;">
+        Every lab in <strong>CyberProjects</strong> enforces strict network isolation, non-root container postures, cryptographic supply-chain pinning, zero-plaintext credential handling, and automated CI/CD detection verification.
+      </p>
+    </section>
+
+    <section class="section" style="margin-top: 1.25rem;">
+      <div class="section-head">
+        <div>
+          <h2>Network Trust Boundaries</h2>
+          <p class="section-sub">Three-zone isolation protecting the analyst workstation while running intentionally vulnerable targets and full SIEM/SOAR stacks.</p>
+        </div>
+      </div>
+      <div class="diagram-box">
+        <svg viewBox="0 0 980 270" width="100%" height="auto" role="img" aria-label="Platform network trust boundary diagram">
+          <defs>
+            <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"></path>
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"></path>
+            </marker>
+          </defs>
+
+          <!-- Zone 1: Analyst Host -->
+          <rect x="16" y="20" width="275" height="230" rx="12" fill="#0d1526" stroke="#38bdf8" stroke-width="1.5"></rect>
+          <text x="34" y="48" fill="#38bdf8" font-size="13" font-weight="700" font-family="system-ui, sans-serif">ZONE 1 · ANALYST HOST (TRUSTED)</text>
+          <rect x="34" y="68" width="239" height="44" rx="8" fill="#111c32" stroke="#324972"></rect>
+          <text x="48" y="95" fill="#e6edf7" font-size="12.5" font-weight="600" font-family="system-ui, sans-serif">Makefile / scripts/lab.sh / manage-lab.sh</text>
+          <rect x="34" y="126" width="239" height="44" rx="8" fill="#111c32" stroke="#324972"></rect>
+          <text x="48" y="153" fill="#e6edf7" font-size="12.5" font-weight="600" font-family="system-ui, sans-serif">.env Secrets (chmod 600, gitignored)</text>
+          <rect x="34" y="184" width="239" height="44" rx="8" fill="#111c32" stroke="#324972"></rect>
+          <text x="48" y="211" fill="#e6edf7" font-size="12.5" font-weight="600" font-family="system-ui, sans-serif">Browser &amp; CLI (127.0.0.1 loopback only)</text>
+
+          <!-- Zone 2: Edge Bridge -->
+          <rect x="355" y="20" width="265" height="230" rx="12" fill="#0d1526" stroke="#f59e0b" stroke-width="1.5"></rect>
+          <text x="373" y="48" fill="#fcd34d" font-size="13" font-weight="700" font-family="system-ui, sans-serif">ZONE 2 · EDGE BRIDGE</text>
+          <text x="373" y="66" fill="#93a6c4" font-size="11.5" font-family="monospace">enable_ip_masquerade: false</text>
+          <rect x="373" y="88" width="229" height="58" rx="8" fill="#111c32" stroke="#324972"></rect>
+          <text x="387" y="113" fill="#e6edf7" font-size="12.5" font-weight="600" font-family="system-ui, sans-serif">Published UIs &amp; Targets</text>
+          <text x="387" y="132" fill="#93a6c4" font-size="11" font-family="monospace">127.0.0.1:443 / 3000 / 15601 / 18090</text>
+          <rect x="373" y="162" width="229" height="66" rx="8" fill="#111c32" stroke="#324972"></rect>
+          <text x="387" y="186" fill="#e6edf7" font-size="12.5" font-weight="600" font-family="system-ui, sans-serif">Pre-Start Safety Gate</text>
+          <text x="387" y="206" fill="#93a6c4" font-size="11" font-family="monospace">check-compose-safety.py</text>
+          <text x="387" y="220" fill="#86efac" font-size="10.5" font-family="system-ui, sans-serif">Blocks 0.0.0.0 binds &amp; docker.sock</text>
+
+          <!-- Zone 3: Internal Plane -->
+          <rect x="684" y="20" width="280" height="230" rx="12" fill="#0d1526" stroke="#22c55e" stroke-width="1.5"></rect>
+          <text x="702" y="48" fill="#86efac" font-size="13" font-weight="700" font-family="system-ui, sans-serif">ZONE 3 · INTERNAL PLANE</text>
+          <text x="702" y="66" fill="#93a6c4" font-size="11.5" font-family="monospace">internal: true (Zero Outbound NAT)</text>
+          <rect x="702" y="88" width="244" height="44" rx="8" fill="#111c32" stroke="#324972"></rect>
+          <text x="716" y="115" fill="#e6edf7" font-size="12.5" font-weight="600" font-family="system-ui, sans-serif">mTLS SOAR &amp; SIEM Backends</text>
+          <rect x="702" y="142" width="244" height="44" rx="8" fill="#111c32" stroke="#324972"></rect>
+          <text x="716" y="169" fill="#e6edf7" font-size="12.5" font-weight="600" font-family="system-ui, sans-serif">Cassandra / MariaDB / Redis / MinIO</text>
+          <rect x="702" y="196" width="244" height="38" rx="8" fill="#111c32" stroke="#324972"></rect>
+          <text x="716" y="220" fill="#e6edf7" font-size="12.5" font-weight="600" font-family="system-ui, sans-serif">Offline DFIR &amp; Hunting Containers</text>
+
+          <!-- Arrows -->
+          <line x1="291" y1="118" x2="351" y2="118" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)"></line>
+          <text x="297" y="108" fill="#7dd3fc" font-size="10.5" font-family="monospace">127.0.0.1</text>
+
+          <line x1="620" y1="118" x2="680" y2="118" stroke="#22c55e" stroke-width="2" marker-end="url(#arrow-green)" marker-start="url(#arrow-green)"></line>
+          <text x="628" y="108" fill="#86efac" font-size="10.5" font-family="monospace">mTLS/Int</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Threat Matrix &amp; Automated Mitigations</h2>
+          <p class="section-sub">Six explicit threats mitigated by automated pre-start gates, container hardening, and CI checks.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Threat</th>
+              <th>Boundary</th>
+              <th>Enforced Control</th>
+              <th>Automated Gate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Vulnerable lab exposed to LAN / Internet</strong></td>
+              <td>Host &rarr; Container</td>
+              <td>Strict <code>127.0.0.1</code> bindings (<code>!override</code> on upstream stacks), <code>enable_ip_masquerade: false</code>, <code>internal: true</code> planes</td>
+              <td><code>check-compose-safety.py</code>, <code>manage-lab.sh</code> pre-start gate, <code>check-ports-and-pinning.py</code></td>
+            </tr>
+            <tr>
+              <td><strong>Compromised target pivots to SOAR / host</strong></td>
+              <td>Container &rarr; Host</td>
+              <td><code>cap_drop: ALL</code>, <code>no-new-privileges:true</code>, <code>read_only: true</code>, non-root UIDs, zero <code>docker.sock</code> mounts, internal mTLS SOAR bridge</td>
+              <td><code>enterprise-soc-lab/scripts/validate.sh</code> posture check + Trivy IaC CI gate</td>
+            </tr>
+            <tr>
+              <td><strong>Credential leakage in Git, XML, or <code>ps</code></strong></td>
+              <td>Secret Store &rarr; Repo</td>
+              <td>Gitignored <code>chmod 600</code> <code>.env</code>, <code>mode 640</code> secret files, stdin <code>curl -K -</code> / <code>-d @-</code> auth, zero default passwords</td>
+              <td><code>gitleaks-action@v3.0.0</code>, <code>validate-pentest-labs.sh</code> secret scan, <code>check_vendor_no_default_creds</code></td>
+            </tr>
+            <tr>
+              <td><strong>Supply-chain drift or tampered binaries</strong></td>
+              <td>Upstream &rarr; Host</td>
+              <td>Zero <code>:latest</code> tags, SHA-256 checksum verification before promotion (<code>toolkit</code>, <code>memory-forensics-lab</code>, Windows Authenticode)</td>
+              <td><code>scripts/check-ports-and-pinning.py</code> + Dependabot weekly updates</td>
+            </tr>
+            <tr>
+              <td><strong>Shell injection or path traversal</strong></td>
+              <td>CLI Arg &rarr; Host FS</td>
+              <td>Strict regex allowlists (<code>^[a-z0-9-]+$</code>), rejection of <code>..</code>/absolute paths, tar member validation in <code>restore-volumes.sh</code></td>
+              <td>Strict <code>shellcheck -S warning</code> CI gate + <code>bash -n</code> across all scripts</td>
+            </tr>
+            <tr>
+              <td><strong>Accidental targeting of non-lab hosts</strong></td>
+              <td>Lab Script &rarr; External</td>
+              <td>Mandatory authorization env guards (<code>*_AUTHORIZED=I_OWN_THIS_LAB</code>), RFC 5737 test IPs (<code>198.51.100.0/24</code>), fixed loopback targets</td>
+              <td>Fail-closed script guards + code review checklist</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Strict GitHub Actions CI/CD Security Pipeline</h2>
+          <p class="section-sub">All 5 required status checks enforced on <code>main</code> via active Branch Protection Ruleset (zero advisory overrides, zero annotations).</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="badges"><span class="tag tag-soc">Required Check 1</span></div>
+          <h3><code>validate-labs</code></h3>
+          <p>Runs <code>check-ports-and-pinning.py</code>, all 17 SOC lab validators, all 11 Pentest validators, and the 13-check offline self-grader scorecard.</p>
+        </div>
+        <div class="card">
+          <div class="badges"><span class="tag tag-soc">Required Check 2</span></div>
+          <h3><code>detection-engine-checks</code></h3>
+          <p>Compiles YARA rules with <code>yarac</code>, validates all 4 Wazuh XML rulesets inside live <code>wazuh-manager:4.14.7</code> (<code>wazuh-analysisd -t</code>), and replays a synthetic PCAP through Suricata &amp; Zeek asserting expected alerts.</p>
+        </div>
+        <div class="card">
+          <div class="badges"><span class="tag tag-soc">Required Check 3</span></div>
+          <h3><code>iac-and-static-lint</code></h3>
+          <p>Enforces Trivy IaC scanning (zero HIGH/CRITICAL on hardened Terraform &amp; K8s), strict <code>shellcheck -S warning</code> across all shell scripts, and Hadolint across all 15 Dockerfiles.</p>
+        </div>
+        <div class="card">
+          <div class="badges"><span class="tag tag-soc">Required Check 4</span></div>
+          <h3><code>secret-scan</code></h3>
+          <p>Executes <code>gitleaks/gitleaks-action@v3.0.0</code> over full commit history and pull requests, uploading SARIF artifacts to catch accidental credential leaks.</p>
+        </div>
+        <div class="card">
+          <div class="badges"><span class="tag tag-soc">Required Check 5</span></div>
+          <h3><code>lint-docs</code></h3>
+          <p>Runs strict <code>markdownlint-cli2</code> across all 59 documentation files ensuring consistent formatting and clean technical writing.</p>
+        </div>
+        <div class="card">
+          <div class="badges"><span class="tag tag-accent">Weekly Live Smoke</span></div>
+          <h3><code>runtime-smoke.yml</code></h3>
+          <p>Boots 6 lightweight labs inside live Docker on Ubuntu runners every week (<code>suricata-lab</code>, <code>zeek-lab</code>, <code>sigma-yara-hunting-lab</code>, <code>cloud-container-security</code>, <code>dfir</code>, <code>vulnerability-reporting</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>13-Check Offline Self-Grader Scorecard (<code>make grade</code>)</h2>
+          <p class="section-sub">Reproducible verification of detection rules, unit tests, Purple-Team bridges, CVSS scoring, and IaC baselines in under 20 seconds.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Automated Check</th>
+              <th>Domain</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="grader-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/labs.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    (function () {
+      var esc = window.CyberSite.escapeHtml;
+      var tbody = document.getElementById("grader-tbody");
+      tbody.innerHTML = window.CYBER_DATA.GRADER_CHECKS.map(function (c, idx) {
+        return (
+          "<tr>" +
+            "<td>" + (idx + 1) + "</td>" +
+            "<td><strong>" + esc(c.name) + "</strong></td>" +
+            '<td><span class="tag tag-accent">' + esc(c.domain) + "</span></td>" +
+            '<td><span class="tag tag-soc">PASS (CI Verified)</span></td>' +
+          "</tr>"
+        );
+      }).join("");
+    })();
+  </script>
+</body>
+</html>

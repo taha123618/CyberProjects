@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loopback Port Registry &amp; Resource Sizing — CyberProjects</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="hero" style="padding: 1.75rem 1.85rem;">
+      <div class="eyebrow">Operations &amp; Capacity Planning</div>
+      <h1>Loopback Port Registry &amp; Hardware Sizing Profiles</h1>
+      <p class="hero-lead" style="margin-bottom: 0;">
+        Every published host port binds strictly to <code>127.0.0.1</code> and is continuously verified for zero unintended collisions by <code>python3 scripts/check-ports-and-pinning.py</code> (<code>make check-ports</code>) in CI.
+      </p>
+    </section>
+
+    <section class="section" style="margin-top: 1.25rem;">
+      <div class="section-head">
+        <div>
+          <h2>Interactive Host RAM Compatibility Selector</h2>
+          <p class="section-sub">Pick your laptop or workstation RAM to see which labs run smoothly on your machine right now.</p>
+        </div>
+      </div>
+
+      <div class="controls" aria-label="Host RAM selector">
+        <button class="chip active" data-ram="4">4 GB Host (Small Profile)</button>
+        <button class="chip" data-ram="8">8 GB Host (Medium Profile)</button>
+        <button class="chip" data-ram="16">16 GB Host (Large Profile)</button>
+        <button class="chip" data-ram="32">32 GB+ Host (Full Unified Stack)</button>
+      </div>
+
+      <div class="panel">
+        <div id="ram-summary" style="font-weight: 600; margin-bottom: 0.75rem;"></div>
+        <div class="btn-row" id="ram-labs"></div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 1rem;">
+        <div class="card">
+          <div class="badges"><span class="tag tag-soc">Small Profile</span><span class="tag tag-tier">4 GB RAM · 2 CPU · 15 GB Disk</span></div>
+          <h3>Lightweight Containers</h3>
+          <p>Runs Suricata, Zeek, Cowrie Honeypot, Sigma/YARA, Volatility 3, Plaso, Velociraptor, all 9 lightweight Docker Pentest labs, plus offline AD &amp; Wireless auditors.</p>
+        </div>
+        <div class="card">
+          <div class="badges"><span class="tag tag-accent">Medium Profile</span><span class="tag tag-tier">8 GB RAM · 4 CPU · 40 GB Disk</span></div>
+          <h3>Single SIEM / SOAR Stack</h3>
+          <p>Adds Wazuh Beginner/Intermediate/Advanced, Enterprise Hardened SOC, Elastic Security, TheHive + Cortex, MISP, and OSSIM VM (one heavy stack at a time).</p>
+        </div>
+        <div class="card">
+          <div class="badges"><span class="tag tag-purple">Large Profile</span><span class="tag tag-tier">16-32 GB RAM · 6-8 CPU · 100 GB+</span></div>
+          <h3>Unified SOC &amp; Multi-VM Ranges</h3>
+          <p>Adds the 6-tool Unified SOC Stack, Security Onion 2.4 VM, Vagrant Windows Active Directory range, and simultaneous multi-lab Purple-Team tracks.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Centralized <code>127.0.0.1</code> Port Registry</h2>
+          <p class="section-sub">Filter by port number, service name, or collection. All ports bind exclusively to loopback.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input id="port-search" type="search" placeholder="Search port, service, or lab (e.g., 15636, 443, misp, juiceshop, 18090)...">
+        <button class="chip active" data-pgroup="all">All Ports</button>
+        <button class="chip" data-pgroup="soc">Standalone SOC-Labs</button>
+        <button class="chip" data-pgroup="shared">Wazuh / SOC Stack (1 at a time)</button>
+        <button class="chip" data-pgroup="pentest">Penetration-Testing-Labs</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Port (<code>127.0.0.1</code>)</th>
+              <th>Proto</th>
+              <th>Collection</th>
+              <th>Lab</th>
+              <th>Service</th>
+            </tr>
+          </thead>
+          <tbody id="ports-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="callout" style="margin-top: 1rem;">
+        <strong>Zero-Port Isolated Labs:</strong> <code>sigma-yara-hunting-lab</code>, <code>memory-forensics-lab</code>, <code>timeline-forensics-lab</code>, <code>password-security</code>, and <code>toolkit</code> publish zero host ports; <code>active-directory</code> uses Vagrant Host-Only <code>192.168.56.0/24</code> (plus offline Python analyzer) and <code>wireless-security</code> uses an offline auditor / isolated adapter.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/labs.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    (function () {
+      var esc = window.CyberSite.escapeHtml;
+      var labs = window.CYBER_DATA.LABS;
+      var ports = window.CYBER_DATA.PORTS;
+
+      // Interactive RAM selector
+      var ramChips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-ram]"));
+      var ramSummary = document.getElementById("ram-summary");
+      var ramLabs = document.getElementById("ram-labs");
+
+      function renderRam(maxRam) {
+        var matched = labs.filter(function (l) { return (l.ramGb || 2) <= maxRam; });
+        ramSummary.textContent = matched.length + " of " + labs.length + " labs run comfortably on a " + maxRam + " GB host (run one heavy SIEM stack at a time):";
+        ramLabs.innerHTML = matched.map(function (l) {
+          var cls = l.collection === "soc" ? "tag-soc" : "tag-pt";
+          return '<a class="tag ' + cls + '" href="lab.html?id=' + encodeURIComponent(l.id) + '">' + esc(l.name) + " (" + esc(l.tier) + ")</a>";
+        }).join("");
+      }
+
+      ramChips.forEach(function (c) {
+        c.addEventListener("click", function () {
+          ramChips.forEach(function (x) { x.classList.remove("active"); });
+          c.classList.add("active");
+          renderRam(parseInt(c.getAttribute("data-ram"), 10));
+        });
+      });
+      renderRam(4);
+
+      // Searchable Port Registry
+      var tbody = document.getElementById("ports-tbody");
+      var portSearch = document.getElementById("port-search");
+      var pChips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-pgroup]"));
+      var activeGroup = "all";
+
+      function groupBadge(g) {
+        if (g === "soc") return '<span class="tag tag-soc">SOC Standalone</span>';
+        if (g === "shared") return '<span class="tag tag-purple">Wazuh / Unified</span>';
+        return '<span class="tag tag-pt">Pentest-Labs</span>';
+      }
+
+      function renderPorts() {
+        var q = (portSearch.value || "").trim().toLowerCase();
+        var filtered = ports.filter(function (p) {
+          var mg = activeGroup === "all" || p.group === activeGroup;
+          var blob = (p.port + " " + p.proto + " " + p.labName + " " + p.service).toLowerCase();
+          return mg && (!q || blob.indexOf(q) !== -1);
+        });
+        tbody.innerHTML = filtered.map(function (p) {
+          return (
+            "<tr>" +
+              "<td><code>" + esc(p.port) + "</code></td>" +
+              "<td>" + esc(p.proto) + "</td>" +
+              "<td>" + groupBadge(p.group) + "</td>" +
+              '<td><a href="lab.html?id=' + encodeURIComponent(p.labId) + '">' + esc(p.labName) + "</a></td>" +
+              "<td>" + esc(p.service) + "</td>" +
+            "</tr>"
+          );
+        }).join("") || '<tr><td colspan="5">No ports match your filter.</td></tr>';
+      }
+
+      pChips.forEach(function (c) {
+        c.addEventListener("click", function () {
+          pChips.forEach(function (x) { x.classList.remove("active"); });
+          c.classList.add("active");
+          activeGroup = c.getAttribute("data-pgroup");
+          renderPorts();
+        });
+      });
+      portSearch.addEventListener("input", renderPorts);
+      renderPorts();
+    })();
+  </script>
+</body>
+</html>
