@@ -36,9 +36,12 @@ jobs:
         run: |
           mkdir -p dist
           docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
             -v "${GITHUB_WORKSPACE}:/repo:ro" \
             -v "${GITHUB_WORKSPACE}/dist:/out" \
             ghcr.io/aquasecurity/trivy:0.58.2 fs \
+            --cache-dir /tmp/trivy-cache \
             --format cyclonedx \
             --output /out/sbom-cyclonedx.json \
             /repo
