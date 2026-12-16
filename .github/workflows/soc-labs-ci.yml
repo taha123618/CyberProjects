@@ -13,7 +13,7 @@ on:
       - "README.md"
       - "SECURITY.md"
       - "Makefile"
-      - ".github/workflows/soc-labs-ci.yml"
+      - ".github/workflows/**"
   pull_request:
     paths:
       - "SOC-Labs/**"
@@ -25,7 +25,7 @@ on:
       - "README.md"
       - "SECURITY.md"
       - "Makefile"
-      - ".github/workflows/soc-labs-ci.yml"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
@@ -74,6 +74,30 @@ jobs:
       - name: Validate Wazuh XML rules with wazuh-analysisd -t (v4.14.7)
         run: |
           set -euo pipefail
+          CID="wazuh-ci-rule-check"
+          cleanup() { docker rm -f "$CID" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          cleanup
+
+          # Start one disposable manager with its normal s6 init so /var/ossec/etc/* is seeded cleanly
+          docker run -d --name "$CID" wazuh/wazuh-manager:4.14.7 >/dev/null
+          ready=0
+          for _ in $(seq 1 60); do
+            if docker exec "$CID" test -f /var/ossec/etc/internal_options.conf \
+              && docker exec "$CID" test -f /var/ossec/etc/ossec.conf; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [[ "$ready" -ne 1 ]]; then
+            echo "FAIL timed out waiting for wazuh/wazuh-manager:4.14.7 to seed /var/ossec/etc" >&2
+            docker logs --tail 50 "$CID" || true
+            exit 1
+          fi
+
+          docker exec "$CID" cp /var/ossec/etc/ossec.conf /tmp/ossec.conf.clean
+
           for spec in \
             "SOC-Labs/Wazuh-labs/intermediate-lab/wazuh/rules/intermediate_rules.xml:SOC-Labs/Wazuh-labs/intermediate-lab/wazuh/lists" \
             "SOC-Labs/Wazuh-labs/advanced-lab/wazuh/rules/advanced_rules.xml:SOC-Labs/Wazuh-labs/advanced-lab/wazuh/lists" \
@@ -82,41 +106,32 @@ jobs:
             rule_file="${spec%%:*}"
             lists_dir="${spec#*:}"
             echo "=== wazuh-analysisd -t $rule_file ==="
-            mounts=(-v "${GITHUB_WORKSPACE}/${rule_file}:/tmp/lab-check/lab_check.xml:ro")
+
+            docker exec "$CID" bash -c '
+              cp /tmp/ossec.conf.clean /var/ossec/etc/ossec.conf
+              rm -f /var/ossec/etc/rules/lab_check.xml
+            '
+            docker cp "${GITHUB_WORKSPACE}/${rule_file}" "${CID}:/var/ossec/etc/rules/lab_check.xml"
+            docker exec "$CID" chown root:wazuh /var/ossec/etc/rules/lab_check.xml
+
             if [[ -n "$lists_dir" && -d "$lists_dir" ]]; then
-              mounts+=(-v "${GITHUB_WORKSPACE}/${lists_dir}:/tmp/lab-check/lists:ro")
-            fi
-            docker run --rm --entrypoint /bin/bash "${mounts[@]}" wazuh/wazuh-manager:4.14.7 -c '
-              set -euo pipefail
-              if [[ ! -f /var/ossec/etc/internal_options.conf ]]; then
-                for init_script in /etc/cont-init.d/*; do
-                  [[ -x "$init_script" ]] && "$init_script" || true
-                done
-              fi
-              if [[ ! -f /var/ossec/etc/internal_options.conf ]]; then
-                orig="$(find / -xdev -maxdepth 5 -name internal_options.conf 2>/dev/null | head -n1 || true)"
-                if [[ -n "$orig" ]]; then
-                  mkdir -p /var/ossec/etc
-                  cp -a "$(dirname "$orig")/." /var/ossec/etc/
-                fi
-              fi
-              mkdir -p /var/ossec/etc/rules /var/ossec/etc/lists
-              cp /tmp/lab-check/lab_check.xml /var/ossec/etc/rules/lab_check.xml
-              chown root:wazuh /var/ossec/etc/rules/lab_check.xml
-              if [[ -d /tmp/lab-check/lists ]]; then
-                for lf in /tmp/lab-check/lists/*; do
-                  [[ -f "$lf" ]] || continue
-                  base="$(basename "$lf")"
-                  cp "$lf" "/var/ossec/etc/lists/${base}"
+              for lf in "$lists_dir"/*; do
+                [[ -f "$lf" ]] || continue
+                base="$(basename "$lf")"
+                docker cp "$lf" "${CID}:/var/ossec/etc/lists/${base}"
+                docker exec "$CID" bash -c '
+                  set -euo pipefail
+                  base="$1"
                   chown root:wazuh "/var/ossec/etc/lists/${base}"
-                  if [[ -f /var/ossec/etc/ossec.conf ]] && ! grep -q "etc/lists/${base}" /var/ossec/etc/ossec.conf; then
+                  if ! grep -q "etc/lists/${base}" /var/ossec/etc/ossec.conf; then
                     sed -i "s|</ruleset>|  <list>etc/lists/${base}</list>\n  </ruleset>|" /var/ossec/etc/ossec.conf
                   fi
-                done
-              fi
-              cd /var/ossec
-              /var/ossec/bin/wazuh-analysisd -t
-            '
+                ' -- "$base"
+              done
+            fi
+
+            docker exec "$CID" /var/ossec/bin/wazuh-analysisd -t
+            echo "PASS wazuh-analysisd -t $rule_file"
           done
 
       - name: Replay synthetic PCAP through Suricata & Zeek and assert expected alerts
