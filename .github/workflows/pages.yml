@@ -30,7 +30,7 @@ jobs:
       - name: Stage static dashboard and markdown docs
         run: |
           mkdir -p _site/dashboard
-          cp dashboard/index.html _site/dashboard/index.html
+          cp -R dashboard/. _site/dashboard/
           cp README.md CONTRIBUTING.md CHANGELOG.md SECURITY.md _site/
           cp -R docs profiles _site/
           # Preserve relative README links across SOC-Labs and Penetration-Testing-Labs

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purple-Team Playbooks &amp; 90-Minute Capstone — CyberProjects</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="hero" style="padding: 1.75rem 1.85rem;">
+      <div class="eyebrow">Offensive-to-Defensive Engineering</div>
+      <h1>Purple-Team Playbooks &amp; 90-Minute "Incident Zero" Capstone</h1>
+      <p class="hero-lead" style="margin-bottom: 0;">
+        Connect controlled penetration testing directly to SIEM/NIDS detection engineering, CTI enrichment, incident case orchestration, and CVSS v3.1 executive reporting.
+      </p>
+    </section>
+
+    <section class="section" style="margin-top: 1.25rem;">
+      <div class="section-head">
+        <h2>Closed-Loop Purple-Team Lifecycle</h2>
+      </div>
+      <div class="diagram-box">
+        <div class="flow-strip" style="justify-content: center;">
+          <div class="flow-node" style="border-color: var(--pentest);">1. Penetration-Testing-Labs<br><span style="font-size:0.74rem; color:var(--muted); font-weight:400;">Controlled Attack &amp; Evidence</span></div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-node" style="border-color: var(--soc);">2. SOC-Labs Telemetry<br><span style="font-size:0.74rem; color:var(--muted); font-weight:400;">Wazuh / Elastic / Suricata / Zeek / MISP</span></div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-node" style="border-color: var(--purple);">3. Triage &amp; Response<br><span style="font-size:0.74rem; color:var(--muted); font-weight:400;">TheHive / Cortex / Velociraptor</span></div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-node" style="border-color: var(--accent);">4. Hardening &amp; Regression<br><span style="font-size:0.74rem; color:var(--muted); font-weight:400;">Detection Rule + Code Fix + CI Test</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>4 Cross-Collection Purple-Team Tracks</h2>
+          <p class="section-sub">Each track bridges an offensive exercise with a concrete defensive sensor and automated Python pipeline.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <article class="panel">
+          <div class="badges"><span class="tag tag-pt">Track 1</span><span class="tag tag-soc">NIDS + Case Mgmt</span></div>
+          <h3>Web SQLi &amp; Scanning &rarr; Suricata IDS &rarr; TheHive Case</h3>
+          <div class="btn-row" style="margin-bottom: 0.75rem;">
+            <a class="tag tag-pt" href="lab.html?id=web-app-security">web-app-security</a>
+            <a class="tag tag-soc" href="lab.html?id=suricata-lab">suricata-lab</a>
+            <a class="tag tag-soc" href="lab.html?id=thehive-cortex-lab">thehive-cortex-lab</a>
+          </div>
+          <ol class="step-list">
+            <li>Run <code>manage-lab.sh exercise web-app-security</code> to capture SQLMap, FFUF, and Nuclei HTTP artifacts.</li>
+            <li>Launch <code>suricata-lab</code> and compare captured probes against <code>SID 2000101</code> (scanner UA) and <code>SID 2000103</code> (SQLi).</li>
+            <li>Author custom <code>SID 2000106</code> for boolean SQLi, replay traffic, and confirm alerts in EveBox (<code>127.0.0.1:15636</code>).</li>
+            <li>Escalate observables to TheHive via <code>create-sample-alert.py</code> and remediate with parameterized SQLite queries.</li>
+          </ol>
+        </article>
+
+        <article class="panel">
+          <div class="badges"><span class="tag tag-pt">Track 2</span><span class="tag tag-soc">API Abuse &rarr; ECS KQL</span></div>
+          <h3>API BOLA / Brute-Force &rarr; Elastic Security KQL Hunting</h3>
+          <div class="btn-row" style="margin-bottom: 0.75rem;">
+            <a class="tag tag-pt" href="lab.html?id=api-microservices-security">api-microservices-security</a>
+            <a class="tag tag-soc" href="lab.html?id=elastic-security-lab">elastic-security-lab</a>
+          </div>
+          <ol class="step-list">
+            <li>Execute <code>manage-lab.sh exercise api-microservices-security</code> to generate cross-tenant BOLA/IDOR and unthrottled <code>/login</code> evidence.</li>
+            <li>Transform API abuse telemetry into Elastic Common Schema (ECS) NDJSON using the tested Python bridge:</li>
+          </ol>
+          <div class="code-block">
+            <div class="code-block-head"><span>API &rarr; ECS Telemetry Bridge</span><button class="copy-btn" type="button" data-copy="python3 scripts/purple-team/api-to-ecs.py --sample --output SOC-Labs/elastic-security-lab/logs/api-abuse.jsonl">Copy</button></div>
+            <pre><code>python3 scripts/purple-team/api-to-ecs.py --sample \
+  --output SOC-Labs/elastic-security-lab/logs/api-abuse.jsonl</code></pre>
+          </div>
+          <ol class="step-list" style="counter-reset: step 2;">
+            <li>Build a Kibana threshold rule flagging &ge; 5 distinct <code>url.path</code> user IDs within 2 minutes, then enforce tenant checks in <code>app.py</code>.</li>
+          </ol>
+        </article>
+
+        <article class="panel">
+          <div class="badges"><span class="tag tag-pt">Track 3</span><span class="tag tag-soc">Deception &rarr; CTI &rarr; SOAR</span></div>
+          <h3>Cowrie Honeypot &rarr; MISP CTI &rarr; Wazuh CDB &amp; Active Response</h3>
+          <div class="btn-row" style="margin-bottom: 0.75rem;">
+            <a class="tag tag-soc" href="lab.html?id=honeypot-lab">honeypot-lab</a>
+            <a class="tag tag-soc" href="lab.html?id=misp-lab">misp-lab</a>
+            <a class="tag tag-soc" href="lab.html?id=advanced-lab">advanced-lab</a>
+          </div>
+          <ol class="step-list">
+            <li>Run an isolated SSH brute-force / command session against Cowrie at <code>127.0.0.1:2222</code>.</li>
+            <li>Convert <code>cowrie.json</code> sessions into a MISP IOC bundle, Wazuh CDB list, and Suricata rules automatically:</li>
+          </ol>
+          <div class="code-block">
+            <div class="code-block-head"><span>Cowrie &rarr; MISP / Wazuh / Suricata Bridge</span><button class="copy-btn" type="button" data-copy="python3 scripts/purple-team/cowrie-to-misp.py --sample --out-dir SOC-Labs/misp-lab/output">Copy</button></div>
+            <pre><code>python3 scripts/purple-team/cowrie-to-misp.py --sample \
+  --out-dir SOC-Labs/misp-lab/output</code></pre>
+          </div>
+          <ol class="step-list" style="counter-reset: step 2;">
+            <li>Load the exported CDB entries into <code>Wazuh-labs/advanced-lab</code> and confirm the IOC rule forwards to the isolated SOAR webhook.</li>
+          </ol>
+        </article>
+
+        <article class="panel">
+          <div class="badges"><span class="tag tag-pt">Track 4</span><span class="tag tag-accent">DevSecOps Policy Gate</span></div>
+          <h3>Cloud IaC Misconfiguration &rarr; Trivy / Checkov &rarr; CI Policy Gate</h3>
+          <div class="btn-row" style="margin-bottom: 0.75rem;">
+            <a class="tag tag-pt" href="lab.html?id=cloud-container-security">cloud-container-security</a>
+            <a class="tag tag-soc" href="lab.html?id=sigma-yara-hunting-lab">sigma-yara-hunting-lab</a>
+          </div>
+          <ol class="step-list">
+            <li>Scan <code>cloud-container-security/insecure/</code> with Trivy or Checkov to expose public S3 buckets, <code>0.0.0.0/0</code> SSH, wildcard IAM, and privileged Kubernetes pods.</li>
+            <li>Compare against <code>hardened/</code> (<code>hardened_aws.tf</code> + <code>hardened-pod.yaml</code>).</li>
+            <li>Verify zero <code>HIGH</code>/<code>CRITICAL</code> findings — identical to the strict Trivy IaC gate enforced in GitHub Actions CI.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>90-Minute End-to-End Capstone ("Incident Zero")</h2>
+          <p class="section-sub">Complete hands-on assessment chaining Recon, Web/API exploitation, NIDS/Sigma hunting, and CVSS v3.1 reporting.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="badges"><span class="tag tag-accent">Phase 1 · 15 min</span></div>
+          <h3>Reconnaissance &amp; Asset Inventory</h3>
+          <p class="section-sub">Discover <code>app.lab.test</code> via isolated CoreDNS (<code>127.0.0.1:15353</code>) and fingerprint HTTP headers on <code>127.0.0.1:18080</code>.</p>
+          <div class="code-block">
+            <div class="code-block-head"><span>Phase 1 Commands</span><button class="copy-btn" type="button" data-copy="make up LAB=reconnaissance-osint&#10;bash Penetration-Testing-Labs/scripts/manage-lab.sh exercise reconnaissance-osint&#10;make down LAB=reconnaissance-osint">Copy</button></div>
+            <pre><code>make up LAB=reconnaissance-osint
+bash Penetration-Testing-Labs/scripts/manage-lab.sh exercise reconnaissance-osint
+make down LAB=reconnaissance-osint</code></pre>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="badges"><span class="tag tag-pt">Phase 2 · 25 min</span></div>
+          <h3>Controlled Web &amp; API Validation</h3>
+          <p class="section-sub">Capture SQLMap, Nuclei, FFUF, cross-tenant BOLA/IDOR, and missing rate-limit evidence across Web &amp; API fixtures.</p>
+          <div class="code-block">
+            <div class="code-block-head"><span>Phase 2 Commands</span><button class="copy-btn" type="button" data-copy="bash Penetration-Testing-Labs/scripts/manage-lab.sh exercise web-app-security&#10;make down LAB=web-app-security&#10;bash Penetration-Testing-Labs/scripts/manage-lab.sh exercise api-microservices-security&#10;make down LAB=api-microservices-security">Copy</button></div>
+            <pre><code>bash Penetration-Testing-Labs/scripts/manage-lab.sh exercise web-app-security
+make down LAB=web-app-security
+bash Penetration-Testing-Labs/scripts/manage-lab.sh exercise api-microservices-security
+make down LAB=api-microservices-security</code></pre>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="badges"><span class="tag tag-soc">Phase 3 · 30 min</span></div>
+          <h3>Detection Engineering &amp; Threat Hunting</h3>
+          <p class="section-sub">Generate the deterministic training PCAP, triage Suricata SIDs <code>2000101-2000105</code> in EveBox, run Purple-Team bridges, and execute the Sigma kill-chain hunt.</p>
+          <div class="code-block">
+            <div class="code-block-head"><span>Phase 3 Commands</span><button class="copy-btn" type="button" data-copy="make pcap&#10;make up LAB=suricata-lab&#10;SURICATA_LAB_AUTHORIZED=I_OWN_THIS_LAB bash SOC-Labs/suricata-lab/scripts/simulate-attacks.sh --yes&#10;python3 SOC-Labs/sigma-yara-hunting-lab/scripts/run-hunt.py&#10;make down LAB=suricata-lab CLEAN=--clean">Copy</button></div>
+            <pre><code>make pcap
+make up LAB=suricata-lab
+SURICATA_LAB_AUTHORIZED=I_OWN_THIS_LAB bash SOC-Labs/suricata-lab/scripts/simulate-attacks.sh --yes
+python3 SOC-Labs/sigma-yara-hunting-lab/scripts/run-hunt.py
+make down LAB=suricata-lab CLEAN=--clean</code></pre>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="badges"><span class="tag tag-purple">Phase 4 · 20 min</span></div>
+          <h3>CVSS v3.1 Scoring &amp; Executive Report</h3>
+          <p class="section-sub">Compute CVSS v3.1 Base Scores, generate a prioritized Markdown penetration test report, and archive engagement evidence.</p>
+          <div class="code-block">
+            <div class="code-block-head"><span>Phase 4 Commands</span><button class="copy-btn" type="button" data-copy="python3 Penetration-Testing-Labs/vulnerability-reporting/scripts/build_report.py --input Penetration-Testing-Labs/vulnerability-reporting/samples/sample-findings.json --output Penetration-Testing-Labs/vulnerability-reporting/reports/capstone-report.md&#10;make export-results&#10;make clean">Copy</button></div>
+            <pre><code>python3 Penetration-Testing-Labs/vulnerability-reporting/scripts/build_report.py \
+  --input Penetration-Testing-Labs/vulnerability-reporting/samples/sample-findings.json \
+  --output Penetration-Testing-Labs/vulnerability-reporting/reports/capstone-report.md
+make export-results
+make clean</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/labs.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>
