@@ -1,7 +1,7 @@
 # Volatility 3 memory-forensics workstation.
 # Intentionally has no published ports: this is a CLI/analysis container that
 # runs on an isolated internal network only.
-FROM python:3.11-slim
+FROM python:3.15-slim
 
 LABEL org.opencontainers.image.title="memory-forensics-lab" \
       org.opencontainers.image.description="Volatility 3 memory analysis workstation"
