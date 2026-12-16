@@ -2,6 +2,7 @@
 
 [![Security Validation](https://github.com/taha123618/CyberProjects/actions/workflows/soc-labs-ci.yml/badge.svg)](https://github.com/taha123618/CyberProjects/actions/workflows/soc-labs-ci.yml)
 [![Weekly Lab Smoke Tests](https://github.com/taha123618/CyberProjects/actions/workflows/runtime-smoke.yml/badge.svg)](https://github.com/taha123618/CyberProjects/actions/workflows/runtime-smoke.yml)
+[![Live Lab Catalog](https://img.shields.io/badge/Live%20Lab%20Catalog-GitHub%20Pages-0969da?logo=github)](https://taha123618.github.io/CyberProjects/)
 
 This repository provides isolated, reproducible defensive and offensive security labs for authorized training. Open directly in VS Code Dev Containers or GitHub Codespaces using [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) for a pre-configured CLI toolchain (`python3`, `shellcheck`, `yara`, `nmap`, `openssl`, Docker).
 
