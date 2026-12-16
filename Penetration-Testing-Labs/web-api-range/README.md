@@ -44,7 +44,7 @@ flowchart LR
 ## Quick Start
 
 ```sh
-cd pentest-labs/web-api-range
+cd Penetration-Testing-Labs/web-api-range
 make setup
 make up
 make test

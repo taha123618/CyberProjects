@@ -38,7 +38,7 @@ flowchart LR
 ## Quick Start
 
 ```sh
-cd pentest-labs/network-pivoting-range
+cd Penetration-Testing-Labs/network-pivoting-range
 make setup
 make up
 make test

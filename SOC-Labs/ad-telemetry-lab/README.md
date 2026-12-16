@@ -51,7 +51,7 @@ Open `http://127.0.0.1:15602`, create index pattern `ad-telemetry-events`, and i
 
 1. **Beginner — Offline & Live Telemetry Replay:** Run `python3 scripts/replay_ad_telemetry.py` offline, then run `make test` to push all 5 synthetic AD attack scenarios through Fluent Bit into OpenSearch.
 2. **Intermediate — Sysmon & WEF Policy Review:** Inspect `config/sysmon-ad-config.xml` and `config/wef-ad-subscription.xml` to trace how `EventID=4769` (RC4 `0x17`), `EventID=4886` (ADCS requests), and `Sysmon EventID=10` (LSASS) are collected without overwhelming disk budgets.
-3. **Advanced — Purple-Team Integration:** Pair this lab with `pentest-labs/ad-attack-path-lab` and forward its simulated ADCS/Kerberoasting telemetry into `http://127.0.0.1:15985` to validate your OpenSearch dashboards and Sigma detections.
+3. **Advanced — Purple-Team Integration:** Pair this lab with `Penetration-Testing-Labs/ad-attack-path-lab` and forward its simulated ADCS/Kerberoasting telemetry into `http://127.0.0.1:15985` to validate your OpenSearch dashboards and Sigma detections.
 
 ## MITRE ATT&CK Mapping
 

@@ -10,7 +10,7 @@ Every laboratory environment, configuration file, detection rule, and assessment
 
 ## Built-In Safety Guardrails
 
-1. **Loopback-Only Publishing:** All host port mappings across `SOC-Labs/`, `Penetration-Testing-Labs/`, and `pentest-labs/` bind strictly to `127.0.0.1` and are checked automatically by `scripts/check-ports-and-pinning.py` and `Penetration-Testing-Labs/scripts/check-compose-safety.py`.
+1. **Loopback-Only Publishing:** All host port mappings across `SOC-Labs/` and `Penetration-Testing-Labs/` bind strictly to `127.0.0.1` and are checked automatically by `scripts/check-ports-and-pinning.py` and `Penetration-Testing-Labs/scripts/check-compose-safety.py`.
 2. **No Real Malware or Production Exploits:** All training artifacts are benign synthetic fixtures or official open-source OWASP/educational images. Sample IOCs use RFC 5737 documentation IP ranges (`198.51.100.0/24`, `203.0.113.0/24`).
 3. **Credential Hygiene:** Lab setup scripts generate per-installation random secrets into gitignored `mode 600` `.env` files. Never reuse personal or production passwords in lab environments.
 4. **Explicit Authorization Environment Flags:** Attack simulation scripts fail closed unless the operator sets explicit confirmation variables (for example `SURICATA_LAB_AUTHORIZED=I_OWN_THIS_LAB`).

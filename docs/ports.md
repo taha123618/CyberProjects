@@ -60,15 +60,15 @@ Run only one Wazuh-based stack at a time (`bash scripts/down.sh --clean` before 
 
 > Labs with **no host ports**: `password-security` (internal container only), `active-directory` (Vagrant host-only `192.168.56.0/24`), `wireless-security` (isolated Wi-Fi adapter).
 
-## `pentest-labs/` Multi-Service Range Ports (Non-Overlapping)
+## `Penetration-Testing-Labs/` Multi-Service Range Ports (Non-Overlapping)
 
 | Port (`127.0.0.1`) | Protocol | Range | Service |
 |---|---|---|---|
-| `23000` | TCP | `pentest-labs/web-api-range` | OWASP Juice Shop |
-| `24566` | TCP | `pentest-labs/cloud-container-range` | LocalStack AWS IAM/S3/STS Emulator |
-| `28080` | TCP | `pentest-labs/web-api-range` | OWASP WebGoat |
-| `28081` | TCP | `pentest-labs/web-api-range` | DVWA |
-| `28082` | TCP | `pentest-labs/network-pivoting-range` | DMZ Gateway HTTP entry (internal `corp` & `vault` have zero host ports) |
-| `28092` | TCP | `pentest-labs/cloud-container-range` | Hardened unprivileged Nginx container audit target |
-| `28389` | TCP | `pentest-labs/ad-attack-path-lab` | Synthetic OpenLDAP directory (`dc=corp,dc=lab`) |
-| `28443` | TCP | `pentest-labs/attacker-workstation` | Benign Purple-Team ATT&CK telemetry beacon sandbox |
+| `23000` | TCP | `Penetration-Testing-Labs/web-api-range` | OWASP Juice Shop |
+| `24566` | TCP | `Penetration-Testing-Labs/cloud-container-range` | LocalStack AWS IAM/S3/STS Emulator |
+| `28080` | TCP | `Penetration-Testing-Labs/web-api-range` | OWASP WebGoat |
+| `28081` | TCP | `Penetration-Testing-Labs/web-api-range` | DVWA |
+| `28082` | TCP | `Penetration-Testing-Labs/network-pivoting-range` | DMZ Gateway HTTP entry (internal `corp` & `vault` have zero host ports) |
+| `28092` | TCP | `Penetration-Testing-Labs/cloud-container-range` | Hardened unprivileged Nginx container audit target |
+| `28389` | TCP | `Penetration-Testing-Labs/ad-attack-path-lab` | Synthetic OpenLDAP directory (`dc=corp,dc=lab`) |
+| `28443` | TCP | `Penetration-Testing-Labs/attacker-workstation` | Benign Purple-Team ATT&CK telemetry beacon sandbox |
