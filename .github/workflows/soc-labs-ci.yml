@@ -82,14 +82,41 @@ jobs:
             rule_file="${spec%%:*}"
             lists_dir="${spec#*:}"
             echo "=== wazuh-analysisd -t $rule_file ==="
-            mounts=(-v "${GITHUB_WORKSPACE}/${rule_file}:/var/ossec/etc/rules/lab_check.xml:ro")
+            mounts=(-v "${GITHUB_WORKSPACE}/${rule_file}:/tmp/lab-check/lab_check.xml:ro")
             if [[ -n "$lists_dir" && -d "$lists_dir" ]]; then
-              for lf in "$lists_dir"/*; do
-                [[ -f "$lf" ]] || continue
-                mounts+=(-v "${GITHUB_WORKSPACE}/${lf}:/var/ossec/etc/lists/$(basename "$lf"):ro")
-              done
+              mounts+=(-v "${GITHUB_WORKSPACE}/${lists_dir}:/tmp/lab-check/lists:ro")
             fi
-            docker run --rm --entrypoint /bin/bash "${mounts[@]}" wazuh/wazuh-manager:4.14.7 -c '/var/ossec/bin/wazuh-analysisd -t'
+            docker run --rm --entrypoint /bin/bash "${mounts[@]}" wazuh/wazuh-manager:4.14.7 -c '
+              set -euo pipefail
+              if [[ ! -f /var/ossec/etc/internal_options.conf ]]; then
+                for init_script in /etc/cont-init.d/*; do
+                  [[ -x "$init_script" ]] && "$init_script" || true
+                done
+              fi
+              if [[ ! -f /var/ossec/etc/internal_options.conf ]]; then
+                orig="$(find / -xdev -maxdepth 5 -name internal_options.conf 2>/dev/null | head -n1 || true)"
+                if [[ -n "$orig" ]]; then
+                  mkdir -p /var/ossec/etc
+                  cp -a "$(dirname "$orig")/." /var/ossec/etc/
+                fi
+              fi
+              mkdir -p /var/ossec/etc/rules /var/ossec/etc/lists
+              cp /tmp/lab-check/lab_check.xml /var/ossec/etc/rules/lab_check.xml
+              chown root:wazuh /var/ossec/etc/rules/lab_check.xml
+              if [[ -d /tmp/lab-check/lists ]]; then
+                for lf in /tmp/lab-check/lists/*; do
+                  [[ -f "$lf" ]] || continue
+                  base="$(basename "$lf")"
+                  cp "$lf" "/var/ossec/etc/lists/${base}"
+                  chown root:wazuh "/var/ossec/etc/lists/${base}"
+                  if [[ -f /var/ossec/etc/ossec.conf ]] && ! grep -q "etc/lists/${base}" /var/ossec/etc/ossec.conf; then
+                    sed -i "s|</ruleset>|  <list>etc/lists/${base}</list>\n  </ruleset>|" /var/ossec/etc/ossec.conf
+                  fi
+                done
+              fi
+              cd /var/ossec
+              /var/ossec/bin/wazuh-analysisd -t
+            '
           done
 
       - name: Replay synthetic PCAP through Suricata & Zeek and assert expected alerts
@@ -189,6 +216,9 @@ jobs:
 
   secret-scan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
