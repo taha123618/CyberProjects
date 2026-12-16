@@ -40,13 +40,17 @@ bash scripts/up.sh
 ## Exercises & Validation
 
 1. Run the 5 controlled HTTP attack probes against `suricata-lab-victim`:
+
    ```sh
    SURICATA_LAB_AUTHORIZED=I_OWN_THIS_LAB bash scripts/simulate-attacks.sh --yes
    ```
+
 2. Expected output: all 5 SIDs (`2000101`–`2000105`) appear in `logs/eve.json`. EveBox imports the log at container start, so restart it to review the new alerts at `http://127.0.0.1:15636`:
+
    ```sh
    docker compose restart evebox
    ```
+
 3. **Threshold Tuning**: Repeat the scanner probe (`2000101`) twice within 30 seconds and verify `config/threshold.config` suppresses duplicate alerts from the same source IP.
 4. **IPS Promotion Exercise**: Review [rules/ips-drop-example.rules](rules/ips-drop-example.rules) to understand how validated `alert` rules transition to inline `drop` rules in NFQUEUE / AF_PACKET IPS deployments.
 5. **SOC Ecosystem Integration**: Feed `logs/eve.json` into [elastic-security-lab](../elastic-security-lab/README.md), [Wazuh-labs](../Wazuh-labs/README.md), or [soc-stack-lab](../soc-stack-lab/README.md).

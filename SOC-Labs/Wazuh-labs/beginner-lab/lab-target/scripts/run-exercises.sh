@@ -17,7 +17,7 @@ fi
 curl -s -m 2 -A "wazuh-lab-nids-test" http://198.51.100.42/ >/dev/null 2>&1 || true
 
 echo "[3/3] SSH brute-force simulation"
-for i in $(seq 1 10); do
+for _ in $(seq 1 10); do
   ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=2 \
     invalid_user@127.0.0.1 true >/dev/null 2>&1 || true
 done

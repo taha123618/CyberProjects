@@ -17,7 +17,6 @@ flowchart LR
   Z -->|"JSON logs/"| H["scripts/hunt-zeek-logs.py<br/>(conn / http / notice)"]
 ```
 
-
 Network planes: `zeek-lab-net` is `internal: true` (no route off the host), and the victim's only NIC stays on it, so the Zeek sensor's `eth0` capture (shared network namespace) still sees the real attack traffic. Docker cannot publish ports for a container that is solely on an internal network, so the victim itself carries no `ports:`; a small nginx `stream` proxy (`zeek-lab-edge-proxy`, on both `zeek-lab-net` and the masquerade-disabled `zeek-lab-edge` bridge) provides the single host-facing hop to `victim-web:80`. The proxy forwards plain TCP without rewriting, the edge grants no outbound NAT, and the host binding stays `127.0.0.1:18082`-only.
 
 ## Prerequisites & Resources
@@ -44,17 +43,21 @@ bash scripts/up.sh
 ## Exercises & Expected Results
 
 1. Generate behavioral anomalies on the isolated bridge:
+
    ```sh
    ZEEK_LAB_AUTHORIZED=I_OWN_THIS_LAB bash scripts/simulate-traffic.sh --yes
    ```
+
 2. Expected notices in `logs/notice.log`:
    - `LabDetections::Cleartext_HTTP_Basic_Auth`
    - `LabDetections::Suspicious_Scanner_User_Agent`
    - `LabDetections::Possible_HTTP_Beacon_URI`
 3. Inspect raw protocol logs (`logs/conn.log`, `logs/http.log`) or re-run the hunter:
+
    ```sh
    python3 scripts/hunt-zeek-logs.py logs
    ```
+
 4. **Ecosystem Integration**: Ship Zeek JSON logs into [elastic-security-lab](../elastic-security-lab/README.md) via Filebeat or run Zeek alongside Suricata inside [security-onion-lab](../security-onion-lab/README.md).
 
 ## Security Considerations

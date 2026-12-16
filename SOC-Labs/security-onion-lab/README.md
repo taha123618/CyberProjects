@@ -21,7 +21,6 @@ flowchart LR
   P -->|"so-import-pcap"| SO["Security Onion 2.4 VM<br/>(Suricata + Zeek + Stenographer + Cases)"]
 ```
 
-
 Network planes: `so-span-net` is `internal: true` (no route off the host), and the victim's only NIC stays on it, so the tcpdump recorder's `eth0` capture still sees the real synthetic traffic. Docker cannot publish ports for a container that is solely on an internal network, so the victim itself carries no `ports:`; a small nginx `stream` proxy (`so-lab-edge-proxy`, on both `so-span-net` and the masquerade-disabled `so-span-net-edge` bridge) provides the single host-facing hop to `nsm-victim-web:80`. The proxy forwards plain TCP without rewriting, the edge grants no outbound NAT, and the host binding stays `127.0.0.1:18083`-only.
 
 ## Configuration
@@ -54,10 +53,12 @@ SO_LAB_AUTHORIZED=I_OWN_THIS_LAB bash scripts/generate-nsm-pcap.sh --yes
 ```
 
 1. Copy `pcaps/so-lab-exercise.pcap` to your Security Onion VM and import it:
+
    ```sh
    scp pcaps/so-lab-exercise.pcap analyst@192.168.56.10:/tmp/
    ssh analyst@192.168.56.10 "sudo so-import-pcap /tmp/so-lab-exercise.pcap"
    ```
+
 2. Open the Security Onion Console (`https://192.168.56.10`), check **Alerts** for `SID 2000701` and `SID 2000702`, pivot to **Hunt** for Zeek `http` metadata, inspect the full packet transcript in **PCAP**, and escalate into **Cases**.
 
 ## Expected Results

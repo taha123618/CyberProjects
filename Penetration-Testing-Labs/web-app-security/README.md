@@ -1,15 +1,16 @@
 # Web Application Security Lab
 
 ## Objective
+
 Provide a practical OWASP Top 10 environment for authentication, authorization, injection, XSS, CSRF, SSRF, API, and business-logic testing using intentionally vulnerable applications.
 
 ## Architecture
+
 ```mermaid
 flowchart LR
   Z[OWASP ZAP / Burp Community] -->|127.0.0.1| J[OWASP Juice Shop]
   N[Nuclei / Nikto] --> J
 ```
-
 
 Network planes: `web-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so Juice Shop and the SQLi target are also on `web-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; the toolkit and ZAP containers stay only on `web-lab`, so ZAP keeps scanning the internal service names. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
@@ -19,11 +20,13 @@ Network planes: `web-lab` is `internal: true` (no route off the host and no outb
 - Free loopback ports as listed in `docker-compose.yml`
 
 ## Resources
+
 - Minimum 4 GB RAM and 4 GB disk
 - Docker Compose v2
 - OWASP ZAP or Burp Suite Community Edition
 
 ## Deployment
+
 ```sh
 bash ../scripts/manage-lab.sh up web-app-security
 ```
@@ -36,6 +39,7 @@ The Compose file is preconfigured: OWASP Juice Shop `v20.5.0` on `127.0.0.1:3000
 - `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
 
 ## Exercises
+
 1. Inventory routes and API operations.
 2. Test authentication failures and session handling.
 3. Test role boundaries using two dummy accounts.
@@ -52,6 +56,7 @@ The Compose file is preconfigured: OWASP Juice Shop `v20.5.0` on `127.0.0.1:3000
 - Evidence captured under `evidence/` (gitignored) is sufficient to re-test the same request after a fix.
 
 ## Remediation
+
 - Validate allowlisted URLs for server-side requests.
 - Use parameterized queries and typed parsing.
 - Escape output based on context.
@@ -68,6 +73,7 @@ The Compose file is preconfigured: OWASP Juice Shop `v20.5.0` on `127.0.0.1:3000
 - **SQLMap cannot write output**: `sqli-target` and the toolkit run with a read-only root filesystem. Pass `--output-dir /lab/evidence` so results land on the writable mount.
 
 ## Cleanup
+
 ```sh
 bash ../scripts/manage-lab.sh down web-app-security
 ```

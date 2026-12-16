@@ -37,22 +37,30 @@ bash scripts/up.sh
 1. Open `https://127.0.0.1` (`admin` / `WAZUH_ADMIN_PASSWORD` from `.env`).
 2. Under **Endpoints -> Deploy new agent**, enroll `wazuh-adv-target` (selecting `DEB amd64` or `arm64`, server `wazuh.manager`), and start `/var/ossec/bin/wazuh-control start` inside `wazuh-adv-target`.
 3. Install CDB IOC lists (`ioc-ips`, `ioc-hashes`), custom rules (`100300`–`100343`, validated via `/var/ossec/bin/wazuh-analysisd -t`), mode-`640` `/var/ossec/etc/secrets/soar_token`, `custom-webhook.py`, and surgical target monitoring:
+
    ```sh
    bash scripts/configure-lab.sh
    ```
+
    To also enable the optional 300-second `firewall-drop` active response on rule `100311`:
+
    ```sh
    WAZUH_ADV_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK bash scripts/configure-lab.sh --active-response
    ```
+
 4. **Optional Native macOS & Windows Targets**:
    - **macOS (Docker host)**: Install the official macOS Wazuh agent (`v4.14.7`), enroll it to `127.0.0.1`, and run (comment-aware surgical `ossec.conf` update):
+
      ```sh
      sudo bash endpoints/macos/configure-macos-agent.sh
      ```
+
    - **Windows (VM or separate LAN host)**: Set `WAZUH_AGENT_BIND_IP=<host-lan-ip>` in `.env` before `bash scripts/setup.sh`, re-run `bash scripts/up.sh`, install the official Windows Wazuh agent (`v4.14.7`) pointing to `<host-lan-ip>`, and run in an elevated PowerShell (ACL-locked `%ProgramData%\SysmonLab`, strict Microsoft Authenticode + `Sysinternals Sysmon` metadata + version `>= 15.0`, optional `-ExpectedSysmonZipSha256`/`-ExpectedConfigSha256`/`-RequirePinnedHashes`):
+
      ```powershell
      .\endpoints\windows\install-sysmon.ps1
      ```
+
 5. Follow [exercises/README.md](exercises/README.md) to run the Linux, Windows, and macOS advanced exercises and inspect SOAR webhook payloads and active response logs.
 
 ## Expected Results

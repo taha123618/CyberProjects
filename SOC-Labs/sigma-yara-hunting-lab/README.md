@@ -41,14 +41,18 @@ bash scripts/up.sh
 ## Exercises & Expected Results
 
 1. **Sigma Telemetry Hunt (runs offline or in container)**:
+
    ```sh
    python3 scripts/run-hunt.py
    ```
+
    Expected result: 5 high/critical/medium hits across Execution, Defense Evasion, Lateral Movement, and Exfiltration, and 0 hits on benign `ls -la /tmp`.
 2. **YARA Artifact Scan (inside hardened container)**:
+
    ```sh
    docker exec sigma-yara-hunter yara -r /lab/rules/yara/lab_threats.yar /lab/samples/generated
    ```
+
    Expected result: `Lab_Suspicious_Webshell_Marker` matches `benign_webshell_fixture.txt` and `Lab_Suspicious_Credential_Harvester_Strings` matches `benign_cred_fixture.txt`.
 3. **Detection Porting**: Translate the Sigma rules into KQL queries for [elastic-security-lab](../elastic-security-lab/README.md) or XML rules for [Wazuh-labs](../Wazuh-labs/README.md), and run `lab_threats.yar` inside [velociraptor-lab](../velociraptor-lab/README.md) (`Generic.Detection.Yara.Glob`).
 

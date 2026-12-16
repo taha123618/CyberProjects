@@ -1,9 +1,11 @@
 # Active Directory Security Lab
 
 ## Objective
+
 Build an isolated Active Directory range to study domain enumeration, identity weaknesses, Kerberos, delegation, ACL abuse, and privilege escalation.
 
 ## Architecture
+
 Use a dedicated hypervisor with one domain controller, two member servers, and one analyst VM on an internal-only host-only network. Do not attach this range to a corporate domain or VPN.
 
 ```mermaid
@@ -14,6 +16,7 @@ flowchart LR
 ```
 
 ## Prerequisites
+
 - Hypervisor with host-only networking (VirtualBox + Vagrant)
 - Windows Server evaluation images and Windows 10/11 evaluation VMs
 - 16 GB+ RAM and 100 GB+ disk
@@ -37,6 +40,7 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 ```
 
 ## Exercises
+
 1. Enumerate users, groups, computers, trusts, GPOs, and delegation relationships.
 2. Use the BloodHound Community Edition graph to identify an authorized test path.
 3. Validate one Kerberos weakness with a disposable lab account.
@@ -44,9 +48,11 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 5. Rotate credentials and restore the range.
 
 ## Expected Results
+
 An attack-path graph, scope-confirmed finding evidence, and remediation mapped to the domain control that failed.
 
 ## Remediation
+
 Remove unnecessary domain privileges, enforce tiered administration, disable legacy protocols, rotate exposed credentials, protect privileged groups, and apply ACL and delegation reviews.
 
 ## Troubleshooting
@@ -59,6 +65,7 @@ Remove unnecessary domain privileges, enforce tiered administration, disable leg
 - **Domain join fails on `ws01`**: the DC must finish promoting `lab.invalid` first, and both VMs must share the host-only network only. Re-run `vagrant provision ws01` after the DC reports the domain ready.
 
 ## Cleanup
+
 Snapshot before exercises and revert domain-controller and member-server VMs after testing.
 
 ## Reproducible VM Range

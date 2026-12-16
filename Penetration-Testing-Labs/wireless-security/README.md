@@ -1,6 +1,7 @@
 # Wireless Security Lab
 
 ## Objective
+
 Study Wi-Fi fundamentals, 802.11 enumeration, WPA2/WPA3 security, captive portals, and controlled assessment practices using a private access point.
 
 ## Architecture
@@ -27,6 +28,7 @@ flowchart LR
 Both scripts hard-stop unless `LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB` is set and the required adapter, `hostapd`, and `dnsmasq` are present, which makes accidental testing of a production interface unlikely. The AP must never bridge to the home/corporate LAN — disable its uplink so a compromised synthetic client reaches nothing.
 
 ## Prerequisites
+
 - Dedicated lab access point or host with controlled SoftAP
 - Wireless adapter supporting monitor mode for the lab OS
 - Isolated SSID, private address space, and synthetic clients
@@ -57,6 +59,7 @@ LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB bash scripts/setup-softap.sh
 ```
 
 ## Exercises
+
 1. Inventory SSIDs and encryption modes.
 2. Validate legacy protocol use and default credential exposure.
 3. Capture a synthetic WPA2 test-client handshake.
@@ -65,9 +68,11 @@ LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB bash scripts/setup-softap.sh
 6. Verify guest isolation and rogue-AP defense.
 
 ## Expected Results
+
 A wireless inventory, encryption and segmentation findings, and a remediation matrix.
 
 ## Safety
+
 Do not test nearby or unknown networks. Disable external routing from the test AP and use a Faraday enclosure or RF-controlled environment where required.
 
 ## Troubleshooting
@@ -80,6 +85,7 @@ Do not test nearby or unknown networks. Disable external routing from the test A
 - **Testing on a Linux host without a radio**: use a mac80211_hwsim virtual radio pair for a fully software-contained environment; never substitute a production or neighbouring interface.
 
 ## Cleanup
+
 Remove the test SSID, reset keys, disconnect synthetic clients, and delete handshake captures.
 
 ## Controlled Host/Adapter Audit

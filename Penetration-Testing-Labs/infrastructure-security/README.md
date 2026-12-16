@@ -1,9 +1,11 @@
 # Infrastructure and System Security Lab
 
 ## Objective
+
 Assess Linux and Windows misconfigurations, exposed services, local privilege boundaries, patch posture, and remediation options in dedicated lab VMs or containers.
 
 ## Architecture
+
 An isolated Linux target and optional Windows target use a host-only lab network. The analyst VM has no route to production networks.
 
 ```mermaid
@@ -16,6 +18,7 @@ flowchart LR
 Network planes: `infrastructure-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the DVWA fixture (`pentest-dvwa`) is also on `infrastructure-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; the Linux audit target stays only on `infrastructure-lab`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
 ## Prerequisites
+
 - Virtualization platform with host-only/internal networking
 - Linux and Windows lab VMs
 - Nmap, Metasploit Framework, and maintained local security checks
@@ -31,6 +34,7 @@ curl --fail --show-error http://127.0.0.1:18094/
 The Compose stack also provides a non-root, read-only Alpine audit target with no capabilities. Run `docker exec pentest-linux-audit-target id` and verify `/etc/passwd` is not writable. Use DVWA only for documented, low-impact web misconfiguration checks. Actual privilege-escalation exercises still require dedicated Linux/Windows VMs.
 
 ## Exercises
+
 1. Inventory operating system, services, scheduled tasks, patches, and exposed shares.
 2. Test least privilege and unsafe service permissions.
 3. Assess weak local credentials using dedicated test accounts only.
@@ -39,9 +43,11 @@ The Compose stack also provides a non-root, read-only Alpine audit target with n
 6. Verify the remediation and regression test.
 
 ## Expected Results
+
 Evidence-linked findings for OS hardening, patching, service permissions, credential exposure, and least privilege.
 
 ## Remediation
+
 Patch systems, remove local admin reuse, restrict service ACLs, rotate secrets, disable unnecessary services, and enable EDR auditing.
 
 ## Troubleshooting
@@ -54,6 +60,7 @@ Patch systems, remove local admin reuse, restrict service ACLs, rotate secrets, 
 - **Privilege-escalation exercises have no target**: the Docker fixtures are posture checks only. Actual local escalation needs the dedicated Linux/Windows VMs described under **Prerequisites**.
 
 ## Cleanup
+
 Restore the VMs from a snapshot and remove lab-only accounts or firewall rules.
 
 ## Exercise Entrypoint

@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-lab="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-
 curl --fail --show-error http://127.0.0.1:18080/
 if command -v dig >/dev/null 2>&1; then
   answer="$(dig +short @127.0.0.1 -p 15353 app.lab.test A)"

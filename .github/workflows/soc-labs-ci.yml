@@ -196,27 +196,31 @@ jobs:
             --exit-code 1 \
             /repo/Penetration-Testing-Labs/cloud-container-security/hardened
 
-      - name: ShellCheck lint (advisory)
-        continue-on-error: true
+      - name: ShellCheck lint
         run: |
           find scripts SOC-Labs Penetration-Testing-Labs -path '*/vendor' -prune -o -path '*/.venv' -prune -o -type f -name '*.sh' -print0 \
             | xargs -0 shellcheck -S warning
 
-      - name: Hadolint Dockerfile lint (advisory)
-        continue-on-error: true
+      - name: Hadolint Dockerfile lint
         run: |
-          find SOC-Labs Penetration-Testing-Labs -path '*/vendor' -prune -o -type f -name 'Dockerfile' -print0 \
-            | while IFS= read -r -d '' df; do
-                echo "=== hadolint $df ==="
-                docker run --rm -i hadolint/hadolint:v2.12.0-alpine < "$df"
-              done
+          set -euo pipefail
+          status=0
+          while IFS= read -r -d '' df; do
+            echo "=== hadolint $df ==="
+            if ! docker run --rm -i \
+              -v "${GITHUB_WORKSPACE}/.hadolint.yaml:/config/.hadolint.yaml:ro" \
+              hadolint/hadolint:v2.12.0-alpine \
+              hadolint --config /config/.hadolint.yaml - < "$df"; then
+              status=1
+            fi
+          done < <(find SOC-Labs Penetration-Testing-Labs -path '*/vendor' -prune -o -type f -name 'Dockerfile' -print0 | sort -z)
+          exit "$status"
 
   lint-docs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Lint Markdown
-        continue-on-error: true
         run: npx --yes markdownlint-cli2 "**/*.md" "#node_modules"
 
   secret-scan:

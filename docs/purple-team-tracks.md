@@ -26,9 +26,11 @@ flowchart LR
 - **Workflow**:
   1. Run `bash scripts/lab.sh exercise api-microservices-security` to observe repeated failed `/login` calls (missing rate limit) and cross-tenant `/api/users/<id>` IDOR reads (`evidence/rate-limit.txt`, `evidence/idor-user.json`).
   2. Start `elastic-security-lab` (`bash scripts/lab.sh up elastic-security-lab`), load the ECS detection rules (`bash scripts/load-rules.sh`), and transform synthetic API abuse events into ECS NDJSON with the included bridge script:
+
      ```sh
      python3 scripts/purple-team/api-to-ecs.py --sample --output SOC-Labs/elastic-security-lab/logs/api-abuse.jsonl
      ```
+
   3. Design an Elastic Security threshold detection rule (modeled on `lab-ssh-bruteforce-ecs` in `rules/detection-rules.json`) that alerts when a single `user.name` or `source.ip` queries `>= 5` distinct `url.path` user IDs within 2 minutes.
   4. Apply tenant-ownership enforcement in `api-microservices-security/app.py` and re-run `unittest` to verify the boundary fix.
 
@@ -38,9 +40,11 @@ flowchart LR
 - **Workflow**:
   1. Start `honeypot-lab` (`bash scripts/lab.sh up honeypot-lab`) and simulate an SSH brute-force / command session against `127.0.0.1:2222` using synthetic test credentials from `config/userdb.txt`.
   2. Convert Cowrie JSON sessions directly into a MISP IOC bundle, Wazuh CDB list, and Suricata rules using the included bridge script:
+
      ```sh
      python3 scripts/purple-team/cowrie-to-misp.py --sample --out-dir SOC-Labs/misp-lab/output
      ```
+
   3. Load the exported CDB entries into `Wazuh-labs/advanced-lab/wazuh/lists/ioc-ips` (or `ioc-hashes`), re-run `configure-lab.sh`, and verify Wazuh fires the IOC rule and forwards the alert to the isolated `wazuh-adv-soar` webhook.
 
 ## Track 4 — Cloud IaC Misconfiguration -> Trivy / Checkov -> CI Policy Gate

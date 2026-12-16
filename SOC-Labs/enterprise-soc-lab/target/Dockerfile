@@ -7,7 +7,7 @@ RUN apt-get update \
         auditd audispd-plugins ca-certificates curl gnupg iproute2 iputils-ping \
         iptables lsb-release net-tools nginx openssh-server procps python3 rsyslog suricata \
     && rm -rf /var/lib/apt/lists/* \
-    && find / -xdev \( -perm -4000 -o -perm -2000 \) -exec chmod ug-s {} + || true \
+    && (find / -xdev \( -perm -4000 -o -perm -2000 \) -exec chmod ug-s {} + || true) \
     && mkdir -p /run/sshd /var/log/audit /var/www/html \
     && sed -i '/imklog/s/^/#/' /etc/rsyslog.conf \
     && useradd --create-home --shell /bin/bash labops \

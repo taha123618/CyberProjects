@@ -13,10 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         file \
         unzip \
         xz-utils \
-    && rm -rf /var/lib/apt/lists/*
-
-# Volatility 3 (pinned) + common forensic helpers.
-RUN pip install --no-cache-dir \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir \
         "volatility3==2.28.0" \
         "yara-python==4.5.1" \
         "pefile==2024.8.26"

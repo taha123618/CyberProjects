@@ -57,28 +57,37 @@ cd SOC-Labs/soc-stack-lab
 ```
 
 1. Validate repository syntax and required files (optional pre-flight):
+
    ```sh
    bash scripts/validate.sh
    ```
+
 2. Prepare `.env`, credentials, Docker network, and upstream Compose projects:
+
    ```sh
    bash scripts/setup.sh
    ```
+
    `setup.sh` copies `.env.example` to `.env` if absent, parses `.env` via an explicit key allowlist, populates any blank secrets (including `WAZUH_ADMIN_PASSWORD` and `WAZUH_API_PASSWORD`), rotates Wazuh vendor defaults (`internal_users.yml`, `wazuh.yml`, `docker-compose.yml`), enforces `chmod 600` on `.env`, `vendor/misp-docker/.env`, and non-Linux TLS keys, creates `soc-net`, clones pinned upstream Wazuh/MISP repositories into `vendor/`, and generates certificates.
 3. Edit `.env` to set `CAPTURE_IFACE` and `DOCKER_HOST_IP` for your host (see [Docker deployment](docs/docker-setup.md) for Linux and macOS commands), then re-run `bash scripts/setup.sh` if you changed host values so overrides pick them up.
 4. Start the stack (starts `wazuh` before `elastic`, or pass one module name such as `bash scripts/up.sh wazuh`):
+
    ```sh
    bash scripts/up.sh
    ```
+
    `up.sh` checks a `.soc-lab-stamp` volume guard to prevent cross-lab/credential volume conflicts, syncs OpenSearch `securityadmin.sh`, fails fast on `wazuh-analysisd` crashes, and waits for `wazuh-apid` (`200`) before restarting `wazuh.dashboard`.
 5. Log in to MISP and TheHive (table below) to create API keys:
    - **MISP**: profile -> Auth keys (`MISP_API_KEY`)
    - **TheHive**: create an organisation and an analyst user, then create that user's API key (`THEHIVE_API_KEY`)
 6. Put both keys in `.env`, then configure Wazuh rules and integrations (stores API keys in mode-`640` `/var/ossec/etc/secrets/{misp,thehive}_api_key` files referenced via `<api_key>read-from-secret-file</api_key>`, validates rules with `wazuh-analysisd -t`, and restarts sequentially):
+
    ```sh
    bash scripts/configure-wazuh.sh
    ```
+
 7. Stop containers (or use `--clean` to remove volumes before switching to another Wazuh lab):
+
    ```sh
    bash scripts/down.sh          # Stop containers, preserve Docker volumes
    bash scripts/down.sh --clean  # Stop containers and remove Docker volumes

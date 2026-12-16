@@ -1,9 +1,11 @@
 # Reconnaissance and OSINT Lab
 
 ## Objective
+
 Practice passive and active reconnaissance against a synthetic lab domain and two container targets. The lab teaches scope definition, DNS enumeration, subdomain discovery, service fingerprinting, and evidence recording without scanning public systems.
 
 ## Architecture
+
 ```mermaid
 flowchart LR
   A[Analyst workstation] --> N[Nmap scanner]
@@ -14,15 +16,16 @@ flowchart LR
   U --> T1
 ```
 
-
 Network planes: `recon-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the DNS server and web target are also on `recon-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; the toolkit container stays only on `recon-lab`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
 ## Prerequisites
+
 - Docker Engine and Docker Compose v2
 - Nmap, `curl`, DNS tools, Nuclei/Gobuster/FFUF optional
 - Minimum 2 GB RAM and 2 CPU cores
 
 ## Deployment
+
 CoreDNS serves the synthetic `lab.test` zone; its TCP/UDP listener and the Nginx target are published only on loopback. All containers share the internal `recon-lab` bridge.
 
 ```sh
@@ -41,6 +44,7 @@ Bind all exposed ports to `127.0.0.1`.
 - `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
 
 ## Exercises
+
 1. Confirm authorization and scope for `lab.test` and the isolated lab subnet.
 2. Enumerate DNS records with synthetic records only (`app.lab.test`, `api.lab.test`).
 3. Run `nmap -sV -sC -Pn 127.0.0.1` against the loopback-published target.
@@ -49,18 +53,22 @@ Bind all exposed ports to `127.0.0.1`.
 6. Record ownership, exposed services, evidence, and unknown external dependencies.
 
 ## Expected Results
+
 - Asset inventory with DNS, IP, hostname, open ports, protocols, and service versions.
 - A scoped wordlist or subdomain result set.
 - No tests against public or third-party infrastructure.
 
 ## Security Considerations
+
 - Restrict all active DNS/HTTP probing strictly to `127.0.0.1:15353`, `127.0.0.1:18080`, and internal container names on `recon-lab`.
 - Never point Nuclei, Gobuster, or FFUF at public domains without written authorization.
 
 ## Remediation
+
 Remove unnecessary DNS records and public exposure, minimize service banners, restrict DNS zone transfers, and document asset ownership.
 
 ## Troubleshooting & Cleanup
+
 Check `docker compose ps` and bridge reachability. Run `docker compose down --volumes --remove-orphans`.
 
 ## Exercise Entrypoint
