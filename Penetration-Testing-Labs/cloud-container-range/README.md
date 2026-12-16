@@ -39,7 +39,7 @@ flowchart LR
 ## Quick Start
 
 ```sh
-cd pentest-labs/cloud-container-range
+cd Penetration-Testing-Labs/cloud-container-range
 make setup
 make up
 make test

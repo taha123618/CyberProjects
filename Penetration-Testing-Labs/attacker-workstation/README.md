@@ -37,7 +37,7 @@ flowchart LR
 ## Quick Start
 
 ```sh
-cd pentest-labs/attacker-workstation
+cd Penetration-Testing-Labs/attacker-workstation
 make setup
 make up
 make test

@@ -52,7 +52,7 @@ Open `http://127.0.0.1:19002` and sign in with `admin` and the generated passwor
 
 1. **Beginner — Configure GELF UDP Input:** In Graylog (`System -> Inputs`), launch a `GELF UDP` input on port `12201`, then run `make test` to ingest a synthetic SSH brute-force event.
 2. **Intermediate — Detection Pipeline Rules:** Create a `Security Alerts` stream and import the two rules from `pipelines/security-detection.rule` to automatically tag `T1110` and `T1190` events.
-3. **Advanced — Cross-Lab Syslog Forwarding:** Forward Nginx or Suricata logs from `pentest-labs/web-api-range` or `SOC-Labs/suricata-lab` to `127.0.0.1:15140` and build a Graylog dashboard tracking top source IPs and MITRE techniques.
+3. **Advanced — Cross-Lab Syslog Forwarding:** Forward Nginx or Suricata logs from `Penetration-Testing-Labs/web-api-range` or `SOC-Labs/suricata-lab` to `127.0.0.1:15140` and build a Graylog dashboard tracking top source IPs and MITRE techniques.
 
 ## MITRE ATT&CK Mapping
 

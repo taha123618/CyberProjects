@@ -19,8 +19,7 @@ See [docs/demo.md](docs/demo.md) for a sample first lab run. See [docs/glossary.
 | Collection | Purpose | Start Here |
 |---|---|---|
 | [SOC-Labs](SOC-Labs/README.md) | SIEM, XDR, NIDS/NIPS, NSM, SOAR, Graylog, AD Telemetry, CTI, DFIR, detection engineering (20 labs) | [SOC lab index](SOC-Labs/README.md) |
-| [Penetration-Testing-Labs](Penetration-Testing-Labs/README.md) | Reconnaissance, network, web, infrastructure, identity, cloud, API, DFIR, and CVSS reporting (11 domains + toolkit) | [Pentest domain index](Penetration-Testing-Labs/README.md) |
-| [pentest-labs](pentest-labs/README.md) | Multi-service OWASP Web/API, 3-tier pivoting, AD/ADCS auditing, LocalStack Cloud, and isolated analyst workstation ranges (5 ranges) | [Pentest ranges index](pentest-labs/README.md) |
+| [Penetration-Testing-Labs](Penetration-Testing-Labs/README.md) | Reconnaissance, network/pivoting, OWASP web/API, infrastructure, AD/ADCS, cloud/LocalStack, DFIR, CVSS reporting, and isolated analyst workstation (16 labs + toolkit) | [Pentest lab index](Penetration-Testing-Labs/README.md) |
 
 ## Validation
 

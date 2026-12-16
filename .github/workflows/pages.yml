@@ -10,7 +10,6 @@ on:
       - "README.md"
       - "SOC-Labs/**/README.md"
       - "Penetration-Testing-Labs/**/README.md"
-      - "pentest-labs/**/README.md"
       - ".github/workflows/pages.yml"
 
 permissions:
@@ -35,7 +34,7 @@ jobs:
           cp README.md CONTRIBUTING.md CHANGELOG.md SECURITY.md _site/
           cp -R docs profiles _site/
           # Preserve relative README links across SOC-Labs and Penetration-Testing-Labs
-          find SOC-Labs Penetration-Testing-Labs pentest-labs -path '*/vendor' -prune -o -path '*/.venv' -prune -o -type f -name '*.md' -print0 \
+          find SOC-Labs Penetration-Testing-Labs -path '*/vendor' -prune -o -path '*/.venv' -prune -o -type f -name '*.md' -print0 \
             | while IFS= read -r -d '' md; do
                 mkdir -p "_site/$(dirname "$md")"
                 cp "$md" "_site/$md"

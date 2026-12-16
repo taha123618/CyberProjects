@@ -30,6 +30,11 @@ Use `bash Penetration-Testing-Labs/scripts/manage-lab.sh report vulnerability-re
 | APIs & Microservices | [API and Microservices Security](api-microservices-security/README.md) | OWASP ZAP, curl, JWT tooling | Docker |
 | DFIR | [Digital Forensics and Incident Response](digital-forensics-incident-response/README.md) | Velociraptor, Volatility concepts, timeline tools | Docker/VM |
 | Reporting | [Vulnerability Assessment and Reporting](vulnerability-reporting/README.md) | CVSS, Nuclei, report templates | Any |
+| Range · Web/API | [OWASP Web & API Range](web-api-range/README.md) | OWASP Juice Shop, DVWA, WebGoat, crAPI guide | Docker (`Makefile`) |
+| Range · Pivoting | [Multi-Subnet Network Pivoting Range](network-pivoting-range/README.md) | 3-tier DMZ &rarr; Corp &rarr; Vault PostgreSQL segmentation | Docker (`Makefile`) |
+| Range · AD / ADCS | [Active Directory & ADCS Attack-Path Lab](ad-attack-path-lab/README.md) | OpenLDAP synthetic directory, Kerberos & ADCS ESC1 auditor | Docker + Python (`Makefile`) |
+| Range · Cloud | [Cloud & Container Security Range](cloud-container-range/README.md) | LocalStack IAM/S3, hardened Nginx, Kubernetes Goat guide | Docker (`Makefile`) |
+| Range · Workstation | [Analyst Workstation & Telemetry Sandbox](attacker-workstation/README.md) | Curated Alpine 3.24 CLI + benign ATT&CK beacon sandbox | Docker (`Makefile`) |
 
 ## Shared Toolkit
 

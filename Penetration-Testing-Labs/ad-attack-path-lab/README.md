@@ -37,7 +37,7 @@ flowchart LR
 ## Quick Start
 
 ```sh
-cd pentest-labs/ad-attack-path-lab
+cd Penetration-Testing-Labs/ad-attack-path-lab
 make setup
 make up
 make test
