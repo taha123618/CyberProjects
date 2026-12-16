@@ -15,17 +15,7 @@ on:
       - "Makefile"
       - ".github/workflows/**"
   pull_request:
-    paths:
-      - "SOC-Labs/**"
-      - "Penetration-Testing-Labs/**"
-      - "scripts/**"
-      - "docs/**"
-      - "dashboard/**"
-      - "profiles/**"
-      - "README.md"
-      - "SECURITY.md"
-      - "Makefile"
-      - ".github/workflows/**"
+    branches: [main]
 
 permissions:
   contents: read
