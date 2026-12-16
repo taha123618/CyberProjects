@@ -1,0 +1,23 @@
+// Elastic Security ES|QL Threat Hunting Queries (Kibana Discover -> ES|QL)
+
+// 1. Hunt SSH Brute Force (T1110) — >= 5 failed logins per source IP
+FROM logs-*, filebeat-*
+| WHERE event.category == "authentication" AND event.outcome == "failure"
+| STATS failed_attempts = COUNT(*), target_users = COUNT_DISTINCT(user.name) BY source.ip
+| WHERE failed_attempts >= 5
+| SORT failed_attempts DESC
+| LIMIT 25;
+
+// 2. Hunt API BOLA / IDOR Enumeration (T1190) — distinct /api/users/* paths per source IP
+FROM logs-*, filebeat-*
+| WHERE url.path LIKE "/api/users/*" OR url.path LIKE "/api/orders/*"
+| STATS distinct_objects = COUNT_DISTINCT(url.path), requests = COUNT(*) BY source.ip, user.name
+| WHERE distinct_objects >= 5
+| SORT distinct_objects DESC;
+
+// 3. Hunt Suspicious Encoded PowerShell / Shell Cradles (T1059.001 / T1059.004)
+FROM logs-*, filebeat-*
+| WHERE process.command_line RLIKE ".*(-enc|-EncodedCommand|curl.*\\|.*sh|wget.*\\|.*sh).*"
+| KEEP @timestamp, host.name, user.name, process.name, process.command_line
+| SORT @timestamp DESC
+| LIMIT 50;

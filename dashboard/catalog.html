@@ -11,7 +11,7 @@
 
   <main class="container">
     <section class="hero" style="padding: 1.65rem 1.8rem;">
-      <div class="eyebrow">Interactive Explorer · 29 Entries</div>
+      <div class="eyebrow">Interactive Explorer · 37 Entries</div>
       <h1>Complete Lab Catalog &amp; Role Tracks</h1>
       <p class="hero-lead" style="margin-bottom: 0;">
         Click any lab to open its dedicated HTML deep-dive page with architecture flow, CLI commands, MITRE ATT&amp;CK mappings, exercises, and hardening controls. Track your hands-on completion locally in your browser.
@@ -20,7 +20,7 @@
 
     <div class="progress-wrap" aria-label="Lab completion tracker">
       <div class="progress-top">
-        <span id="progress-label">Completed: 0 / 29 (0%)</span>
+        <span id="progress-label">Completed: 0 / 37 (0%)</span>
         <div class="btn-row">
           <button class="chip" id="btn-export" type="button">Export Progress JSON</button>
           <button class="chip" id="btn-import" type="button">Import Progress JSON</button>
@@ -33,9 +33,9 @@
 
     <div class="controls" aria-label="Lab filters">
       <input id="search" type="search" placeholder="Search labs, tools, ports, or MITRE IDs (e.g., wazuh, mTLS, sqlmap, 18543, T1059.001)...">
-      <button class="chip active" data-filter="all">All (29)</button>
-      <button class="chip" data-filter="soc">SOC-Labs (17)</button>
-      <button class="chip" data-filter="pentest">Pentest-Labs (12)</button>
+      <button class="chip active" data-filter="all">All (37)</button>
+      <button class="chip" data-filter="soc">SOC-Labs (20)</button>
+      <button class="chip" data-filter="pentest">Pentest-Labs (17)</button>
       <button class="chip" data-filter="light">Lightweight &le; 4 GB</button>
       <button class="chip" data-filter="heavy">Heavy / VM</button>
       <button class="chip" data-filter="role-soc">Track: SOC Analyst</button>
@@ -48,7 +48,7 @@
 
     <section class="section" style="margin-top: 1rem;" id="sec-soc">
       <div class="section-head">
-        <h2>SOC-Labs (17 Defensive, CTI &amp; DFIR Labs)</h2>
+        <h2>SOC-Labs (20 Defensive, SOAR, CTI &amp; DFIR Labs)</h2>
         <a class="btn btn-sm" href="architecture.html">Threat Model &amp; Controls</a>
       </div>
       <div class="grid" id="soc-grid"></div>
@@ -56,7 +56,7 @@
 
     <section class="section" id="sec-pentest">
       <div class="section-head">
-        <h2>Penetration-Testing-Labs (11 Domains + Shared Multi-Arch Toolkit)</h2>
+        <h2>Penetration-Testing-Labs &amp; pentest-labs Ranges (16 Labs + Shared Toolkit)</h2>
         <a class="btn btn-sm" href="tracks.html">Purple-Team Playbooks</a>
       </div>
       <div class="grid" id="pentest-grid"></div>

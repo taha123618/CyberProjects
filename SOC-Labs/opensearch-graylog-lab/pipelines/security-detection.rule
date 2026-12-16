@@ -1,0 +1,19 @@
+rule "tag_ssh_bruteforce_attempt"
+when
+  contains(to_string($message.message), "Failed password for")
+then
+  set_field("event_category", "authentication");
+  set_field("mitre_technique", "T1110");
+  set_field("alert_severity", "high");
+  route_to_stream(name: "Security Alerts");
+end
+
+rule "tag_web_sqli_probe"
+when
+  regex("(?i)(union\\s+select|or\\s+1=1|sleep\\()", to_string($message.message)).matches == true
+then
+  set_field("event_category", "web_attack");
+  set_field("mitre_technique", "T1190");
+  set_field("alert_severity", "critical");
+  route_to_stream(name: "Security Alerts");
+end

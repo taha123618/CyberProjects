@@ -1,0 +1,102 @@
+services:
+  mongodb:
+    image: mongo:7.0.16
+    container_name: soc-graylog-mongo
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - graylog_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok' | grep -q 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - graylog_internal
+
+  opensearch:
+    image: opensearchproject/opensearch:2.18.0
+    container_name: soc-graylog-opensearch
+    restart: unless-stopped
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 512
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - discovery.type=single-node
+      - bootstrap.memory_lock=false
+      - plugins.security.disabled=true
+      - action.auto_create_index=false
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - graylog_os_data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9200/_cluster/health | grep -qE 'green|yellow'"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 35s
+    networks:
+      - graylog_internal
+
+  graylog:
+    image: graylog/graylog:6.1.6
+    container_name: soc-graylog-server
+    restart: unless-stopped
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 512
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    environment:
+      - GRAYLOG_PASSWORD_SECRET=${GRAYLOG_PASSWORD_SECRET:-change-me-64-char-local-graylog-secret-via-setup-sh-000000000000}
+      - GRAYLOG_ROOT_USERNAME=admin
+      - GRAYLOG_ROOT_PASSWORD_SHA2=${GRAYLOG_ROOT_PASSWORD_SHA2:-8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918}
+      - GRAYLOG_HTTP_BIND_ADDRESS=0.0.0.0:9000
+      - GRAYLOG_HTTP_EXTERNAL_URI=http://127.0.0.1:${GRAYLOG_WEB_PORT:-19002}/
+      - GRAYLOG_MONGODB_URI=mongodb://mongodb:27017/graylog
+      - GRAYLOG_ELASTICSEARCH_HOSTS=http://opensearch:9200
+      - GRAYLOG_TELEMETRY_ENABLED=false
+    ports:
+      - "127.0.0.1:${GRAYLOG_WEB_PORT:-19002}:9000"
+      - "127.0.0.1:${GRAYLOG_GELF_PORT:-12201}:12201/tcp"
+      - "127.0.0.1:${GRAYLOG_GELF_PORT:-12201}:12201/udp"
+      - "127.0.0.1:${GRAYLOG_SYSLOG_PORT:-15140}:15140/udp"
+    volumes:
+      - graylog_data:/usr/share/graylog/data/data
+      - graylog_journal:/usr/share/graylog/data/journal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/api/system/lbstatus | grep -q ALIVE"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+    networks:
+      - graylog_edge
+      - graylog_internal
+
+volumes:
+  graylog_mongo_data:
+  graylog_os_data:
+  graylog_data:
+  graylog_journal:
+
+networks:
+  graylog_edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+  graylog_internal:
+    driver: bridge
+    internal: true

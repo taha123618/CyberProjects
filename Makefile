@@ -1,6 +1,6 @@
 # Cybersecurity Home Lab and Practical Security Engineering Platform
 
-.PHONY: help validate validate-soc validate-pentest check-ports grade preflight mitre pcap list up down status clean smoke backup restore lab-of-the-day export-results prefetch
+.PHONY: help validate validate-soc validate-pentest validate-ranges check-ports grade preflight mitre pcap list up down status clean smoke backup restore lab-of-the-day export-results prefetch
 
 help:
 	@echo "Targets:"
@@ -24,7 +24,7 @@ help:
 	@echo "  export-results   Archive lab evidence folders into ./lab-results.tar.gz"
 	@echo "  prefetch         Pre-pull shared base images for offline use"
 
-validate: check-ports validate-soc validate-pentest
+validate: check-ports validate-soc validate-pentest validate-ranges
 
 check-ports:
 	python3 scripts/check-ports-and-pinning.py
@@ -46,6 +46,9 @@ validate-soc:
 
 validate-pentest:
 	bash Penetration-Testing-Labs/scripts/validate-pentest-labs.sh
+
+validate-ranges:
+	bash pentest-labs/scripts/validate-all.sh
 
 list:
 	bash scripts/lab.sh list

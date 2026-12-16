@@ -25,6 +25,9 @@ Modular, Docker-based Security Operations Center (SOC) and Digital Forensics & I
 | Standalone | **[misp-lab](misp-lab/README.md)** | Threat-intelligence IOC lifecycle and feed export | MISP, MariaDB, Redis | `4–6 GB` RAM | [misp-lab/README.md](misp-lab/README.md) |
 | Standalone | **[velociraptor-lab](velociraptor-lab/README.md)** | Endpoint hunting, live triage, and VQL artifacts | Velociraptor 0.77 | `2 GB+` RAM | [velociraptor-lab/README.md](velociraptor-lab/README.md) |
 | Standalone | **[sigma-yara-hunting-lab](sigma-yara-hunting-lab/README.md)** | Sigma/YARA hunting on synthetic endpoint events | Sigma-style rules, YARA, Python | `2 GB+` RAM | [sigma-yara-hunting-lab/README.md](sigma-yara-hunting-lab/README.md) |
+| Standalone | **[soar-automation-lab](soar-automation-lab/README.md)** | n8n SOAR automation & MISP/Cortex/TheHive enrichment workflows | n8n `1.80.3`, isolated enrichment relay | `2 GB+` RAM | [soar-automation-lab/README.md](soar-automation-lab/README.md) |
+| Standalone | **[opensearch-graylog-lab](opensearch-graylog-lab/README.md)** | Centralized GELF/Syslog SIEM pipelines and stream alerting | Graylog `6.1.6`, OpenSearch `2.18.0`, MongoDB `7.0.16` | `4–6 GB` RAM | [opensearch-graylog-lab/README.md](opensearch-graylog-lab/README.md) |
+| Standalone | **[ad-telemetry-lab](ad-telemetry-lab/README.md)** | Sysmon, Windows Event Forwarding (WEF), and AD attack telemetry pipeline | OpenSearch `2.18.0`, Fluent Bit `3.2.4`, Sysmon & WEF XML | `3–4 GB` RAM | [ad-telemetry-lab/README.md](ad-telemetry-lab/README.md) |
 
 ## Progression Overview
 

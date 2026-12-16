@@ -14,12 +14,12 @@
       <div class="eyebrow">Open-Source Security Engineering Platform</div>
       <h1>Cybersecurity Home Lab &amp; Practical Security Engineering Platform</h1>
       <p class="hero-lead">
-        A modular, containerized cybersecurity platform uniting <strong>17 defensive SOC &amp; DFIR labs</strong> and
-        <strong>11 penetration testing domains + a SHA-256 verified multi-arch toolkit</strong>. Engineered with strict
+        A modular, containerized cybersecurity platform uniting <strong>20 defensive SOC &amp; DFIR labs</strong>,
+        <strong>11 penetration testing domains + a SHA-256 verified multi-arch toolkit</strong>, and <strong>5 multi-service offensive ranges</strong>. Engineered with strict
         <code>127.0.0.1</code> loopback isolation, mutual-TLS SOAR, live CI detection verification, and MITRE ATT&amp;CK&reg; mapping.
       </p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="catalog.html">Explore All 29 Labs &rarr;</a>
+        <a class="btn btn-primary" href="catalog.html">Explore All 37 Labs &rarr;</a>
         <a class="btn" href="architecture.html">Architecture &amp; DevSecOps</a>
         <a class="btn" href="mitre.html">MITRE ATT&amp;CK Matrix</a>
         <a class="btn" href="tracks.html">Purple-Team &amp; Capstone</a>
@@ -28,16 +28,16 @@
 
     <section class="stats-grid" aria-label="Platform metrics">
       <div class="stat-card">
-        <div class="stat-value accent">28 + 1</div>
+        <div class="stat-value accent">36 + 1</div>
         <div class="stat-label">Isolated Labs + Pinned Toolkit</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value soc">17</div>
-        <div class="stat-label">SOC, SIEM, NSM, CTI &amp; DFIR Labs</div>
+        <div class="stat-value soc">20</div>
+        <div class="stat-label">SOC, SIEM, SOAR, NSM &amp; DFIR Labs</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value pentest">11</div>
-        <div class="stat-label">Penetration Testing Domains</div>
+        <div class="stat-value pentest">16</div>
+        <div class="stat-label">Pentest Domains &amp; Multi-Service Ranges</div>
       </div>
       <div class="stat-card">
         <div class="stat-value purple">24</div>
@@ -63,7 +63,7 @@
           <h2>Featured Engineering Showcase</h2>
           <p class="section-sub">Deep-dive flagship implementations demonstrating real-world SOC architecture, detection engineering, and DevSecOps rigor.</p>
         </div>
-        <a class="btn btn-sm" href="catalog.html">View All 29 Entries &rarr;</a>
+        <a class="btn btn-sm" href="catalog.html">View All 37 Entries &rarr;</a>
       </div>
       <div class="grid" id="featured-grid"></div>
     </section>
@@ -78,7 +78,7 @@
       <div class="grid-3">
         <div class="card card-interactive">
           <div class="badges"><span class="tag tag-soc">Interactive Explorer</span></div>
-          <h3><a href="catalog.html">29-Lab Catalog &amp; Tracker</a></h3>
+          <h3><a href="catalog.html">37-Lab Catalog &amp; Tracker</a></h3>
           <p>Filter by SOC vs. Pentest, RAM footprint, or career role track (SOC Analyst, Detection Engineer, Pentester, DFIR) with persistent progress tracking.</p>
           <div class="card-footer"><a href="catalog.html">Open Catalog &rarr;</a></div>
         </div>
@@ -159,7 +159,7 @@ make down LAB=suricata-lab CLEAN=--clean # Tear down containers &amp; volumes</c
       </div>
       <div class="grid-2">
         <div class="panel">
-          <div class="badges"><span class="tag tag-soc">Blue Team &amp; DFIR</span><span class="tag tag-tier">17 Labs</span></div>
+          <div class="badges"><span class="tag tag-soc">Blue Team &amp; DFIR</span><span class="tag tag-tier">20 Labs</span></div>
           <h3>SOC-Labs — Defensive Engineering</h3>
           <p class="section-sub">SIEM/XDR, Network IDS/IPS, NSM, Cyber Threat Intelligence, SOAR case management, and Digital Forensics.</p>
           <ul class="clean-list">
@@ -169,11 +169,11 @@ make down LAB=suricata-lab CLEAN=--clean # Tear down containers &amp; volumes</c
             <li><strong>Hunting &amp; DFIR:</strong> Sigma/YARA hunting, Velociraptor VQL artifacts, Volatility 3 memory forensics, Plaso super-timelines.</li>
           </ul>
           <div class="btn-row" style="margin-top: 1rem;">
-            <a class="btn btn-soc btn-sm" href="catalog.html?filter=soc">Browse 17 SOC Labs &rarr;</a>
+            <a class="btn btn-soc btn-sm" href="catalog.html?filter=soc">Browse 20 SOC Labs &rarr;</a>
           </div>
         </div>
         <div class="panel">
-          <div class="badges"><span class="tag tag-pt">Red Team &amp; AppSec</span><span class="tag tag-tier">11 Domains + Toolkit</span></div>
+          <div class="badges"><span class="tag tag-pt">Red Team &amp; AppSec</span><span class="tag tag-tier">16 Labs + Toolkit</span></div>
           <h3>Penetration-Testing-Labs — Offensive Lifecycle</h3>
           <p class="section-sub">Full penetration testing lifecycle from isolated DNS reconnaissance to CVSS v3.1 executive reporting with defensive fixes.</p>
           <ul class="clean-list">
@@ -183,7 +183,7 @@ make down LAB=suricata-lab CLEAN=--clean # Tear down containers &amp; volumes</c
             <li><strong>DFIR &amp; Reporting:</strong> SHA-256 chain of custody, timeline reconstruction, and Python CVSS v3.1 report builder.</li>
           </ul>
           <div class="btn-row" style="margin-top: 1rem;">
-            <a class="btn btn-sm" href="catalog.html?filter=pentest">Browse 12 Pentest Entries &rarr;</a>
+            <a class="btn btn-sm" href="catalog.html?filter=pentest">Browse 17 Pentest Entries &rarr;</a>
           </div>
         </div>
       </div>
