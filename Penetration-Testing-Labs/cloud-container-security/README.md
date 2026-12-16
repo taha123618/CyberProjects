@@ -1,6 +1,7 @@
 # Cloud and Container Security Lab
 
 ## Objective
+
 Assess Dockerfiles, container images, Kubernetes manifests, IaC, IAM, logging, and network boundaries with maintained open-source tools.
 
 ## Architecture
@@ -22,10 +23,10 @@ flowchart LR
 
 The only host binding is loopback `127.0.0.1:18092`; the `container-lab` bridge is `internal: true`, so the fixture has no outbound or inbound path beyond the analyst's loopback. Scanners run on the host and never need credentials or internet access for the local fixtures.
 
-
 Network planes: `container-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the fixture (`pentest-cloud-sample`) is also on `container-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; no other service joins the edge. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
 ## Prerequisites
+
 - Docker Engine
 - Trivy, Checkov, Docker Bench for Security, and optionally kube-bench
 - Minimum 4 GB RAM
@@ -39,6 +40,7 @@ docker inspect pentest-cloud-sample
 ```
 
 ## Exercises
+
 1. Scan a deliberately vulnerable lab image with Trivy.
 2. Run Docker Bench against the lab host.
 3. Use Checkov against lab Terraform/CloudFormation or Kubernetes YAML.
@@ -55,6 +57,7 @@ docker inspect pentest-cloud-sample
 - `kubernetes/lab-pod.yaml` is the hardened counter-example and should pass a policy scanner with no root, host-mount, or privilege errors.
 
 ## Example Commands
+
 ```sh
 # Compare intentionally misconfigured AWS Terraform & Kubernetes manifests vs hardened baselines:
 trivy config --severity HIGH,CRITICAL insecure/
@@ -80,6 +83,7 @@ docker compose -f localstack/compose.localstack.yml down -v --remove-orphans
 ```
 
 ## Remediation
+
 Use pinned, minimal images; run as non-root; make rootfs read-only; drop capabilities; avoid Docker socket mounts; restrict Kubernetes RBAC; separate workloads; and enable workload/runtime logging. The local nginx fixture uses the unprivileged image variant, read-only root filesystem, no added capabilities, and an internal network.
 
 ## Troubleshooting
@@ -93,6 +97,7 @@ Use pinned, minimal images; run as non-root; make rootfs read-only; drop capabil
 - **Writing to the container fails with `Read-only file system`**: expected — only `/tmp` is a tmpfs. Use the mounted/`tmpfs` paths, or it is a deliberate hardening control you are verifying.
 
 ## Cleanup
+
 Remove lab containers, scanner caches, temporary manifests, and dummy cloud resources.
 
 The CloudFormation and Kubernetes fixtures are local review material only. This lab does not provision paid or public cloud resources.

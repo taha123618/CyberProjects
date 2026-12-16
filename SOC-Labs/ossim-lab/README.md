@@ -26,7 +26,6 @@ flowchart LR
   V -.->|"Isolated Lab Subnet Scan"| W
 ```
 
-
 Network planes: `ossim-lab-net` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the companion web target (`ossim-lab-target-web`) is also on `ossim-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; the syslog emitter stays only on `ossim-lab-net`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
 ## Prerequisites & Resources
@@ -53,11 +52,13 @@ bash scripts/up.sh
 ```
 
 1. Preview generated syslog events locally (`--dry-run`) or send to your OSSIM VM's isolated lab IP:
+
    ```sh
    python3 scripts/emit-syslog.py --dry-run
    # Replace with your isolated OSSIM VM IP:
    python3 scripts/emit-syslog.py 192.168.56.20 514
    ```
+
 2. Run a scheduled **Environment -> Vulnerabilities -> Scan Jobs** against an authorized isolated lab VM and correlate vulnerability findings with SIEM alarms.
 
 ## Expected Results

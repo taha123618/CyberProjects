@@ -46,9 +46,11 @@ bash scripts/up.sh
 ## Exercises & Expected Results
 
 1. **Automated IOC Ingestion & Feed Export**:
+
    ```sh
    MISP_API_KEY="$(grep '^MISP_API_KEY=' .env | cut -d= -f2-)" python3 scripts/ingest-and-export.py
    ```
+
    Expected result: Event created in MISP and detection feeds generated at `output/wazuh-misp.cdb` and `output/misp-suricata.rules`.
 2. **Threat-Feed Integration**: Enable an open-source feed in MISP (**Sync Actions -> List Feeds**, e.g., CIRCL OSINT Feed), fetch attributes, and inspect correlation graphs.
 3. **Ecosystem Integration**: Copy `output/misp-suricata.rules` into [suricata-lab](../suricata-lab/README.md) or connect MISP directly to [thehive-cortex-lab](../thehive-cortex-lab/README.md) and [soc-stack-lab](../soc-stack-lab/README.md).

@@ -32,10 +32,13 @@ WAZUH_ADV_AUTHORIZED=I_OWN_THIS_LAB bash scripts/run-exercises.sh --yes
 3. **Exercise 3 — Multi-Container SSH Burst, SOAR Webhook & Active Response**:
    - Sends 10 failed SSH attempts from `wazuh-adv-redteam` -> `wazuh-adv-target`, triggering rule `100311` (Level 12).
    - Inspect SOAR webhook payloads inside `wazuh-adv-soar`:
+
      ```sh
      docker exec wazuh-adv-soar cat /data/webhooks.jsonl
      ```
+
    - If `--active-response` was enabled, verify dynamic containment on `wazuh-adv-target`:
+
      ```sh
      docker exec wazuh-adv-target iptables -L -n
      docker exec wazuh-adv-target tail -n 20 /var/ossec/logs/active-responses.log
@@ -54,15 +57,19 @@ bash scripts/run-exercises.sh --cleanup
 Because every Windows and macOS detection rule (`100301`–`100302`, `100330`–`100333`, `100340`–`100342`) is Level `11–14`, alerts from enrolled Windows or macOS endpoints automatically trigger [custom-webhook.py](../wazuh/integrations/custom-webhook.py) and land in `wazuh-adv-soar` (`/data/webhooks.jsonl`):
 
 - **Windows (Elevated PowerShell after running [install-sysmon.ps1](../endpoints/windows/install-sysmon.ps1))**:
+
   ```powershell
   $env:WAZUH_ADV_AUTHORIZED = "I_OWN_THIS_LAB"
   .\endpoints\windows\run-windows-exercises.ps1
   .\endpoints\windows\run-windows-exercises.ps1 -Cleanup
   ```
+
   Verifies `Temp` drop (`100302`), benign CDB SHA-256 hash match (`100301`), `certutil` LOLBin (`100331`), Sysmon NetworkConnect to `198.51.100.42` (`100332`), and `schtasks.exe` persistence (`100333`). Note: rule `100330` (LSASS access, Level 14) is intentionally omitted from automated scripts and kept for manual sysinternals/authorized purple-team testing.
 - **macOS (Docker host after enrolling to `127.0.0.1` and running [configure-macos-agent.sh](../endpoints/macos/configure-macos-agent.sh))**:
+
   ```sh
   WAZUH_ADV_AUTHORIZED=I_OWN_THIS_LAB bash endpoints/macos/run-macos-exercises.sh --yes
   bash endpoints/macos/run-macos-exercises.sh --cleanup
   ```
+
   Verifies `/tmp/adv_ioc_payload.sh` (`100300`, `100301` L14), `/Users/Shared/adv_lab_drop.sh` (`100340`), `~/Library/LaunchAgents/com.wazuh.adv.labtest.plist` (`100341`), and auth failure burst (`100343` -> `100342`).

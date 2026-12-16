@@ -1,6 +1,7 @@
 # Password Security Lab
 
 ## Objective
+
 Study password hashing, weak credential policies, offline auditing, and password storage weaknesses using synthetic accounts and purpose-built hashes.
 
 ## Architecture
@@ -25,6 +26,7 @@ flowchart LR
 The tool container has **no published port** and no outbound path: the `password-lab` bridge is `internal: true`. Hashes and wordlists are bind-mounted read-only at `/lab`, so a cracking run cannot modify the fixtures, and the recovered plaintext is surfaced only in the analyst's terminal.
 
 ## Prerequisites
+
 - Docker or a local Linux workstation
 - John the Ripper and Hashcat from maintained packages
 - Synthetic hash corpus and disposable test accounts
@@ -40,6 +42,7 @@ The service has no host port and is attached only to an internal network. It is 
 The fixture is a single synthetic raw-MD5 hash for `password`; the same raw hash format works with John the Ripper (`Raw-MD5`) and Hashcat (`-m 0`). Hashcat uses the CPU OpenCL implementation in the container.
 
 ## Workflow
+
 ```sh
 # Never substitute real credential data
 john --format=Raw-MD5 --wordlist=wordlist.txt lab-hashes.txt
@@ -52,6 +55,7 @@ hashcat -m 0 -a 0 lab-hashes.txt wordlist.txt
 - `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
 
 ## Exercises
+
 1. Compare unsalted MD5/SHA and modern salted password hashes.
 2. Measure the impact of weak, reused, and predictable lab passwords.
 3. Audit policy and account lockout behavior with authorized test users.
@@ -59,9 +63,11 @@ hashcat -m 0 -a 0 lab-hashes.txt wordlist.txt
 5. Demonstrate remediation with Argon2id/bcrypt/scrypt and unique salts.
 
 ## Expected Results
+
 A credential-strength matrix, storage finding, and password-policy remediation plan.
 
 ## Security and Cleanup
+
 Never use real credentials or password dumps. Delete synthetic hashes and wordlist outputs after the exercise.
 
 ## Troubleshooting

@@ -23,6 +23,7 @@ SOC_LAB_AUTHORIZED=I_OWN_THIS_LAB bash simulate_attack.sh --yes
 ```
 
 The script runs four benign checks:
+
 1. `[1/4]` FIM: creates `/etc/cron.d/soc_lab_test` containing only a comment (`# SOC lab test marker`).
 2. `[2/4]` Suricata test signature: `curl -s -m 5 -A "soc-lab-nids-test" http://testmynids.org/uid/index.html`.
 3. `[3/4]` MISP test IP: `curl -s -m 3 http://198.51.100.42/` (RFC 5737 documentation IP).
@@ -65,6 +66,7 @@ SOC_LAB_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK bash scripts/configure-wazuh.sh --
 ```
 
 This runs `firewall-drop` for `600` seconds on rule `100502` with `<location>local</location>` (on the agent that reported the event):
+
 - Events from the central Docker Suricata container belong to the Wazuh manager (`000`), so the block is applied inside the manager container and does not protect endpoints.
 - To test blocking on the endpoint itself, run Suricata on the endpoint and uncomment the `/var/log/suricata/eve.json` `<localfile>` block in [`linux-agent-snippet.xml`](../endpoints/linux-agent-snippet.xml).
 - Verify active response execution with `sudo iptables -L -n` and `/var/ossec/logs/active-responses.log`.

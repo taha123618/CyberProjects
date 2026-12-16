@@ -17,7 +17,6 @@ flowchart LR
   V["artifacts/*.yaml<br/>(Custom VQL Hunts)"] --> S
 ```
 
-
 Network planes: `dfir-net` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the server (`velo-lab-server`) is also on `dfir-net-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; the endpoint agent stays only on `dfir-net`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
 ## Prerequisites & Resources
@@ -42,9 +41,11 @@ bash scripts/up.sh
 ## Exercises & Expected Results
 
 1. Plant benign forensic markers inside `velo-lab-endpoint`:
+
    ```sh
    VELO_LAB_AUTHORIZED=I_OWN_THIS_LAB bash scripts/simulate-artifacts.sh --yes
    ```
+
 2. Run a Hunt for `Custom.Linux.Detection.CronAndTmpHunt` and built-in `Linux.Sys.Crontab`.
 3. Expected results: `/etc/cron.d/velo_lab_test` appears in `CronEntries` and `/var/tmp/lab-forensics/staged_payload.txt` with its SHA-256 hash appears in `LabForensicsDrops`.
 4. **Ecosystem Integration**: Attach collected CSV/JSON forensic bundles to cases in [thehive-cortex-lab](../thehive-cortex-lab/README.md) or run YARA rules from [sigma-yara-hunting-lab](../sigma-yara-hunting-lab/README.md) via `Generic.Detection.Yara.Glob`.

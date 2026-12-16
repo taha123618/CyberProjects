@@ -5,6 +5,7 @@
 This repository contains intentionally vulnerable training targets, defensive detection rules, and security assessment exercises designed **exclusively** for isolated local lab networks, loopback-bound containers (`127.0.0.1`), or private virtual machines you own or have explicit written authorization to test.
 
 Never:
+
 - Publish intentionally vulnerable lab containers or management UIs on `0.0.0.0` or public networks.
 - Run offensive or attack-simulation scripts against third-party, production, or shared systems.
 - Commit real credentials, private keys, or live customer data into this repository.
@@ -12,6 +13,7 @@ Never:
 ## Security Controls Enforced in CI
 
 Every pull request runs automated checks in [.github/workflows/soc-labs-ci.yml](.github/workflows/soc-labs-ci.yml):
+
 - Loopback-only (`127.0.0.1` / `::1`) port bindings and internal/masquerade-disabled bridge isolation (`check-compose-safety.py`).
 - Zero `:latest` container tags and zero unintended loopback port collisions (`scripts/check-ports-and-pinning.py`).
 - Secret scanning (`gitleaks`) and secret-hygiene regex checks.

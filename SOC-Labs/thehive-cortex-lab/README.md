@@ -19,7 +19,6 @@ flowchart LR
   C --> ES
 ```
 
-
 Network planes: `ir-net` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so TheHive and Cortex are also on `ir-net-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; Cassandra and Elasticsearch stay only on `ir-net`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
 ## Prerequisites & Resources
@@ -51,9 +50,11 @@ bash scripts/up.sh
 ## Exercises & Expected Results
 
 1. **Automated Alert Ingestion**:
+
    ```sh
    THEHIVE_API_KEY="$(grep '^THEHIVE_API_KEY=' .env | cut -d= -f2-)" python3 scripts/create-sample-alert.py
    ```
+
    Expected result: Alert `Suspicious Outbound C2 Connection & Malicious Hash Drop` appears in TheHive with 3 tagged observables (`198.51.100.42`, `c2-lab.example.invalid`, EICAR SHA-256).
 2. **Case Orchestration**: Import the alert into a new Case, add investigation tasks (`Triage`, `Containment`, `Eradication`, `Lessons Learned`), and run enabled Cortex analyzers against observables.
 3. **Ecosystem Integration**: Connect [misp-lab](../misp-lab/README.md) as a TheHive threat-intel connector and feed alerts from [Wazuh-labs](../Wazuh-labs/README.md) or [soc-stack-lab](../soc-stack-lab/README.md).

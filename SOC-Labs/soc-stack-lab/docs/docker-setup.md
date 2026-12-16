@@ -44,6 +44,7 @@ bash scripts/setup.sh
 ```
 
 `setup.sh` runs in a single idempotent pass:
+
 - Copies `.env.example` to `.env` if missing, parses `.env` using an explicit key allowlist (never `source`s untrusted shell code), populates any blank secrets (`WAZUH_ADMIN_PASSWORD`, `WAZUH_API_PASSWORD`, `ELASTIC_PASSWORD`, `KIBANA_PASSWORD`, `KIBANA_ENCRYPTION_KEY`, `THEHIVE_SECRET`, `VELOCIRAPTOR_PASSWORD`, `MISP_ADMIN_PASSWORD`), and enforces `chmod 600` on `.env`. Keep `.env` private; it is ignored by Git.
 - Applies `vm.max_map_count=262144` on Linux.
 - Creates the `soc-net` Docker network and local directories (`vendor/`, `pcaps/`, `suricata/logs/`, `velociraptor/etc/`, `velociraptor/datastore/`).

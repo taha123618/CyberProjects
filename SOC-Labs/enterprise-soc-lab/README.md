@@ -50,13 +50,17 @@ bash scripts/up.sh
 1. Open `https://127.0.0.1` (`admin` / `WAZUH_ADMIN_PASSWORD` from `.env`).
 2. Under **Endpoints -> Deploy new agent**, enroll `wazuh-ent-target` using the generated registration password `WAZUH_REGISTRATION_PASSWORD` from `.env`, then start `/var/ossec/bin/wazuh-control start`.
 3. Configure enterprise rules (validated with `wazuh-analysisd -t`), in-place `<auth>` enforcement, `authd.pass`, mTLS certs, and target monitoring:
+
    ```sh
    bash scripts/configure-lab.sh
    ```
+
    Optional active response (`firewall-drop`, 300s on rule `100411`):
+
    ```sh
    WAZUH_ENT_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK bash scripts/configure-lab.sh --active-response
    ```
+
 4. **Optional Cross-Platform Endpoints** (all endpoint scripts perform comment-aware surgical `ossec.conf` updates):
    - **External Linux VM**: `sudo bash endpoints/linux/configure-linux-enterprise.sh`
    - **macOS (Docker host via `127.0.0.1`)**: `sudo bash endpoints/macos/configure-macos-enterprise.sh`

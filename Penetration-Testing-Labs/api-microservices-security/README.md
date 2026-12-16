@@ -1,6 +1,7 @@
 # API and Microservices Security Lab
 
 ## Objective
+
 Test REST and GraphQL authorization, JWT handling, object-level access, rate limits, service-to-service trust, and BOLA/IDOR boundaries.
 
 ## Architecture
@@ -16,11 +17,13 @@ The target is the locally built Flask application in `app.py`. It issues synthet
 Network planes: `api-lab` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so the API fixture (`pentest-api-target`) is also on `api-lab-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; the toolkit container stays only on `api-lab`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
 ## Prerequisites
+
 - Docker Compose v2
 - `curl`, OWASP ZAP, JSON/JWT tooling (or the bundled `toolkit` service)
 - Synthetic accounts `alice`, `bob`, and `admin` are provided by the fixture; no external identity provider is used
 
 ## Resources
+
 - Minimum: 2 GB RAM, 2 GB disk, 2 vCPU
 - Recommended: 4 GB RAM, 5 GB disk, 4 vCPU
 - Linux, macOS, or Windows with Docker Desktop; no host Python required (the app runs in its container)
@@ -40,6 +43,7 @@ The Flask fixture (`pentest-api-target`) is loopback-published on `127.0.0.1:180
 - `templates/`, `wordlists/`, `config/` (where present) — exercise inputs and target data.
 
 ## Exercises
+
 1. Enumerate REST/GraphQL operations and schemas.
 2. Test object-level authorization with two dummy tenants.
 3. Validate JWT algorithm, signature, expiration, issuer, audience, and key selection.
@@ -70,15 +74,19 @@ curl -i -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
 Use only the synthetic accounts and tokens issued by this fixture. Do not test live identity providers or third-party APIs. The fixture accepts the documented synthetic user passwords (`alice-lab-password`, `bob-lab-password`, `admin-lab-password`), has no login rate limit, and intentionally exposes cross-tenant records; it is not suitable for production. The automated exercise (`scripts/exercise.sh`) reproduces these checks and saves evidence under `evidence/`.
 
 ## Expected Results
+
 Confirmed authorization failures, token weaknesses, missing quotas, and replay findings with request/response evidence.
 
 ## Remediation
+
 Enforce server-side authorization on every object, reject unsigned or mismatched JWT claims, short-lived scoped tokens, replay-safe identifiers, per-principal rate limiting, and workload identity.
 
 ## Cleanup
+
 ```sh
 bash ../scripts/manage-lab.sh down api-microservices-security
 ```
+
 Delete JWT fixtures and test users.
 
 ## Troubleshooting

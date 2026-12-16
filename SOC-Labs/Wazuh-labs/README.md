@@ -46,6 +46,7 @@ bash scripts/up.sh
    - **Intermediate**: `bash scripts/configure-lab.sh` -> [intermediate-lab/exercises/README.md](intermediate-lab/exercises/README.md)
    - **Advanced**: `bash scripts/configure-lab.sh` (or `--active-response`) -> [advanced-lab/exercises/README.md](advanced-lab/exercises/README.md)
 4. Tear down when finished or switching tiers:
+
    ```sh
    bash scripts/down.sh          # stop containers, keep volumes
    bash scripts/down.sh --clean  # stop containers and remove volumes

@@ -75,6 +75,7 @@ SOC_LAB_ACTIVE_RESPONSE=I_UNDERSTAND_THE_RISK bash scripts/configure-wazuh.sh --
 ```
 
 `active-response.xml` enables:
+
 - `<command>firewall-drop</command>`
 - `<location>local</location>`
 - `<rules_id>100502</rules_id>`

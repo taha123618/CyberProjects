@@ -3,6 +3,8 @@
 # Every third-party binary is pinned to a version and a SHA-256 checksum.
 FROM alpine:3.24
 
+SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
+
 ARG TARGETARCH
 ARG NUCLEI_VERSION=3.11.1
 ARG NUCLEI_SHA256_AMD64=ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6
@@ -28,20 +30,19 @@ RUN apk add --no-cache \
       unzip \
       wget \
  && python3 -m pip install --no-cache-dir --break-system-packages "sqlmap==${SQLMAP_VERSION}" \
- && cd /tmp \
  && case "${TARGETARCH}" in \
       arm64) NUCLEI_ASSET="linux_arm64"; NUCLEI_SHA="${NUCLEI_SHA256_ARM64}"; GOBUSTER_ASSET="Linux_arm64"; GOBUSTER_SHA="${GOBUSTER_SHA256_ARM64}" ;; \
       *) NUCLEI_ASSET="linux_amd64"; NUCLEI_SHA="${NUCLEI_SHA256_AMD64}"; GOBUSTER_ASSET="Linux_x86_64"; GOBUSTER_SHA="${GOBUSTER_SHA256_AMD64}" ;; \
     esac \
- && wget -q "https://github.com/projectdiscovery/nuclei/releases/download/v${NUCLEI_VERSION}/nuclei_${NUCLEI_VERSION}_${NUCLEI_ASSET}.zip" -O nuclei.zip \
- && echo "${NUCLEI_SHA}  nuclei.zip" | sha256sum -c - \
- && unzip -q nuclei.zip -d /usr/local/bin \
+ && wget -q "https://github.com/projectdiscovery/nuclei/releases/download/v${NUCLEI_VERSION}/nuclei_${NUCLEI_VERSION}_${NUCLEI_ASSET}.zip" -O /tmp/nuclei.zip \
+ && echo "${NUCLEI_SHA}  /tmp/nuclei.zip" | sha256sum -c - \
+ && unzip -q /tmp/nuclei.zip -d /usr/local/bin \
  && chmod 0755 /usr/local/bin/nuclei \
- && wget -q "https://github.com/OJ/gobuster/releases/download/v${GOBUSTER_VERSION}/gobuster_${GOBUSTER_ASSET}.tar.gz" -O gobuster.tar.gz \
- && echo "${GOBUSTER_SHA}  gobuster.tar.gz" | sha256sum -c - \
- && tar -xzf gobuster.tar.gz -C /usr/local/bin gobuster \
+ && wget -q "https://github.com/OJ/gobuster/releases/download/v${GOBUSTER_VERSION}/gobuster_${GOBUSTER_ASSET}.tar.gz" -O /tmp/gobuster.tar.gz \
+ && echo "${GOBUSTER_SHA}  /tmp/gobuster.tar.gz" | sha256sum -c - \
+ && tar -xzf /tmp/gobuster.tar.gz -C /usr/local/bin gobuster \
  && chmod 0755 /usr/local/bin/gobuster \
- && rm -f nuclei.zip gobuster.tar.gz \
+ && rm -f /tmp/nuclei.zip /tmp/gobuster.tar.gz \
  && ln -s /usr/bin/nikto.pl /usr/local/bin/nikto \
  && addgroup -S lab && adduser -S -G lab -h /home/lab lab \
  && mkdir -p /lab/evidence && chown -R lab:lab /home/lab /lab

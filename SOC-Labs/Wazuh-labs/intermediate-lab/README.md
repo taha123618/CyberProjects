@@ -38,18 +38,24 @@ bash scripts/up.sh
 1. Open `https://127.0.0.1` (`admin` / `WAZUH_ADMIN_PASSWORD` from `.env`).
 2. Under **Endpoints -> Deploy new agent**, enroll both `wazuh-interm-web` and `wazuh-interm-sensor` (selecting `DEB amd64` or `arm64`, server `wazuh.manager`), and start `/var/ossec/bin/wazuh-control start` inside each container.
 3. Apply custom rules (`100200`–`100243`), install the `malicious-ips` CDB list (compiled automatically by `wazuh-analysisd` on restart and validated with `/var/ossec/bin/wazuh-analysisd -t`), and configure agent log/FIM ingestion via comment-aware surgical `ossec.conf` updates on both Ubuntu endpoints:
+
    ```sh
    bash scripts/configure-lab.sh
    ```
+
 4. **Optional Native macOS & Windows Targets**:
    - **macOS (Docker host)**: Install the official macOS Wazuh agent (`v4.14.7`), enroll it to `127.0.0.1`, and run (performs a comment-aware surgical update of `/Library/Ossec/etc/ossec.conf` without breaking Wazuh `os_xml` comments/commands):
+
      ```sh
      sudo bash endpoints/macos/configure-macos-agent.sh
      ```
+
    - **Windows (VM or separate LAN host)**: Set `WAZUH_AGENT_BIND_IP=<host-lan-ip>` in `.env` before `bash scripts/setup.sh`, re-run `bash scripts/up.sh`, install the official Windows Wazuh agent (`v4.14.7`) pointing to `<host-lan-ip>`, and run in an elevated PowerShell (stages in ACL-locked `%ProgramData%\SysmonLab`, verifies Microsoft Authenticode + `Sysinternals Sysmon` metadata + version `>= 15.0`, and supports optional `-ExpectedSysmonZipSha256`, `-ExpectedConfigSha256`, and `-RequirePinnedHashes`):
+
      ```powershell
      .\endpoints\windows\install-sysmon.ps1
      ```
+
 5. Follow [exercises/README.md](exercises/README.md) to run and verify all Linux, Windows, and macOS intermediate detection exercises.
 
 ## Expected Results

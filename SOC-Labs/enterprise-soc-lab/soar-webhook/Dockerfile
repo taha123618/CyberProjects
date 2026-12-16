@@ -5,7 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 \
     && rm -rf /var/lib/apt/lists/* \
-    && find / -xdev \( -perm -4000 -o -perm -2000 \) -exec chmod ug-s {} + || true \
+    && (find / -xdev \( -perm -4000 -o -perm -2000 \) -exec chmod ug-s {} + || true) \
     && groupadd --gid 10001 soar \
     && useradd --uid 10001 --gid soar --no-create-home --shell /usr/sbin/nologin soar \
     && mkdir -p /data \

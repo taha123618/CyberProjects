@@ -19,7 +19,6 @@ flowchart LR
   R["load-rules.sh<br/>(Detection Rules API)"] --> K
 ```
 
-
 Network planes: `elastic-siem-net` is `internal: true` (no route off the host and no outbound NAT), where the lab traffic and internal-only clients live. Docker cannot publish ports for a container that is solely on an internal network, so Elasticsearch and Kibana are also on `elastic-siem-edge`, a second `bridge` with `com.docker.network.bridge.enable_ip_masquerade: "false"`, purely so its loopback port is published; Filebeat and the password-setup job stay only on `elastic-siem-net`. The edge grants no outbound NAT, host bindings stay `127.0.0.1`-only, and nothing else is reachable from outside the analyst host.
 
 ## Configuration
@@ -46,10 +45,13 @@ bash scripts/up.sh
 
 1. Open Kibana at `http://127.0.0.1:15601` and log in as `elastic` using `ELASTIC_PASSWORD` from `.env`.
 2. Load the three custom Elastic Security detection rules ([rules/detection-rules.json](rules/detection-rules.json)):
+
    ```sh
    bash scripts/load-rules.sh
    ```
+
 3. Generate realistic ECS authentication, encoded PowerShell, and cron persistence telemetry:
+
    ```sh
    ELASTIC_LAB_AUTHORIZED=I_OWN_THIS_LAB bash scripts/simulate-telemetry.sh --yes
    ```

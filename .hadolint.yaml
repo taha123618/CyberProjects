@@ -1,0 +1,9 @@
+# Hadolint configuration for CyberProjects Dockerfiles.
+# Ignore OS package manager patch-version pinning (DL3008 apt-get, DL3018 apk)
+# because upstream Debian/Ubuntu/Alpine mirrors drop superseded patch versions
+# quickly, causing reproducible lab builds to break over time. All base images,
+# Python packages, and third-party binaries remain explicitly version/SHA-pinned.
+failure-threshold: warning
+ignored:
+  - DL3008
+  - DL3018

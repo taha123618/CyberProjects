@@ -37,18 +37,23 @@ make down LAB=api-microservices-security
 ## Phase 3 — Detection Engineering & Threat Hunting (30 min)
 
 1. **Generate & Inspect Synthetic Network Attack PCAP**:
+
    ```sh
    make pcap
    ls -lh SOC-Labs/security-onion-lab/pcaps/synthetic-training.pcap
    ```
+
 2. **Verify Live Suricata & Zeek Detections**:
+
    ```sh
    make up LAB=suricata-lab
    SURICATA_LAB_AUTHORIZED=I_OWN_THIS_LAB bash SOC-Labs/suricata-lab/scripts/simulate-attacks.sh --yes
    # Triage SIDs 2000101-2000105 in EveBox at http://127.0.0.1:15636
    make down LAB=suricata-lab CLEAN=--clean
    ```
+
 3. **Run Purple-Team Bridges & Sigma Kill-Chain Hunt**:
+
    ```sh
    python3 scripts/purple-team/cowrie-to-misp.py --sample --out-dir /tmp/capstone-cti
    python3 scripts/purple-team/api-to-ecs.py --sample --output /tmp/capstone-ecs.jsonl
@@ -59,13 +64,17 @@ make down LAB=api-microservices-security
 ## Phase 4 — CVSS v3.1 Scoring & Executive Penetration Test Report (20 min)
 
 1. Score your confirmed findings and generate a prioritized Markdown report:
+
    ```sh
    python3 Penetration-Testing-Labs/vulnerability-reporting/scripts/build_report.py \
      --input Penetration-Testing-Labs/vulnerability-reporting/samples/sample-findings.json \
      --output Penetration-Testing-Labs/vulnerability-reporting/reports/capstone-report.md
    ```
+
 2. Export all collected engagement evidence into a single archive:
+
    ```sh
    make export-results
    ```
+
 3. Review MITRE ATT&CK coverage across your detections in [docs/mitre-coverage.md](mitre-coverage.md) and clean up any remaining containers with `make clean`.
