@@ -4,7 +4,7 @@ These labs cover the authorized penetration-testing lifecycle. They supplement t
 
 ## Docker Lab Management
 
-Fifteen labs and ranges ship Docker Compose targets (all except the VM/hardware `active-directory` and `wireless-security` labs). The shared manager refuses to start a Compose file unless published ports are loopback-only, the assessment plane is internal, and any port-publishing edge bridge has IP masquerading disabled. The same check runs in CI:
+Sixteen labs and ranges ship Docker Compose targets (all except the VM/hardware `active-directory` and `wireless-security` labs). The shared manager refuses to start a Compose file unless published ports are loopback-only, the assessment plane is internal, and any port-publishing edge bridge has IP masquerading disabled. The same check runs in CI:
 
 ```sh
 bash Penetration-Testing-Labs/scripts/manage-lab.sh up web-app-security

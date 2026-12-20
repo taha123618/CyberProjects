@@ -1,0 +1,13 @@
+services:
+  xss-station:
+    build: .
+    image: xss-detection-lab:local
+    container_name: xss-detection-lab
+    networks:
+      - xss-internal
+    command: ["sleep", "infinity"]
+
+networks:
+  xss-internal:
+    driver: bridge
+    internal: true
