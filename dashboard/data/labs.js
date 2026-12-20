@@ -1068,6 +1068,40 @@ window.CYBER_DATA = (function () {
       defensiveContext: "Guarded `audit-local.sh` hard-restricts checks to loopback targets so it cannot be pointed at unauthorized hosts."
     },
     {
+      id: "secrets-scanning-lab",
+      name: "17 · Secrets Scanning & Credential Hygiene",
+      collection: "pentest",
+      featured: false,
+      category: "Secrets Detection & Remediation",
+      tier: "1 GB",
+      ramGb: 1,
+      weight: "light",
+      roles: ["role-pentest", "role-detect"],
+      deployment: "Docker Compose (Zero Host Ports)",
+      ports: ["No host ports (isolated scanner)"],
+      repoPath: "Penetration-Testing-Labs/secrets-scanning-lab",
+      cliUp: "make up LAB=secrets-scanning-lab",
+      cliDown: "make down LAB=secrets-scanning-lab",
+      cliValidate: "bash Penetration-Testing-Labs/scripts/manage-lab.sh validate",
+      cliExercise: "bash Penetration-Testing-Labs/scripts/manage-lab.sh exercise secrets-scanning-lab",
+      summary: "Offline regex-based secrets scanner detecting AWS keys, GitHub/Slack tokens, JWTs, private-key headers, hard-coded passwords, and API keys in synthetic leaky repos.",
+      overview: "Teaches detection and remediation of leaked credentials using a self-contained Python scanner (no network, zero host ports). Compares a leaky sample set against a clean, environment-variable-based set and validates both outcomes.",
+      architecture: ["Leaky Sample Repo (synthetic secrets)", "Clean Sample Repo (env-based)", "Offline Scanner (scripts/scan.py)", "JSON Report (output/)", "Remediation Guidance"],
+      tools: ["Python 3", "Regex Detection", "JSON Reporting", "Docker Compose"],
+      capabilities: [
+        "Detects 8 secret types: AWS access keys, GitHub tokens, Slack tokens, JWTs, private-key headers, hard-coded passwords, API keys, and fine-grained PATs",
+        "Zero host ports and internal-only Docker network; runs fully offline",
+        "Validates both positive (leaky) and negative (clean) outcomes in CI"
+      ],
+      mitre: ["T1003"],
+      exercises: [
+        "Run `python3 scripts/scan.py samples/leaky` and confirm at least 4 secret types are reported.",
+        "Run `python3 scripts/scan.py samples/clean` and confirm `FINDINGS: 0`.",
+        "Add a new pattern and matching sample, then re-run the scanner."
+      ],
+      defensiveContext: "All secrets are synthetic and non-functional; remediation guidance emphasizes environment variables and secret managers."
+    },
+    {
       id: "toolkit",
       name: "Shared Pinned Multi-Arch Security Toolkit",
       collection: "pentest",
