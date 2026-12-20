@@ -1,0 +1,4 @@
+2026-12-20T10:00:00Z INFO user=alice action=login src=192.168.1.5 status=ok
+2026-12-20T10:00:05Z INFO user=bob action=fetch url=https://example.com/index.html
+2026-12-20T10:00:10Z INFO file=report.pdf sha256=d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2
+2026-12-20T10:00:15Z INFO src=10.0.0.7 ua=Mozilla/5.0

@@ -164,7 +164,7 @@ SOC-Labs/
 ├── memory-forensics-lab/             # Volatility 3 RAM-image triage
 ├── timeline-forensics-lab/           # Plaso super-timeline generation
 ├── sigma-yara-hunting-lab/           # Sigma/YARA hunting on synthetic endpoint events
-└── scripts/                          # validate-all.sh (runs all 20 lab validators)
+└── scripts/                          # validate-all.sh (runs all 21 lab validators)
 ```
 
 ## Repository Tools

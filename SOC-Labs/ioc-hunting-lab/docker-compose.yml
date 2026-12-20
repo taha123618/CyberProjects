@@ -1,0 +1,13 @@
+services:
+  ioc-station:
+    build: .
+    image: ioc-hunting-lab:local
+    container_name: ioc-hunting-lab
+    networks:
+      - ioc-internal
+    command: ["sleep", "infinity"]
+
+networks:
+  ioc-internal:
+    driver: bridge
+    internal: true

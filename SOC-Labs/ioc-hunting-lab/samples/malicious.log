@@ -1,0 +1,7 @@
+2026-12-20T11:00:00Z WARN src=203.0.113.77 action=connect ua=BadBot/1.0
+2026-12-20T11:00:05Z WARN dns=evil.example query=A
+2026-12-20T11:00:10Z WARN url=http://evil.example/payload downloaded
+2026-12-20T11:00:15Z WARN src=198.51.100.42 ua=Mimikatz
+2026-12-20T11:00:20Z WARN file=tool.exe sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-20T11:00:25Z WARN md5=5d41402abc4b2a76b9719d911017c592
+2026-12-20T11:00:30Z INFO user=alice action=login src=192.168.1.5 status=ok
