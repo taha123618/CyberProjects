@@ -89,3 +89,9 @@ bash scripts/down.sh --clean  # stop containers and remove volumes
 ```
 
 Next tier: [Wazuh Advanced Lab](../advanced-lab/README.md).
+
+## References & Further Learning
+
+- [Wazuh Custom Rules](https://documentation.wazuh.com/current/user-manual/ruleset/rules/custom.html)
+- [Wazuh CDB Lists](https://documentation.wazuh.com/current/user-manual/ruleset/cdb-list.html)
+- [Microsoft Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)

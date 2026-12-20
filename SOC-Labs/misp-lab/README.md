@@ -70,3 +70,10 @@ bash scripts/up.sh
 bash scripts/down.sh          # Stop containers, keep MISP database
 bash scripts/down.sh --clean  # Stop containers, remove volumes and exports
 ```
+
+## References & Further Learning
+
+- [MISP Project](https://www.misp-project.org/)
+- [MISP Documentation](https://www.circl.lu/doc/misp/)
+- [MISP Docker](https://github.com/MISP/misp-docker)
+- [STIX/TAXII Documentation](https://oasis-open.github.io/cti-documentation/)

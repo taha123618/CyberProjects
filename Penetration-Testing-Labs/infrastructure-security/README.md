@@ -70,3 +70,10 @@ bash ../scripts/manage-lab.sh up infrastructure-security
 bash ../scripts/manage-lab.sh exercise infrastructure-security
 bash ../scripts/manage-lab.sh down infrastructure-security
 ```
+
+## References & Further Learning
+
+- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks)
+- [Lynis Documentation](https://cisofy.com/documentation/lynis/)
+- [Metasploit Documentation](https://docs.metasploit.com/)
+- [NIST SP 800-115: Technical Security Testing](https://csrc.nist.gov/pubs/sp/800/115/final)

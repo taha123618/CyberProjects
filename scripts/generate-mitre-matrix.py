@@ -18,6 +18,7 @@ TECH_NAMES = {
     "T1003.001": "OS Credential Dumping: LSASS Memory",
     "T1003.008": "OS Credential Dumping: /etc/passwd and /etc/shadow",
     "T1021.004": "Remote Services: SSH",
+    "T1021.006": "Remote Services: Windows Remote Management",
     "T1048": "Exfiltration Over Alternative Protocol",
     "T1053": "Scheduled Task/Job",
     "T1053.003": "Scheduled Task/Job: Cron",
@@ -36,7 +37,11 @@ TECH_NAMES = {
     "T1543.001": "Create or Modify System Process: Launch Agent",
     "T1547.001": "Boot or Logon Autostart Execution: Registry Run Keys",
     "T1548.003": "Abuse Elevation Control Mechanism: Sudo and Sudo Caching",
+    "T1558.003": "Steal or Forge Kerberos Tickets: Kerberoasting",
+    "T1558.004": "Steal or Forge Kerberos Tickets: AS-REP Roasting",
     "T1562.001": "Impair Defenses: Disable or Modify Tools",
+    "T1649": "Steal or Forge Authentication Certificates",
+    "T1595.002": "Active Scanning: Vulnerability Scanning",
 }
 
 
@@ -52,6 +57,8 @@ def scan_detections() -> dict[str, set[str]]:
         ("SOC-Labs/sigma-yara-hunting-lab", "rules/yara/*.yar"),
         ("SOC-Labs/misp-lab", "samples/*.json"),
         ("SOC-Labs/thehive-cortex-lab", "scripts/*.py"),
+        ("SOC-Labs/ad-telemetry-lab", "scripts/*.py"),
+        ("SOC-Labs/soar-automation-lab", "mock-relay/*.py"),
     ]
     for lab_rel, glob_pat in rule_globs:
         lab_dir = ROOT / lab_rel

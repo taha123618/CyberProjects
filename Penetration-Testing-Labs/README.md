@@ -4,7 +4,7 @@ These labs cover the authorized penetration-testing lifecycle. They supplement t
 
 ## Docker Lab Management
 
-Nine domain labs ship Docker Compose targets. The shared manager refuses to start a Compose file unless published ports are loopback-only, the assessment plane is internal, and any port-publishing edge bridge has IP masquerading disabled. The same check runs in CI:
+Fourteen labs and ranges ship Docker Compose targets (all except the VM/hardware `active-directory` and `wireless-security` labs). The shared manager refuses to start a Compose file unless published ports are loopback-only, the assessment plane is internal, and any port-publishing edge bridge has IP masquerading disabled. The same check runs in CI:
 
 ```sh
 bash Penetration-Testing-Labs/scripts/manage-lab.sh up web-app-security
@@ -46,8 +46,8 @@ From the repository root:
 
 ```sh
 make validate        # run image-pinning, port-registry, SOC, and pentest validators
-make grade           # run offline 8-check self-grading scorecard
-make list            # list all 28 labs across both collections
+make grade           # run offline 13-check self-grading scorecard
+make list            # list all 36 labs across both collections
 make up LAB=web-app-security  # start any lab via unified scripts/lab.sh CLI
 make check-ports     # verify zero :latest tags and zero port collisions
 make lab-of-the-day  # print a random lab and how to start it
@@ -75,7 +75,7 @@ flowchart LR
 
 ## Resource Summary
 
-- **Lightweight Docker labs** (`2–4 GB RAM`, `2 vCPU`): `reconnaissance-osint`, `network-assessment`, `web-app-security`, `password-security`, `cloud-container-security`, `api-microservices-security`, `digital-forensics-incident-response`, `infrastructure-security`, `vulnerability-reporting`.
+- **Lightweight Docker labs and ranges** (`2–4 GB RAM`, `2 vCPU`): `reconnaissance-osint`, `network-assessment`, `web-app-security`, `password-security`, `cloud-container-security`, `api-microservices-security`, `digital-forensics-incident-response`, `infrastructure-security`, `vulnerability-reporting`, `web-api-range`, `network-pivoting-range`, `ad-attack-path-lab`, `cloud-container-range`, `attacker-workstation`.
 - **VM / Hardware labs** (`16 GB+ RAM` or dedicated Wi-Fi adapter): `active-directory` (VirtualBox/Vagrant Windows range) and `wireless-security` (Linux host/VM with monitor-capable adapter). See [../profiles/README.md](../profiles/README.md) for full resource profiles.
 
 ## Safety Baseline

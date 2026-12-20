@@ -72,3 +72,10 @@ make test
 make down
 make reset
 ```
+
+## References & Further Learning
+
+- [LocalStack Documentation](https://docs.localstack.cloud/)
+- [CIS Docker Benchmark](https://www.cisecurity.org/benchmark/docker)
+- [Kubernetes Security Concepts](https://kubernetes.io/docs/concepts/security/)
+- [Kubernetes Goat](https://github.com/madhuakula/kubernetes-goat)

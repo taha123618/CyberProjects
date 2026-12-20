@@ -94,3 +94,9 @@ After `simulate-telemetry.sh` completes and the rule intervals elapse:
 bash scripts/down.sh          # Stop containers, keep Elasticsearch volume
 bash scripts/down.sh --clean  # Stop containers, delete volumes and simulated logs
 ```
+
+## References & Further Learning
+
+- [Elastic Security Documentation](https://www.elastic.co/docs/solutions/security)
+- [Elastic Common Schema (ECS)](https://www.elastic.co/docs/reference/ecs)
+- [Elastic Detection Rules](https://github.com/elastic/detection-rules)

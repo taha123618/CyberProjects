@@ -11,7 +11,7 @@ Thank you for improving the labs. Keep changes small and safe.
 ## Add or change a lab
 
 1. Put the lab under `SOC-Labs/` or `Penetration-Testing-Labs/`.
-2. Add `README.md` with objective, architecture, prerequisites, exercises, expected results, troubleshooting, and cleanup.
+2. Add `README.md` with objective, architecture, prerequisites, exercises, expected results, troubleshooting, cleanup, and a `References & Further Learning` section.
 3. Add `scripts/setup.sh`, `scripts/up.sh`, `scripts/down.sh`, and `scripts/validate.sh`.
 4. Pin every image tag. Do not use `latest`.
 5. Add the lab to the collection README.

@@ -683,7 +683,7 @@ window.CYBER_DATA = (function () {
         "5-scenario telemetry replay & detector covering Event IDs `4768`, `4769`, `4886`, and Sysmon `3` & `10`",
         "Direct Blue-Team telemetry target for `Penetration-Testing-Labs/ad-attack-path-lab`"
       ],
-      mitre: ["T1003.001", "T1021.004", "T1059.001"],
+      mitre: ["T1003.001", "T1021.006", "T1558.003", "T1558.004", "T1649"],
       exercises: [
         "Run `python3 scripts/replay_ad_telemetry.py` offline to verify all 5 AD/Sysmon detection scenarios.",
         "Start the Docker stack (`make up`) and push live events into OpenSearch via `make test`.",
@@ -1291,12 +1291,16 @@ window.CYBER_DATA = (function () {
     { id: "T1218", name: "System Binary Proxy Execution", tactic: "Defense Evasion", score: 75, labs: ["advanced-lab", "enterprise-soc-lab"] },
     { id: "T1562.001", name: "Impair Defenses: Disable or Modify Tools", tactic: "Defense Evasion", score: 55, labs: ["sigma-yara-hunting-lab"] },
     { id: "T1003", name: "OS Credential Dumping", tactic: "Credential Access", score: 55, labs: ["sigma-yara-hunting-lab"] },
-    { id: "T1003.001", name: "LSASS Memory", tactic: "Credential Access", score: 95, labs: ["advanced-lab", "enterprise-soc-lab", "soc-stack-lab", "memory-forensics-lab"] },
+    { id: "T1003.001", name: "LSASS Memory", tactic: "Credential Access", score: 95, labs: ["advanced-lab", "ad-telemetry-lab", "enterprise-soc-lab", "soc-stack-lab", "memory-forensics-lab"] },
     { id: "T1003.008", name: "/etc/passwd and /etc/shadow", tactic: "Credential Access", score: 55, labs: ["enterprise-soc-lab"] },
-    { id: "T1110", name: "Brute Force", tactic: "Credential Access", score: 100, labs: ["advanced-lab", "intermediate-lab", "elastic-security-lab", "enterprise-soc-lab", "beginner-lab", "honeypot-lab", "password-security"] },
+    { id: "T1110", name: "Brute Force", tactic: "Credential Access", score: 100, labs: ["advanced-lab", "intermediate-lab", "elastic-security-lab", "enterprise-soc-lab", "soar-automation-lab", "beginner-lab", "honeypot-lab", "password-security"] },
     { id: "T1021.004", name: "Remote Services: SSH", tactic: "Lateral Movement", score: 55, labs: ["sigma-yara-hunting-lab"] },
-    { id: "T1071", name: "Application Layer Protocol", tactic: "Command and Control", score: 100, labs: ["advanced-lab", "intermediate-lab", "enterprise-soc-lab", "misp-lab", "soc-stack-lab", "thehive-cortex-lab"] },
-    { id: "T1048", name: "Exfiltration Over Alternative Protocol", tactic: "Exfiltration", score: 55, labs: ["sigma-yara-hunting-lab"] }
+    { id: "T1021.006", name: "Remote Services: Windows Remote Management", tactic: "Lateral Movement", score: 55, labs: ["ad-telemetry-lab"] },
+    { id: "T1071", name: "Application Layer Protocol", tactic: "Command and Control", score: 100, labs: ["advanced-lab", "intermediate-lab", "enterprise-soc-lab", "misp-lab", "soar-automation-lab", "soc-stack-lab", "thehive-cortex-lab"] },
+    { id: "T1048", name: "Exfiltration Over Alternative Protocol", tactic: "Exfiltration", score: 55, labs: ["sigma-yara-hunting-lab"] },
+    { id: "T1558.003", name: "Steal or Forge Kerberos Tickets: Kerberoasting", tactic: "Credential Access", score: 55, labs: ["ad-telemetry-lab"] },
+    { id: "T1558.004", name: "Steal or Forge Kerberos Tickets: AS-REP Roasting", tactic: "Credential Access", score: 55, labs: ["ad-telemetry-lab"] },
+    { id: "T1649", name: "Steal or Forge Authentication Certificates", tactic: "Credential Access", score: 55, labs: ["ad-telemetry-lab"] }
   ];
 
   var PORTS = [

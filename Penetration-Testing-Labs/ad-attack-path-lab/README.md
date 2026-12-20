@@ -71,3 +71,10 @@ make test
 make down
 make reset
 ```
+
+## References & Further Learning
+
+- [BloodHound Community Edition](https://github.com/SpecterOps/BloodHound)
+- [Impacket](https://github.com/fortra/impacket)
+- [NetExec](https://github.com/Pennyw0rth/NetExec)
+- [Certified Pre-Owned (ADCS ESC1)](https://posts.specterops.io/certified-pre-owned-d95910965cd2)

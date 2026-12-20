@@ -83,3 +83,10 @@ bash scripts/up.sh
 bash scripts/down.sh          # Stop containers, keep logs
 bash scripts/down.sh --clean  # Stop containers, remove volumes and eve.json
 ```
+
+## References & Further Learning
+
+- [Suricata Documentation](https://docs.suricata.io/)
+- [Suricata Rule Writing](https://docs.suricata.io/en/latest/rules/index.html)
+- [EveBox Documentation](https://evebox.readthedocs.io/)
+- [Emerging Threats Open Rules](https://rules.emergingthreats.net/)

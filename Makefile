@@ -1,18 +1,19 @@
 # Cybersecurity Home Lab and Practical Security Engineering Platform
 
-.PHONY: help validate validate-soc validate-pentest check-ports grade preflight mitre pcap list up down status clean smoke backup restore lab-of-the-day export-results prefetch
+.PHONY: help validate validate-soc validate-pentest check-ports check-catalog grade preflight mitre pcap list up down status clean smoke backup restore lab-of-the-day export-results prefetch
 
 help:
 	@echo "Targets:"
-	@echo "  validate         Run image-pinning, port-collision, SOC (17), and Pentest (11) validators"
-	@echo "  validate-soc     Run SOC lab validators (17 labs)"
-	@echo "  validate-pentest Run penetration testing lab validators (11 domains)"
+	@echo "  validate         Run image-pinning, port-collision, catalog, SOC (20), and Pentest (16) validators"
+	@echo "  validate-soc     Run SOC lab validators (20 labs)"
+	@echo "  validate-pentest Run penetration testing lab validators (16 labs/ranges)"
 	@echo "  check-ports      Verify zero :latest image tags and zero loopback port collisions"
+	@echo "  check-catalog    Verify dashboard catalog, docs/ports.md, and README structure match the labs"
 	@echo "  grade            Run offline self-grading scorecard across SOC and Pentest labs"
 	@echo "  preflight        Check host RAM, disk, Docker daemon, and loopback port availability"
 	@echo "  mitre            Regenerate docs/mitre-attack-layer.json and docs/mitre-coverage.md"
 	@echo "  pcap             Generate synthetic training PCAP for Suricata, Zeek, Wireshark & SO"
-	@echo "  list             List all 28 labs across SOC-Labs and Penetration-Testing-Labs"
+	@echo "  list             List all 36 labs across SOC-Labs and Penetration-Testing-Labs"
 	@echo "  up LAB=<name>    Validate and start any SOC or Pentest Docker lab"
 	@echo "  down LAB=<name>  Stop a lab (pass CLEAN=--clean for SOC volume cleanup)"
 	@echo "  status           Show running lab containers and loopback ports"
@@ -24,10 +25,13 @@ help:
 	@echo "  export-results   Archive lab evidence folders into ./lab-results.tar.gz"
 	@echo "  prefetch         Pre-pull shared base images for offline use"
 
-validate: check-ports validate-soc validate-pentest
+validate: check-ports check-catalog validate-soc validate-pentest
 
 check-ports:
 	python3 scripts/check-ports-and-pinning.py
+
+check-catalog:
+	python3 scripts/check-catalog.py
 
 grade:
 	bash scripts/grade.sh

@@ -78,3 +78,10 @@ bash ../scripts/manage-lab.sh up reconnaissance-osint
 bash ../scripts/manage-lab.sh exercise reconnaissance-osint
 bash ../scripts/manage-lab.sh down reconnaissance-osint
 ```
+
+## References & Further Learning
+
+- [OWASP WSTG: Information Gathering](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/01-Information_Gathering/)
+- [ProjectDiscovery Nuclei](https://docs.projectdiscovery.io/)
+- [OWASP Amass](https://github.com/owasp-amass/amass)
+- [ProjectDiscovery Subfinder](https://github.com/projectdiscovery/subfinder)

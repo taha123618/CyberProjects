@@ -149,7 +149,7 @@
         <div class="card">
           <div class="badges"><span class="tag tag-soc">Required Check 1</span></div>
           <h3><code>validate-labs</code></h3>
-          <p>Runs <code>check-ports-and-pinning.py</code>, all 17 SOC lab validators, all 11 Pentest validators, and the 13-check offline self-grader scorecard.</p>
+          <p>Runs <code>check-ports-and-pinning.py</code>, all 20 SOC lab validators, all 16 Pentest validators, the catalog/port-docs check, and the 13-check offline self-grader scorecard.</p>
         </div>
         <div class="card">
           <div class="badges"><span class="tag tag-soc">Required Check 2</span></div>
@@ -159,7 +159,7 @@
         <div class="card">
           <div class="badges"><span class="tag tag-soc">Required Check 3</span></div>
           <h3><code>iac-and-static-lint</code></h3>
-          <p>Enforces Trivy IaC scanning (zero HIGH/CRITICAL on hardened Terraform &amp; K8s), strict <code>shellcheck -S warning</code> across all shell scripts, and Hadolint across all 15 Dockerfiles.</p>
+          <p>Enforces Trivy IaC scanning (zero HIGH/CRITICAL on hardened Terraform &amp; K8s), strict <code>shellcheck -S warning</code> across all shell scripts, and Hadolint across all 16 Dockerfiles.</p>
         </div>
         <div class="card">
           <div class="badges"><span class="tag tag-soc">Required Check 4</span></div>
@@ -169,12 +169,12 @@
         <div class="card">
           <div class="badges"><span class="tag tag-soc">Required Check 5</span></div>
           <h3><code>lint-docs</code></h3>
-          <p>Runs strict <code>markdownlint-cli2</code> across all 59 documentation files ensuring consistent formatting and clean technical writing.</p>
+          <p>Runs strict <code>markdownlint-cli2</code> across all 69 documentation files ensuring consistent formatting and clean technical writing.</p>
         </div>
         <div class="card">
           <div class="badges"><span class="tag tag-accent">Weekly Live Smoke</span></div>
           <h3><code>runtime-smoke.yml</code></h3>
-          <p>Boots 6 lightweight labs inside live Docker on Ubuntu runners every week (<code>suricata-lab</code>, <code>zeek-lab</code>, <code>sigma-yara-hunting-lab</code>, <code>cloud-container-security</code>, <code>dfir</code>, <code>vulnerability-reporting</code>).</p>
+          <p>Boots 6 lightweight labs inside live Docker on Ubuntu runners every week (<code>suricata-lab</code>, <code>zeek-lab</code>, <code>sigma-yara-hunting-lab</code>, <code>cloud-container-security</code>, <code>digital-forensics-incident-response</code>, <code>vulnerability-reporting</code>).</p>
         </div>
       </div>
     </section>

@@ -111,3 +111,10 @@ bash ../scripts/manage-lab.sh down cloud-container-security
 ```
 
 The `kubernetes/lab-pod.yaml` manifest is intentionally hardened and can be scanned with kube-bench or a maintained Kubernetes policy scanner. `checkov-lab.yaml` provides a minimal CloudFormation resource for local IaC review.
+
+## References & Further Learning
+
+- [Trivy Documentation](https://trivy.dev/)
+- [Checkov Documentation](https://www.checkov.io/)
+- [OWASP Docker Top 10](https://owasp.org/www-project-docker-top-10/)
+- [Kubernetes Security Concepts](https://kubernetes.io/docs/concepts/security/)

@@ -149,6 +149,9 @@ SOC-Labs/
 │   └── advanced-lab/                 # Hash/IP IOC CDBs, custom SOAR webhook & firewall-drop active response
 ├── soc-stack-lab/                    # Full Wazuh + Elastic + Suricata + TheHive + MISP + Velociraptor stack
 ├── enterprise-soc-lab/               # Hardened Wazuh lab (mTLS SOAR, authd, auditd, key-only SSH)
+├── ad-telemetry-lab/                 # OpenSearch + Fluent Bit AD and Sysmon telemetry pipeline
+├── opensearch-graylog-lab/           # Graylog GELF/Syslog pipelines with OpenSearch storage
+├── soar-automation-lab/              # n8n SOAR workflows with isolated MISP/Cortex/TheHive relay
 ├── elastic-security-lab/             # Elastic SIEM ingestion, KQL hunting and detection rules
 ├── security-onion-lab/               # Security Onion NSM appliance with PCAP replay
 ├── suricata-lab/                     # Suricata IDS/IPS signatures and Eve JSON triage
@@ -161,7 +164,7 @@ SOC-Labs/
 ├── memory-forensics-lab/             # Volatility 3 RAM-image triage
 ├── timeline-forensics-lab/           # Plaso super-timeline generation
 ├── sigma-yara-hunting-lab/           # Sigma/YARA hunting on synthetic endpoint events
-└── scripts/                          # validate-all.sh (runs all 17 lab validators)
+└── scripts/                          # validate-all.sh (runs all 20 lab validators)
 ```
 
 ## Repository Tools
@@ -170,8 +173,8 @@ From the repository root:
 
 ```sh
 make validate        # run image-pinning, port-registry, SOC, and pentest validators
-make grade           # run offline 8-check self-grading scorecard
-make list            # list all 28 labs across both collections
+make grade           # run offline 13-check self-grading scorecard
+make list            # list all 36 labs across both collections
 make up LAB=suricata-lab   # start any lab via unified scripts/lab.sh CLI
 make check-ports     # verify zero :latest tags and zero port collisions
 make lab-of-the-day  # print a random lab and how to start it

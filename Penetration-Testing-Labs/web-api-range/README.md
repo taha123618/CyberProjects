@@ -83,3 +83,10 @@ For OWASP crAPI (multi-service microservices range) and GraphQL/JWT exercises, a
 make down
 make reset
 ```
+
+## References & Further Learning
+
+- [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/)
+- [DVWA](https://github.com/digininja/DVWA)
+- [OWASP WebGoat](https://owasp.org/www-project-webgoat/)
+- [OWASP crAPI](https://github.com/OWASP/crAPI)

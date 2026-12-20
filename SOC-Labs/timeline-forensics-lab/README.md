@@ -95,3 +95,9 @@ bash scripts/up.sh
 bash scripts/down.sh          # stop container
 bash scripts/down.sh --clean  # also clear output/
 ```
+
+## References & Further Learning
+
+- [Plaso Documentation](https://plaso.readthedocs.io/)
+- [Plaso Source Repository](https://github.com/log2timeline/plaso)
+- [SANS SIFT Workstation](https://www.sans.org/tools/sift-workstation/)

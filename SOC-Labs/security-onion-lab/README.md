@@ -87,3 +87,9 @@ SO_LAB_AUTHORIZED=I_OWN_THIS_LAB bash scripts/generate-nsm-pcap.sh --yes
 bash scripts/down.sh          # Stop companion containers
 bash scripts/down.sh --clean  # Stop companion containers and remove generated PCAPs
 ```
+
+## References & Further Learning
+
+- [Security Onion Documentation](https://docs.securityonion.net/)
+- [Suricata Documentation](https://docs.suricata.io/)
+- [Zeek Documentation](https://docs.zeek.org/)

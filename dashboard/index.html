@@ -15,11 +15,11 @@
       <h1>Cybersecurity Home Lab &amp; Practical Security Engineering Platform</h1>
       <p class="hero-lead">
         A modular, containerized cybersecurity platform uniting <strong>20 defensive SOC &amp; DFIR labs</strong>,
-        <strong>11 penetration testing domains + a SHA-256 verified multi-arch toolkit</strong>, and <strong>5 multi-service offensive ranges</strong>. Engineered with strict
+        <strong>16 penetration testing labs and ranges + a SHA-256 verified multi-arch toolkit</strong>. Engineered with strict
         <code>127.0.0.1</code> loopback isolation, mutual-TLS SOAR, live CI detection verification, and MITRE ATT&amp;CK&reg; mapping.
       </p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="catalog.html">Explore All 37 Labs &rarr;</a>
+        <a class="btn btn-primary" href="catalog.html">Explore All 36 Labs + Toolkit &rarr;</a>
         <a class="btn" href="architecture.html">Architecture &amp; DevSecOps</a>
         <a class="btn" href="mitre.html">MITRE ATT&amp;CK Matrix</a>
         <a class="btn" href="tracks.html">Purple-Team &amp; Capstone</a>
@@ -40,7 +40,7 @@
         <div class="stat-label">Pentest Domains &amp; Multi-Service Ranges</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value purple">24</div>
+        <div class="stat-value purple">28</div>
         <div class="stat-label">MITRE ATT&amp;CK Techniques Mapped</div>
       </div>
       <div class="stat-card">
@@ -91,7 +91,7 @@
         <div class="card card-interactive">
           <div class="badges"><span class="tag tag-purple">ATT&amp;CK v16</span></div>
           <h3><a href="mitre.html">MITRE ATT&amp;CK&reg; Matrix</a></h3>
-          <p>Interactive tactic-by-technique detection heatmap across 24 techniques with clickable lab mapping and ATT&amp;CK Navigator JSON export.</p>
+          <p>Interactive tactic-by-technique detection heatmap across 28 techniques with clickable lab mapping and ATT&amp;CK Navigator JSON export.</p>
           <div class="card-footer"><a href="mitre.html">Explore Matrix &rarr;</a></div>
         </div>
         <div class="card card-interactive">
@@ -119,7 +119,7 @@
       <div class="section-head">
         <div>
           <h2>Unified 5-Step Developer &amp; Analyst Workflow</h2>
-          <p class="section-sub">One consistent Makefile &amp; CLI lifecycle across all 28 labs — works locally, in VS Code Dev Containers, or GitHub Codespaces.</p>
+          <p class="section-sub">One consistent Makefile &amp; CLI lifecycle across all 36 labs — works locally, in VS Code Dev Containers, or GitHub Codespaces.</p>
         </div>
       </div>
       <div class="grid-2">
@@ -131,7 +131,7 @@
               <button class="copy-btn" type="button" data-copy="make preflight&#10;make validate&#10;make grade">Copy</button>
             </div>
             <pre><code>make preflight   # Verify host RAM, disk, Docker, and free 127.0.0.1 ports
-make validate    # Check image pinning, ports, YAML/XML, Compose safety across 28 labs
+make validate    # Check image pinning, ports, catalog, YAML/XML, Compose safety across 36 labs
 make grade       # Run 13/13 offline unit tests, Sigma hunt, CVSS &amp; IaC checks</code></pre>
           </div>
         </div>
@@ -142,7 +142,7 @@ make grade       # Run 13/13 offline unit tests, Sigma hunt, CVSS &amp; IaC chec
               <span>Terminal</span>
               <button class="copy-btn" type="button" data-copy="make list&#10;make up LAB=suricata-lab&#10;make down LAB=suricata-lab CLEAN=--clean">Copy</button>
             </div>
-            <pre><code>make list                                # List all 28 labs by collection
+            <pre><code>make list                                # List all 36 labs by collection
 make up LAB=suricata-lab                 # Start an isolated lab stack
 make down LAB=suricata-lab CLEAN=--clean # Tear down containers &amp; volumes</code></pre>
           </div>
@@ -183,7 +183,7 @@ make down LAB=suricata-lab CLEAN=--clean # Tear down containers &amp; volumes</c
             <li><strong>DFIR &amp; Reporting:</strong> SHA-256 chain of custody, timeline reconstruction, and Python CVSS v3.1 report builder.</li>
           </ul>
           <div class="btn-row" style="margin-top: 1rem;">
-            <a class="btn btn-sm" href="catalog.html?filter=pentest">Browse 17 Pentest Entries &rarr;</a>
+            <a class="btn btn-sm" href="catalog.html?filter=pentest">Browse 16 Pentest Labs &amp; Ranges &rarr;</a>
           </div>
         </div>
       </div>

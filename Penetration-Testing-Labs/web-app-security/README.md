@@ -85,3 +85,10 @@ bash ../scripts/manage-lab.sh up web-app-security
 bash ../scripts/manage-lab.sh exercise web-app-security
 bash ../scripts/manage-lab.sh down web-app-security
 ```
+
+## References & Further Learning
+
+- [OWASP Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/)
+- [OWASP ZAP Documentation](https://www.zaproxy.org/docs/)
+- [PortSwigger Web Security Academy](https://portswigger.net/web-security)
+- [Burp Suite Documentation](https://portswigger.net/burp/documentation)

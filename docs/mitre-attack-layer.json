@@ -24,8 +24,8 @@
     },
     {
       "techniqueID": "T1003.001",
-      "score": 95,
-      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/enterprise-soc-lab, SOC-Labs/soc-stack-lab",
+      "score": 100,
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/ad-telemetry-lab, SOC-Labs/enterprise-soc-lab, SOC-Labs/soc-stack-lab",
       "enabled": true
     },
     {
@@ -38,6 +38,12 @@
       "techniqueID": "T1021.004",
       "score": 55,
       "comment": "Covered in: SOC-Labs/sigma-yara-hunting-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1021.006",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/ad-telemetry-lab",
       "enabled": true
     },
     {
@@ -97,13 +103,13 @@
     {
       "techniqueID": "T1071",
       "score": 100,
-      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/enterprise-soc-lab, SOC-Labs/misp-lab, SOC-Labs/soc-stack-lab, SOC-Labs/thehive-cortex-lab",
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/enterprise-soc-lab, SOC-Labs/misp-lab, SOC-Labs/soar-automation-lab, SOC-Labs/soc-stack-lab, SOC-Labs/thehive-cortex-lab",
       "enabled": true
     },
     {
       "techniqueID": "T1110",
       "score": 100,
-      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/elastic-security-lab, SOC-Labs/enterprise-soc-lab",
+      "comment": "Covered in: SOC-Labs/Wazuh-labs/advanced-lab, SOC-Labs/Wazuh-labs/intermediate-lab, SOC-Labs/elastic-security-lab, SOC-Labs/enterprise-soc-lab, SOC-Labs/soar-automation-lab",
       "enabled": true
     },
     {
@@ -149,6 +155,18 @@
       "enabled": true
     },
     {
+      "techniqueID": "T1558.003",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/ad-telemetry-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1558.004",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/ad-telemetry-lab",
+      "enabled": true
+    },
+    {
       "techniqueID": "T1562.001",
       "score": 55,
       "comment": "Covered in: SOC-Labs/sigma-yara-hunting-lab",
@@ -158,6 +176,12 @@
       "techniqueID": "T1595.002",
       "score": 55,
       "comment": "Covered in: SOC-Labs/Wazuh-labs/intermediate-lab",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1649",
+      "score": 55,
+      "comment": "Covered in: SOC-Labs/ad-telemetry-lab",
       "enabled": true
     }
   ]

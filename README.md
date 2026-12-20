@@ -34,10 +34,10 @@ Each SOC lab also has its own `scripts/validate.sh` for local, single-lab checks
 
 ## Maintenance
 
-- `make validate` runs image-pinning/port-collision checks plus both collection validators.
+- `make validate` runs image-pinning/port-collision checks, the catalog/port-docs/README-structure check (`make check-catalog`), and both collection validators.
 - `make list` / `make up LAB=<name>` / `make down LAB=<name>` / `make status` manage any lab via [scripts/lab.sh](scripts/lab.sh).
 - `make check-ports` verifies zero `:latest` image tags and zero loopback port collisions against [docs/ports.md](docs/ports.md).
-- `make grade` runs the offline 11-check self-grading scorecard ([scripts/grade.sh](scripts/grade.sh)) across SOC and Pentest unit tests, Sigma hunting, Purple-Team bridges, CVSS reporting, wireless auditing, MITRE coverage, and cloud IaC baselines.
+- `make grade` runs the offline 13-check self-grading scorecard ([scripts/grade.sh](scripts/grade.sh)) across SOC and Pentest unit tests, Sigma hunting, Purple-Team bridges, CVSS reporting, wireless auditing, MITRE coverage, and cloud IaC baselines.
 - `make preflight` checks host RAM, disk, Docker daemon, and loopback port availability ([scripts/preflight.sh](scripts/preflight.sh)).
 - `make mitre` regenerates the MITRE ATT&CK Navigator layer ([docs/mitre-attack-layer.json](docs/mitre-attack-layer.json)) and matrix ([docs/mitre-coverage.md](docs/mitre-coverage.md)).
 - Governance & guides: [SECURITY.md](SECURITY.md) · [docs/safe-usage-disclaimer.md](docs/safe-usage-disclaimer.md) · [docs/lab-selection-guide.md](docs/lab-selection-guide.md) · [docs/threat-model.md](docs/threat-model.md) · [docs/capstone-walkthrough.md](docs/capstone-walkthrough.md) · [docs/purple-team-tracks.md](docs/purple-team-tracks.md) · [docs/mitre-coverage.md](docs/mitre-coverage.md) · [docs/ports.md](docs/ports.md) · [profiles/README.md](profiles/README.md).
@@ -55,8 +55,8 @@ Dependabot checks the toolkit image and GitHub Actions every week: [.github/depe
 
 | Collection | Labs | Heavy Resources | Needs VM |
 |---|---|---|---|
-| SOC-Labs | 17 | soc-stack, enterprise, Security Onion, OSSIM | Security Onion, OSSIM |
-| Penetration-Testing-Labs | 11 | Active Directory, Wireless | Active Directory, Wireless |
+| SOC-Labs | 20 | soc-stack, enterprise, Security Onion, OSSIM | Security Onion, OSSIM |
+| Penetration-Testing-Labs | 16 (+ toolkit) | Active Directory, Wireless | Active Directory, Wireless |
 
 ## General Safety Rules
 
@@ -80,8 +80,10 @@ CyberProjects/
 ├── scripts/                        # clean, backup, restore, smoke, picker, export
 ├── .github/                        # CI workflow and dependabot
 ├── SOC-Labs/
-│   ├── Wazuh-labs/
+│   ├── Wazuh-labs/                 # 3 tiers: beginner, intermediate, advanced
+│   ├── ad-telemetry-lab/
 │   ├── elastic-security-lab/
+│   ├── opensearch-graylog-lab/
 │   ├── security-onion-lab/
 │   ├── suricata-lab/
 │   ├── zeek-lab/
@@ -89,13 +91,15 @@ CyberProjects/
 │   ├── thehive-cortex-lab/
 │   ├── misp-lab/
 │   ├── velociraptor-lab/
+│   ├── soar-automation-lab/
 │   ├── sigma-yara-hunting-lab/
 │   ├── honeypot-lab/
 │   ├── memory-forensics-lab/
 │   ├── timeline-forensics-lab/
 │   ├── soc-stack-lab/
 │   ├── enterprise-soc-lab/
-│   └── scripts/                    # validate-all.sh
+│   ├── scripts/                    # validate-all.sh
+│   └── ...                         # 20 labs total
 └── Penetration-Testing-Labs/
     ├── reconnaissance-osint/
     ├── network-assessment/
@@ -108,8 +112,13 @@ CyberProjects/
     ├── api-microservices-security/
     ├── digital-forensics-incident-response/
     ├── vulnerability-reporting/
+    ├── web-api-range/
+    ├── network-pivoting-range/
+    ├── ad-attack-path-lab/
+    ├── cloud-container-range/
+    ├── attacker-workstation/
     ├── toolkit/                    # shared pinned scanner image
     └── scripts/                    # manage-lab.sh, validate-pentest-labs.sh
 ```
 
-`SOC-Labs/` contains 17 labs (the three-tier Wazuh progression plus 14 standalone platforms). `Penetration-Testing-Labs/` contains 11 domain labs plus the shared toolkit and management scripts.
+`SOC-Labs/` contains 20 labs (the three-tier Wazuh progression plus 17 standalone platforms). `Penetration-Testing-Labs/` contains 16 labs (11 domain labs and 5 multi-service ranges) plus the shared toolkit and management scripts. That is 36 labs in total.

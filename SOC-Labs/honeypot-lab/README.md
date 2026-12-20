@@ -96,3 +96,9 @@ bash scripts/up.sh
 bash scripts/down.sh          # stop containers
 bash scripts/down.sh --clean  # also wipe volumes
 ```
+
+## References & Further Learning
+
+- [Cowrie Honeypot](https://github.com/cowrie/cowrie)
+- [Cowrie Documentation](https://cowrie.readthedocs.io/)
+- [MITRE ATT&CK](https://attack.mitre.org/)

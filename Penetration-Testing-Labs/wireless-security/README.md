@@ -96,3 +96,9 @@ LAB_WIFI_AUTHORIZED=I_OWN_THIS_LAB bash scripts/setup-softap.sh
 ```
 
 The scripts require explicit ownership authorization and stop if the target interface or adapter is not installed. Never substitute a production, hotel, campus, or neighboring access point.
+
+## References & Further Learning
+
+- [Aircrack-ng Documentation](https://www.aircrack-ng.org/documentation.html)
+- [Wi-Fi Alliance Security](https://www.wi-fi.org/discover-wi-fi/security)
+- [NIST SP 800-153: WLAN Security](https://csrc.nist.gov/pubs/sp/800/153/final)

@@ -107,3 +107,9 @@ bash scripts/down.sh --clean
 ```
 
 Next tier: [Wazuh Intermediate Lab](../intermediate-lab/README.md).
+
+## References & Further Learning
+
+- [Wazuh Quickstart](https://documentation.wazuh.com/current/quickstart.html)
+- [Wazuh Ruleset](https://documentation.wazuh.com/current/user-manual/ruleset/index.html)
+- [MITRE ATT&CK](https://attack.mitre.org/)

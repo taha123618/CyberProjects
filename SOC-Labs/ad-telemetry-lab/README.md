@@ -78,3 +78,9 @@ Open `http://127.0.0.1:15602`, create index pattern `ad-telemetry-events`, and i
 make down
 make reset
 ```
+
+## References & Further Learning
+
+- [OpenSearch Dashboards](https://opensearch.org/docs/latest/dashboards/)
+- [Fluent Bit Documentation](https://docs.fluentbit.io/)
+- [Windows Advanced Security Audit Policy](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/advanced-security-audit-policy-settings)

@@ -96,3 +96,9 @@ bash scripts/down.sh --clean  # stop containers and remove volumes
 > If upgrading from an older checkout where `adv-soar-data` was previously created under `root`, remove that volume once (`docker volume rm wazuh-advanced-lab_adv-soar-data`) so non-root `wazuh-adv-soar` owns `/data`.
 
 Next tier: [Enterprise SOC Stack (soc-stack-lab)](../../soc-stack-lab/README.md).
+
+## References & Further Learning
+
+- [Wazuh Active Response](https://documentation.wazuh.com/current/user-manual/capabilities/active-response/index.html)
+- [Wazuh Integrations](https://documentation.wazuh.com/current/user-manual/manager/manual-integration.html)
+- [SigmaHQ Rules](https://github.com/SigmaHQ/sigma)

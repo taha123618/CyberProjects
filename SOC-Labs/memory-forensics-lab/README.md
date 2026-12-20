@@ -119,3 +119,9 @@ To remove the image and volumes:
 ```sh
 docker rmi memory-forensics-lab:vol3
 ```
+
+## References & Further Learning
+
+- [Volatility 3](https://github.com/volatilityfoundation/volatility3)
+- [Volatility Foundation Wiki](https://github.com/volatilityfoundation/volatility/wiki)
+- [NIST CFReDS Reference Images](https://cfreds.nist.gov/)

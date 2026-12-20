@@ -87,3 +87,10 @@ bash ../scripts/manage-lab.sh up password-security
 bash ../scripts/manage-lab.sh exercise password-security
 bash ../scripts/manage-lab.sh down password-security
 ```
+
+## References & Further Learning
+
+- [John the Ripper](https://www.openwall.com/john/)
+- [Hashcat](https://hashcat.net/hashcat/)
+- [NIST SP 800-63B Digital Identity Guidelines](https://pages.nist.gov/800-63-3/sp800-63b.html)
+- [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)

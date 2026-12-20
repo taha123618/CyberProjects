@@ -59,3 +59,10 @@ bash scripts/up.sh
 - **Indexer exits**: confirm `vm.max_map_count` is at least `262144`.
 - **Agent not enrolling**: confirm the target can reach `wazuh.manager` on the lab network.
 - **Stale volumes after switching tiers**: run `bash scripts/down.sh --clean` once.
+
+## References & Further Learning
+
+- [Wazuh Documentation](https://documentation.wazuh.com/current/index.html)
+- [Wazuh Docker Deployment](https://documentation.wazuh.com/current/deployment-options/docker/index.html)
+- [Wazuh Rules Syntax](https://documentation.wazuh.com/current/user-manual/ruleset/ruleset-xml-syntax/rules.html)
+- [MITRE ATT&CK Framework](https://attack.mitre.org/)

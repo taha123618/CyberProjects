@@ -77,3 +77,9 @@ Open `http://127.0.0.1:19002` and sign in with `admin` and the generated passwor
 make down    # Stop services, keep volumes
 make reset   # Stop services and delete all named volumes
 ```
+
+## References & Further Learning
+
+- [Graylog Documentation](https://go2docs.graylog.org/)
+- [OpenSearch Documentation](https://opensearch.org/docs/latest/)
+- [Graylog GELF Input](https://go2docs.graylog.org/current/getting_in_log_data/gelf.html)

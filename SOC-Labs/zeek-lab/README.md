@@ -75,3 +75,9 @@ bash scripts/up.sh
 bash scripts/down.sh          # Stop containers, keep logs
 bash scripts/down.sh --clean  # Stop containers and remove generated JSON logs
 ```
+
+## References & Further Learning
+
+- [Zeek Documentation](https://docs.zeek.org/)
+- [Zeek Script Reference](https://docs.zeek.org/en/master/script-reference/scripts.html)
+- [MITRE ATT&CK](https://attack.mitre.org/)

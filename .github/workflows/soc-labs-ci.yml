@@ -39,6 +39,9 @@ jobs:
       - name: Check image pinning and port registry uniqueness
         run: python3 scripts/check-ports-and-pinning.py
 
+      - name: Check catalog, port docs, and README structure consistency
+        run: python3 scripts/check-catalog.py
+
       - name: Validate every SOC lab
         run: bash SOC-Labs/scripts/validate-all.sh
 

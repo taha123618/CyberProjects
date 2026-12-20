@@ -4,8 +4,16 @@ All notable changes to this project are listed here.
 
 ## Unreleased
 
+### Fixed
+
+- Corrected stale lab counts across `README.md`, `SOC-Labs/README.md`, `Penetration-Testing-Labs/README.md`, `profiles/README.md`, `Makefile`, `scripts/lab.sh`, the dashboard, and the capstone guide (20 SOC + 16 Pentest = 36 labs, not 17 + 11 = 28), the stale `11-check` grader count in `README.md`, the Docker lab count in `Penetration-Testing-Labs/README.md` (14, not 15), the Dockerfile/doc counts in `dashboard/architecture.html` (16 and 69), and the sample path in `docs/demo.md`.
+- Extended MITRE ATT&CK coverage scanning to `ad-telemetry-lab` and `soar-automation-lab` (now 28 techniques, including Kerberoasting, AS-REP Roasting, ADCS certificate abuse, and WinRM) and synced the dashboard matrix.
+- Added the missing `T1595.002` technique name in `scripts/generate-mitre-matrix.py` and regenerated `docs/mitre-coverage.md`.
+
 ### Added
 
+- Catalog consistency checker (`scripts/check-catalog.py` / `make check-catalog`, wired into `make validate` and CI) that verifies the dashboard catalog, `docs/ports.md`, README required sections, documented lab counts, dashboard Dockerfile/documentation counts, and the dashboard MITRE technique list match the real files and generated ATT&CK layer.
+- `References & Further Learning` section in all 36 lab READMEs, linking each lab to its official tool and framework documentation.
 - Tag-triggered GitHub Release workflow (`.github/workflows/release.yml`) generating CycloneDX SBOM (`Trivy`), MITRE ATT&CK Navigator layer artifact, and `SHA256SUMS.txt` after `make validate` and `make grade` pass.
 - End-to-end PCAP -> Suricata (`eve.json`) and PCAP -> Zeek (`notice.log`) automated detection-regression tests in `.github/workflows/soc-labs-ci.yml`.
 - Platform threat model (`docs/threat-model.md`), 90-minute end-to-end capstone walkthrough (`docs/capstone-walkthrough.md`), and browser `localStorage` progress tracker with JSON export/import in `dashboard/index.html`.
@@ -27,7 +35,7 @@ All notable changes to this project are listed here.
 - Zero-hardware offline 802.11 wireless posture auditor (`Penetration-Testing-Labs/wireless-security/scripts/analyze-capture.py`) with synthetic telemetry and unit tests.
 - Offline self-grading scorecard (`scripts/grade.sh` / `make grade`).
 - Interactive search, resource-tier filtering, and role-based learning tracks in `dashboard/index.html`.
-- Inline Mermaid architecture diagrams across all 28 lab READMEs.
+- Inline Mermaid architecture diagrams across all 36 lab READMEs.
 - Glossary of lab terms in `docs/glossary.md`.
 - Contributing guide in `CONTRIBUTING.md`.
 - Demo transcript in `docs/demo.md`.

@@ -75,3 +75,10 @@ bash scripts/up.sh
 bash scripts/down.sh          # Stop container
 bash scripts/down.sh --clean  # Stop container and remove generated fixtures/outputs
 ```
+
+## References & Further Learning
+
+- [SigmaHQ Rules](https://github.com/SigmaHQ/sigma)
+- [pySigma](https://github.com/SigmaHQ/pySigma)
+- [YARA Documentation](https://yara.readthedocs.io/)
+- [MITRE ATT&CK](https://attack.mitre.org/)

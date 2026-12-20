@@ -87,3 +87,9 @@ bash scripts/up.sh
 bash scripts/down.sh          # Stop companion containers
 bash scripts/down.sh --clean  # Stop companion containers and remove outputs
 ```
+
+## References & Further Learning
+
+- [AlienVault OSSIM](https://cybersecurity.att.com/products/ossim)
+- [Greenbone Community Documentation](https://greenbone.github.io/docs/latest/)
+- [Nmap NSE Documentation](https://nmap.org/book/nse.html)

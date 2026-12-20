@@ -69,3 +69,9 @@ bash scripts/up.sh
 bash scripts/down.sh          # Stop containers, keep datastore
 bash scripts/down.sh --clean  # Stop containers and wipe etc/ and datastore/
 ```
+
+## References & Further Learning
+
+- [Velociraptor Documentation](https://docs.velociraptor.app/)
+- [Velociraptor Query Language (VQL)](https://docs.velociraptor.app/docs/vql/)
+- [Velociraptor Artifacts](https://docs.velociraptor.app/docs/artifacts/)

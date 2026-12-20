@@ -71,3 +71,9 @@ make test
 make down
 make reset
 ```
+
+## References & Further Learning
+
+- [MITRE ATT&CK T1021 Remote Services](https://attack.mitre.org/techniques/T1021/)
+- [Nmap Reference Guide](https://nmap.org/book/man.html)
+- [PTES: Penetration Testing Execution Standard](http://www.pentest-standard.org/)

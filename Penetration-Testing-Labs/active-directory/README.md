@@ -85,3 +85,10 @@ vagrant up ws01
 ```
 
 Provisioning requires the same environment variable for each `vagrant` invocation, creates a synthetic `lab.invalid` domain, and joins `ws01`. Use a unique password; do not put real credentials in the Vagrantfile or shell history. Do not use this range on a corporate or production network.
+
+## References & Further Learning
+
+- [BloodHound Documentation](https://bloodhound.readthedocs.io/)
+- [Impacket](https://github.com/fortra/impacket)
+- [NetExec](https://github.com/Pennyw0rth/NetExec)
+- [Securing Active Directory Best Practices](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory)

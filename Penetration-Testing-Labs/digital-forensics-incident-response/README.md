@@ -79,3 +79,9 @@ bash ../scripts/manage-lab.sh up digital-forensics-incident-response
 bash ../scripts/manage-lab.sh exercise digital-forensics-incident-response
 bash ../scripts/manage-lab.sh down digital-forensics-incident-response
 ```
+
+## References & Further Learning
+
+- [NIST SP 800-86: Guide to Integrating Forensic Techniques](https://csrc.nist.gov/pubs/sp/800/86/final)
+- [Volatility 3](https://github.com/volatilityfoundation/volatility3)
+- [Velociraptor Documentation](https://docs.velociraptor.app/)

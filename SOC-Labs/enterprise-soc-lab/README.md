@@ -10,6 +10,18 @@ A standalone, security-hardened Wazuh `v4.14.7` **Enterprise Production SOC Home
 
 > All management endpoints (`443`, `514`, `9200`, `55000`) bind strictly to `127.0.0.1`. Share host ports carefully: stop any other running Wazuh lab with `bash scripts/down.sh --clean` when switching labs (`scripts/up.sh` also maintains a `.soc-lab-stamp` volume guard to detect and reset stale cross-lab or mismatched-credential `single-node_*` volumes automatically).
 
+## Architecture
+
+| Component | Role |
+|---|---|
+| `wazuh.manager` / `wazuh.indexer` / `wazuh.dashboard` | Hardened `v4.14.7` SIEM stack on `127.0.0.1` |
+| `wazuh-ent-target` | Ubuntu endpoint with `auditd`, Suricata, key-only SSH, hardened Nginx |
+| `wazuh-ent-soar` | Non-root mTLS Python SOAR webhook on the internal-only `enterprise-siem-internal` bridge |
+| `wazuh-ent-redteam` | Isolated, non-root adversary simulation container (loopback-only) |
+| External endpoints (Windows/macOS) | Optional Sysmon, ScriptBlock, and Unified Log telemetry tracks |
+
+See [docs/architecture-and-hardening.md](docs/architecture-and-hardening.md) for the full trust-boundary and certificate-flow diagram.
+
 ## Prerequisites
 
 - Docker Engine / Docker Desktop with Compose v2
@@ -92,3 +104,9 @@ bash scripts/up.sh
 bash scripts/down.sh          # Stop containers, preserve volumes
 bash scripts/down.sh --clean  # Stop containers and remove Docker volumes (recommended before switching labs)
 ```
+
+## References & Further Learning
+
+- [Wazuh Docker Deployment](https://documentation.wazuh.com/current/deployment-options/docker/wazuh-container.html)
+- [NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+- [MITRE ATT&CK](https://attack.mitre.org/)

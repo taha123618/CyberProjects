@@ -78,3 +78,9 @@ Import `workflows/misp-thehive-cortex-enrichment.json` inside the n8n UI at `htt
 make down    # Stop containers while preserving n8n_data volume
 make reset   # Full reset: remove containers and named volumes
 ```
+
+## References & Further Learning
+
+- [n8n Documentation](https://docs.n8n.io/)
+- [TheHive Documentation](https://docs.strangebee.com/thehive/)
+- [Cortex Documentation](https://docs.strangebee.com/cortex/)

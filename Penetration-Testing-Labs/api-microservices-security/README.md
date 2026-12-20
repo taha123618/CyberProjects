@@ -108,3 +108,10 @@ bash ../scripts/manage-lab.sh down api-microservices-security
 ```
 
 The fixture issues synthetic JWTs for `alice`, `bob`, and `admin`. The `/api/users/*` and `/api/tenants/*` routes intentionally demonstrate broken object and tenant authorization; only use them locally. Automated unit tests assert that invalid credentials/signatures are rejected and that the deliberately vulnerable cross-tenant cases are observable.
+
+## References & Further Learning
+
+- [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
+- [OWASP Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/)
+- [JWT Best Current Practices (RFC 8725)](https://datatracker.ietf.org/doc/html/rfc8725)
+- [OWASP ZAP Documentation](https://www.zaproxy.org/docs/)

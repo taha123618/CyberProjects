@@ -70,3 +70,10 @@ make test
 make down
 make reset
 ```
+
+## References & Further Learning
+
+- [MITRE ATT&CK](https://attack.mitre.org/)
+- [MITRE Caldera](https://github.com/mitre/caldera)
+- [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team)
+- [Alpine Linux](https://alpinelinux.org/)

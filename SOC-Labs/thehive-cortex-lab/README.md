@@ -75,3 +75,9 @@ bash scripts/up.sh
 bash scripts/down.sh          # Stop containers, keep Cassandra/ES volumes
 bash scripts/down.sh --clean  # Stop containers and remove all volumes
 ```
+
+## References & Further Learning
+
+- [TheHive Documentation](https://docs.strangebee.com/thehive/)
+- [Cortex Documentation](https://docs.strangebee.com/cortex/)
+- [MITRE ATT&CK](https://attack.mitre.org/)

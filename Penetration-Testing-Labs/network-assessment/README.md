@@ -84,3 +84,10 @@ Delete packet captures containing synthetic credentials.
 bash ../scripts/manage-lab.sh exercise network-assessment
 bash ../scripts/manage-lab.sh down network-assessment
 ```
+
+## References & Further Learning
+
+- [Nmap Reference Guide](https://nmap.org/book/man.html)
+- [Nmap Scripting Engine](https://nmap.org/book/nse.html)
+- [PTES: Penetration Testing Execution Standard](http://www.pentest-standard.org/)
+- [testssl.sh](https://testssl.sh/)

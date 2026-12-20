@@ -47,22 +47,26 @@ resolve_lab() {
 cmd="${1:-help}"
 case "$cmd" in
   list)
-    echo "=== SOC-Labs (17) ==="
+    soc_labs=()
     while IFS= read -r v; do
       dir="$(dirname "$(dirname "$v")")"
-      echo "  ${dir#"$ROOT/SOC-Labs/"}"
+      soc_labs+=("${dir#"$ROOT/SOC-Labs/"}")
     done < <(find "$ROOT/SOC-Labs" -mindepth 3 -maxdepth 4 -type f -path '*/scripts/validate.sh' | sort)
+    echo "=== SOC-Labs (${#soc_labs[@]}) ==="
+    printf '  %s\n' "${soc_labs[@]}"
     echo ""
-    echo "=== Penetration-Testing-Labs (11) ==="
+    pentest_labs=()
     while IFS= read -r r; do
       base="$(basename "$(dirname "$r")")"
       [[ "$base" == "scripts" || "$base" == "toolkit" ]] && continue
       if [[ -f "$ROOT/Penetration-Testing-Labs/$base/docker-compose.yml" ]]; then
-        echo "  $base  (Docker)"
+        pentest_labs+=("  $base  (Docker)")
       else
-        echo "  $base  (VM/Host)"
+        pentest_labs+=("  $base  (VM/Host)")
       fi
     done < <(find "$ROOT/Penetration-Testing-Labs" -mindepth 2 -maxdepth 2 -type f -name 'README.md' | sort)
+    echo "=== Penetration-Testing-Labs (${#pentest_labs[@]}) ==="
+    printf '%s\n' "${pentest_labs[@]}"
     ;;
   status)
     docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'

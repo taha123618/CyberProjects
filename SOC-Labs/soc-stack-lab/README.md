@@ -145,3 +145,10 @@ See the [purple-team walkthrough](docs/purple-team.md).
 - [Incident report template](docs/incident-report-template.md)
 - [Wireshark filters](docs/wireshark.md)
 - [Kibana dashboard](docs/kibana-dashboard.md)
+
+## References & Further Learning
+
+- [Wazuh Documentation](https://documentation.wazuh.com/current/)
+- [Elastic Security Documentation](https://www.elastic.co/docs/solutions/security)
+- [Suricata Documentation](https://docs.suricata.io/)
+- [Velociraptor Documentation](https://docs.velociraptor.app/)

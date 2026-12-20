@@ -1,21 +1,37 @@
 # Demo: First Lab Run
 
-This is a sample transcript of starting a lab and running a smoke check.
+This is a short, illustrative walkthrough for starting a small lab and validating it. The commands match this repository; exact tool output depends on your host and Docker version.
+
+## Run the reconnaissance lab
 
 ```text
-$ cd Penetration-Testing-Labs/01-recon-osint-lab
-$ bash scripts/up.sh
-Starting lab...
-Lab ready.
+$ cd Penetration-Testing-Labs/reconnaissance-osint
+$ bash ../scripts/manage-lab.sh up reconnaissance-osint
+[check-compose-safety] PASS
+... containers started on 127.0.0.1:15353 and 127.0.0.1:18080
 
-$ bash scripts/validate.sh
-PASS compose syntax
-PASS loopback bindings
-PASS secrets hygiene
+$ bash ../scripts/manage-lab.sh exercise reconnaissance-osint
+... runs the lab exercise against the isolated targets
 
-$ docker compose run --rm toolkit nmap -sV target
-PORT   STATE SERVICE VERSION
-80/tcp open  http    nginx 1.25
+$ bash ../scripts/manage-lab.sh down reconnaissance-osint
+... containers and volumes removed
 ```
 
-Replace the commands above with the real commands for the lab you choose.
+## Validate the repository
+
+```sh
+make validate     # static checks for all 36 labs
+make grade        # 13-check offline self-grader
+make list         # list all labs
+```
+
+## Manual DNS and port check
+
+While the lab is up:
+
+```sh
+dig @127.0.0.1 -p 15353 app.lab.test A
+nmap -p 18080 -sV -sC -Pn 127.0.0.1
+```
+
+The DNS answer is `127.0.0.1`. The web target is served on port `18080`. Stop the lab when finished.
