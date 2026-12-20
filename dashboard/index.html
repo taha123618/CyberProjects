@@ -57,6 +57,37 @@
       <strong>Authorized Lab Use Only:</strong> All offensive exercises and defensive simulations are engineered to run exclusively against isolated Docker networks, <code>127.0.0.1</code> loopback bindings, RFC 5737 documentation IP ranges, or systems you explicitly own.
     </div>
 
+    <section class="section" id="search-section">
+      <div class="section-head">
+        <div>
+          <h2>Search Labs</h2>
+          <p class="section-sub">Filter the catalog by name, category, or tool.</p>
+        </div>
+      </div>
+      <input type="search" id="lab-search" placeholder="Type to search labs..." style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);" />
+      <div id="search-results" class="grid" style="margin-top:1rem;"></div>
+    </section>
+
+    <section class="section" id="fav-section">
+      <div class="section-head">
+        <div>
+          <h2>Favorites</h2>
+          <p class="section-sub">Labs you starred. Stored in your browser.</p>
+        </div>
+      </div>
+      <div id="fav-results" class="grid"></div>
+    </section>
+
+    <section class="section" id="recent-section">
+      <div class="section-head">
+        <div>
+          <h2>Recently Viewed</h2>
+          <p class="section-sub">Labs you opened recently.</p>
+        </div>
+      </div>
+      <div id="recent-results" class="grid"></div>
+    </section>
+
     <section class="section" id="lod-section">
       <div class="section-head">
         <div>
@@ -227,6 +258,82 @@ make down LAB=suricata-lab CLEAN=--clean # Tear down containers &amp; volumes</c
           "</article>"
         );
       }).join("");
+    })();
+  </script>
+  <script>
+    (function () {
+      var labs = (window.CYBER_DATA && window.CYBER_DATA.LABS) || [];
+      var searchInput = document.getElementById("lab-search");
+      var searchResults = document.getElementById("search-results");
+      var favResults = document.getElementById("fav-results");
+      var FAV_KEY = "cyber-favorites";
+      function esc(s) { return window.CyberSite.escapeHtml(s); }
+      function getFavs() {
+        try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch (e) { return []; }
+      }
+      function setFavs(arr) { localStorage.setItem(FAV_KEY, JSON.stringify(arr)); }
+      function isFav(id) { return getFavs().indexOf(id) !== -1; }
+      function toggleFav(id) {
+        var favs = getFavs();
+        var idx = favs.indexOf(id);
+        if (idx === -1) favs.push(id); else favs.splice(idx, 1);
+        setFavs(favs);
+        renderFavs();
+        renderSearch(searchInput ? searchInput.value : "");
+      }
+      function cardHtml(lab) {
+        var tagCls = lab.collection === "soc" ? "tag-soc" : "tag-pt";
+        var favMark = isFav(lab.id) ? "★" : "☆";
+        return '<article class="card card-interactive">' +
+          '<div class="badges">' +
+            '<span class="tag ' + tagCls + '">' + esc(lab.category) + '</span>' +
+            '<span class="tag tag-tier">' + esc(lab.tier) + '</span>' +
+          '</div>' +
+          '<h3><a href="lab.html?id=' + encodeURIComponent(lab.id) + '">' + esc(lab.name) + '</a> ' +
+            '<button type="button" data-fav="' + esc(lab.id) + '" style="background:none;border:none;cursor:pointer;font-size:1.1rem;" aria-label="Toggle favorite">' + favMark + '</button>' +
+          '</h3>' +
+          '<p>' + esc(lab.summary) + '</p>' +
+          '<div class="card-footer"><a href="lab.html?id=' + encodeURIComponent(lab.id) + '">Open Lab Page &rarr;</a></div>' +
+        '</article>';
+      }
+      function renderSearch(q) {
+        if (!searchResults) return;
+        q = (q || "").toLowerCase().trim();
+        var matches = q ? labs.filter(function (l) {
+          return (l.name + " " + l.category + " " + (l.tools || []).join(" ")).toLowerCase().indexOf(q) !== -1;
+        }) : [];
+        searchResults.innerHTML = matches.slice(0, 12).map(cardHtml).join("");
+        attachFavHandlers(searchResults);
+      }
+      function renderFavs() {
+        if (!favResults) return;
+        var favIds = getFavs();
+        var favLabs = labs.filter(function (l) { return favIds.indexOf(l.id) !== -1; });
+        favResults.innerHTML = favLabs.length ? favLabs.map(cardHtml).join("") : "<p>No favorites yet. Star a lab to add it.</p>";
+        attachFavHandlers(favResults);
+      }
+      function attachFavHandlers(root) {
+        var btns = root.querySelectorAll("button[data-fav]");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener("click", function (e) {
+            toggleFav(e.currentTarget.getAttribute("data-fav"));
+          });
+        }
+      }
+      if (searchInput) {
+        searchInput.addEventListener("input", function (e) { renderSearch(e.target.value); });
+      }
+      function renderRecent() {
+        var recentEl = document.getElementById("recent-results");
+        if (!recentEl) return;
+        var ids = [];
+        try { ids = JSON.parse(localStorage.getItem("cyber-recent") || "[]"); } catch (e) {}
+        var recentLabs = ids.map(function (id) { return labs.filter(function (l) { return l.id === id; })[0]; }).filter(Boolean);
+        recentEl.innerHTML = recentLabs.length ? recentLabs.map(cardHtml).join("") : "<p>No recently viewed labs yet.</p>";
+        attachFavHandlers(recentEl);
+      }
+      renderFavs();
+      renderRecent();
     })();
   </script>
   <script>

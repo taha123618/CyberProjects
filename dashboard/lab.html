@@ -23,6 +23,13 @@
       var params = new URLSearchParams(window.location.search);
       var id = params.get("id") || "enterprise-soc-lab";
       var lab = window.CYBER_DATA.getLabById(id) || labs[0];
+      try {
+        var rv = JSON.parse(localStorage.getItem("cyber-recent") || "[]");
+        rv = rv.filter(function (x) { return x !== lab.id; });
+        rv.unshift(lab.id);
+        rv = rv.slice(0, 5);
+        localStorage.setItem("cyber-recent", JSON.stringify(rv));
+      } catch (e) {}
       var idx = labs.indexOf(lab);
       var prevLab = idx > 0 ? labs[idx - 1] : null;
       var nextLab = idx < labs.length - 1 ? labs[idx + 1] : null;
