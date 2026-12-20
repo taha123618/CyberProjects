@@ -1135,6 +1135,39 @@ window.CYBER_DATA = (function () {
       defensiveContext: "All secrets are synthetic and non-functional; remediation guidance emphasizes environment variables and secret managers."
     },
     {
+      id: "xss-detection-lab",
+      name: "XSS Detection Lab",
+      collection: "pentest",
+      featured: false,
+      category: "Web Vulnerability Detection",
+      tier: "1 GB",
+      ramGb: 1,
+      weight: "light",
+      roles: ["role-pentest", "role-detect"],
+      deployment: "Docker Compose (Zero Host Ports)",
+      ports: ["No host ports (isolated scanner)"],
+      repoPath: "Penetration-Testing-Labs/xss-detection-lab",
+      cliUp: "make up LAB=xss-detection-lab",
+      cliDown: "make down LAB=xss-detection-lab",
+      cliValidate: "bash Penetration-Testing-Labs/scripts/manage-lab.sh validate",
+      cliExercise: "bash Penetration-Testing-Labs/scripts/manage-lab.sh exercise xss-detection-lab",
+      summary: "Offline detector for cross-site scripting payloads in HTTP request logs.",
+      overview: "Trains detection of reflected and stored XSS payloads (script tags, event handlers, javascript: URIs) in HTTP logs using a self-contained Python scanner.",
+      architecture: ["HTTP Log Samples", "Offline XSS Detector (scripts/scan.py)", "Match Report"],
+      tools: ["Python 3", "Regex Detection", "Docker Compose"],
+      capabilities: [
+        "Detects script tags, onerror/onload handlers, javascript: URIs, img tags, and alert calls",
+        "Zero host ports; runs fully offline",
+        "Validates clean vs malicious samples in CI"
+      ],
+      mitre: ["T1059.007"],
+      exercises: [
+        "Run the scanner against samples/xss.log and review matches.",
+        "Confirm samples/clean.log produces zero hits."
+      ],
+      defensiveContext: "All payloads are synthetic and non-functional; emphasizes input validation and output encoding."
+    },
+    {
       id: "toolkit",
       name: "Shared Pinned Multi-Arch Security Toolkit",
       collection: "pentest",

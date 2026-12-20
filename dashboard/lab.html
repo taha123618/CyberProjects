@@ -152,6 +152,12 @@
           "</aside>" +
         "</div>" +
 
+        '<section class="panel" style="margin-top:1.5rem;">' +
+          "<h3>My Notes</h3>" +
+          '<textarea id="lab-notes" rows="4" style="width:100%;padding:0.6rem;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);" placeholder="Add personal notes for this lab..."></textarea>' +
+          '<div style="margin-top:0.5rem;font-size:0.8rem;color:var(--muted);" id="notes-status"></div>' +
+        "</section>" +
+
         '<div class="card-footer" style="margin-top: 1.5rem; padding-top: 1rem;">' +
           (prevLab ? '<a class="btn btn-sm" href="lab.html?id=' + encodeURIComponent(prevLab.id) + '">&larr; ' + esc(prevLab.name) + "</a>" : "<span></span>") +
           (nextLab ? '<a class="btn btn-sm" href="lab.html?id=' + encodeURIComponent(nextLab.id) + '">' + esc(nextLab.name) + " &rarr;</a>" : "<span></span>") +
@@ -164,6 +170,27 @@
         state[lab.id] = cb.checked;
         window.CyberSite.saveProgress(state);
       });
+
+      var notesTa = document.getElementById("lab-notes");
+      var notesStatus = document.getElementById("notes-status");
+      if (notesTa) {
+        var NOTES_KEY = "cyber-notes";
+        var allNotes = {};
+        try { allNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}"); } catch (e) {}
+        notesTa.value = allNotes[lab.id] || "";
+        var saveTimer = null;
+        notesTa.addEventListener("input", function () {
+          if (saveTimer) clearTimeout(saveTimer);
+          saveTimer = setTimeout(function () {
+            try {
+              var n = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+              n[lab.id] = notesTa.value;
+              localStorage.setItem(NOTES_KEY, JSON.stringify(n));
+              if (notesStatus) notesStatus.textContent = "Saved.";
+            } catch (e) {}
+          }, 400);
+        });
+      }
     })();
   </script>
 </body>

@@ -56,7 +56,7 @@ Dependabot checks the toolkit image and GitHub Actions every week: [.github/depe
 | Collection | Labs | Heavy Resources | Needs VM |
 |---|---|---|---|
 | SOC-Labs | 21 | soc-stack, enterprise, Security Onion, OSSIM | Security Onion, OSSIM |
-| Penetration-Testing-Labs | 17 (+ toolkit) | Active Directory, Wireless | Active Directory, Wireless |
+| Penetration-Testing-Labs | 18 (+ toolkit) | Active Directory, Wireless | Active Directory, Wireless |
 
 ## General Safety Rules
 
@@ -121,4 +121,4 @@ CyberProjects/
     └── scripts/                    # manage-lab.sh, validate-pentest-labs.sh
 ```
 
-`SOC-Labs/` contains 21 labs (the three-tier Wazuh progression plus 17 standalone platforms). `Penetration-Testing-Labs/` contains 17 labs (12 domain labs and 5 multi-service ranges) plus the shared toolkit and management scripts. That is 37 labs in total.
+`SOC-Labs/` contains 21 labs (the three-tier Wazuh progression plus 17 standalone platforms). `Penetration-Testing-Labs/` contains 18 labs (12 domain labs and 5 multi-service ranges) plus the shared toolkit and management scripts. That is 37 labs in total.
