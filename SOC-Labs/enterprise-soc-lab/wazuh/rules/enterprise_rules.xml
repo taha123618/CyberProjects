@@ -50,7 +50,7 @@
   </rule>
 
   <rule id="100411" level="12" frequency="5" timeframe="60">
-    <if_matched_sid>5710,5716</if_matched_sid>
+    <if_matched_group>authentication_failed</if_matched_group>
     <same_source_ip />
     <description>Enterprise SOC: High-confidence SSH authentication brute-force burst from $(srcip)</description>
     <mitre><id>T1110</id></mitre>
