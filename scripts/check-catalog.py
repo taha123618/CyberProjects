@@ -143,10 +143,19 @@ def check_dashboard_counts() -> list[str]:
     if f"Hadolint across all {len(dockerfiles)} Dockerfiles" not in arch_text:
         errors.append(f"dashboard/architecture.html: Dockerfile count does not match {len(dockerfiles)}")
 
-    md_files = [
-        p for p in ROOT.rglob("*.md")
-        if not any(x in p.parts for x in ("vendor", ".venv", "node_modules", ".git"))
-    ]
+    md_files = []
+    try:
+        import subprocess
+        tracked = subprocess.check_output(
+            ["git", "ls-files", "*.md"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+        ).split()
+        md_files = [ROOT / p for p in tracked]
+    except Exception:
+        md_files = [
+            p for p in ROOT.rglob("*.md")
+            if not any(x in p.parts for x in ("vendor", ".venv", "node_modules", ".git"))
+        ]
+    md_files = [p for p in md_files if not any(x in p.parts for x in ("vendor", ".venv", "node_modules", ".git"))]
     if f"across all {len(md_files)} documentation files" not in arch_text:
         errors.append(f"dashboard/architecture.html: documentation file count does not match {len(md_files)}")
 
