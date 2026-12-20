@@ -1,0 +1,28 @@
+name: pentest-secrets-scanning-lab
+
+services:
+  scanner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pentest-secrets-scanner
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./samples:/lab/samples:ro
+      - ./scripts:/lab/scripts:ro
+      - ./output:/lab/output
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    networks:
+      - scanning-net
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+
+networks:
+  scanning-net:
+    driver: bridge
+    internal: true

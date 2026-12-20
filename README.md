@@ -19,7 +19,7 @@ See [docs/demo.md](docs/demo.md) for a sample first lab run. See [docs/glossary.
 | Collection | Purpose | Start Here |
 |---|---|---|
 | [SOC-Labs](SOC-Labs/README.md) | SIEM, XDR, NIDS/NIPS, NSM, SOAR, Graylog, AD Telemetry, CTI, DFIR, detection engineering (20 labs) | [SOC lab index](SOC-Labs/README.md) |
-| [Penetration-Testing-Labs](Penetration-Testing-Labs/README.md) | Reconnaissance, network/pivoting, OWASP web/API, infrastructure, AD/ADCS, cloud/LocalStack, DFIR, CVSS reporting, and isolated analyst workstation (16 labs + toolkit) | [Pentest lab index](Penetration-Testing-Labs/README.md) |
+| [Penetration-Testing-Labs](Penetration-Testing-Labs/README.md) | Reconnaissance, network/pivoting, OWASP web/API, infrastructure, AD/ADCS, cloud/LocalStack, DFIR, CVSS reporting, secrets scanning, and isolated analyst workstation (17 labs + toolkit) | [Pentest lab index](Penetration-Testing-Labs/README.md) |
 
 ## Validation
 
@@ -56,7 +56,7 @@ Dependabot checks the toolkit image and GitHub Actions every week: [.github/depe
 | Collection | Labs | Heavy Resources | Needs VM |
 |---|---|---|---|
 | SOC-Labs | 20 | soc-stack, enterprise, Security Onion, OSSIM | Security Onion, OSSIM |
-| Penetration-Testing-Labs | 16 (+ toolkit) | Active Directory, Wireless | Active Directory, Wireless |
+| Penetration-Testing-Labs | 17 (+ toolkit) | Active Directory, Wireless | Active Directory, Wireless |
 
 ## General Safety Rules
 
@@ -121,4 +121,4 @@ CyberProjects/
     └── scripts/                    # manage-lab.sh, validate-pentest-labs.sh
 ```
 
-`SOC-Labs/` contains 20 labs (the three-tier Wazuh progression plus 17 standalone platforms). `Penetration-Testing-Labs/` contains 16 labs (11 domain labs and 5 multi-service ranges) plus the shared toolkit and management scripts. That is 36 labs in total.
+`SOC-Labs/` contains 20 labs (the three-tier Wazuh progression plus 17 standalone platforms). `Penetration-Testing-Labs/` contains 17 labs (12 domain labs and 5 multi-service ranges) plus the shared toolkit and management scripts. That is 37 labs in total.

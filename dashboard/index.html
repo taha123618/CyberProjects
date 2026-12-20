@@ -15,11 +15,11 @@
       <h1>Cybersecurity Home Lab &amp; Practical Security Engineering Platform</h1>
       <p class="hero-lead">
         A modular, containerized cybersecurity platform uniting <strong>20 defensive SOC &amp; DFIR labs</strong>,
-        <strong>16 penetration testing labs and ranges + a SHA-256 verified multi-arch toolkit</strong>. Engineered with strict
+        <strong>17 penetration testing labs and ranges + a SHA-256 verified multi-arch toolkit</strong>. Engineered with strict
         <code>127.0.0.1</code> loopback isolation, mutual-TLS SOAR, live CI detection verification, and MITRE ATT&amp;CK&reg; mapping.
       </p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="catalog.html">Explore All 36 Labs + Toolkit &rarr;</a>
+        <a class="btn btn-primary" href="catalog.html">Explore All 37 Labs + Toolkit &rarr;</a>
         <a class="btn" href="architecture.html">Architecture &amp; DevSecOps</a>
         <a class="btn" href="mitre.html">MITRE ATT&amp;CK Matrix</a>
         <a class="btn" href="tracks.html">Purple-Team &amp; Capstone</a>
@@ -36,7 +36,7 @@
         <div class="stat-label">SOC, SIEM, SOAR, NSM &amp; DFIR Labs</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value pentest">16</div>
+        <div class="stat-value pentest">17</div>
         <div class="stat-label">Pentest Domains &amp; Multi-Service Ranges</div>
       </div>
       <div class="stat-card">
@@ -57,13 +57,24 @@
       <strong>Authorized Lab Use Only:</strong> All offensive exercises and defensive simulations are engineered to run exclusively against isolated Docker networks, <code>127.0.0.1</code> loopback bindings, RFC 5737 documentation IP ranges, or systems you explicitly own.
     </div>
 
+    <section class="section" id="lod-section">
+      <div class="section-head">
+        <div>
+          <h2>Lab of the Day</h2>
+          <p class="section-sub">A random pick from the catalog to keep your practice varied. Click to open its dedicated page.</p>
+        </div>
+        <button class="btn btn-sm" id="lod-btn" type="button">Pick Another</button>
+      </div>
+      <div id="lod-card"></div>
+    </section>
+
     <section class="section">
       <div class="section-head">
         <div>
           <h2>Featured Engineering Showcase</h2>
           <p class="section-sub">Deep-dive flagship implementations demonstrating real-world SOC architecture, detection engineering, and DevSecOps rigor.</p>
         </div>
-        <a class="btn btn-sm" href="catalog.html">View All 37 Entries &rarr;</a>
+        <a class="btn btn-sm" href="catalog.html">View All 38 Entries &rarr;</a>
       </div>
       <div class="grid" id="featured-grid"></div>
     </section>
@@ -119,7 +130,7 @@
       <div class="section-head">
         <div>
           <h2>Unified 5-Step Developer &amp; Analyst Workflow</h2>
-          <p class="section-sub">One consistent Makefile &amp; CLI lifecycle across all 36 labs — works locally, in VS Code Dev Containers, or GitHub Codespaces.</p>
+          <p class="section-sub">One consistent Makefile &amp; CLI lifecycle across all 37 labs — works locally, in VS Code Dev Containers, or GitHub Codespaces.</p>
         </div>
       </div>
       <div class="grid-2">
@@ -142,7 +153,7 @@ make grade       # Run 13/13 offline unit tests, Sigma hunt, CVSS &amp; IaC chec
               <span>Terminal</span>
               <button class="copy-btn" type="button" data-copy="make list&#10;make up LAB=suricata-lab&#10;make down LAB=suricata-lab CLEAN=--clean">Copy</button>
             </div>
-            <pre><code>make list                                # List all 36 labs by collection
+            <pre><code>make list                                # List all 37 labs by collection
 make up LAB=suricata-lab                 # Start an isolated lab stack
 make down LAB=suricata-lab CLEAN=--clean # Tear down containers &amp; volumes</code></pre>
           </div>
@@ -183,7 +194,7 @@ make down LAB=suricata-lab CLEAN=--clean # Tear down containers &amp; volumes</c
             <li><strong>DFIR &amp; Reporting:</strong> SHA-256 chain of custody, timeline reconstruction, and Python CVSS v3.1 report builder.</li>
           </ul>
           <div class="btn-row" style="margin-top: 1rem;">
-            <a class="btn btn-sm" href="catalog.html?filter=pentest">Browse 16 Pentest Labs &amp; Ranges &rarr;</a>
+            <a class="btn btn-sm" href="catalog.html?filter=pentest">Browse 17 Pentest Labs &amp; Ranges &rarr;</a>
           </div>
         </div>
       </div>
@@ -216,6 +227,35 @@ make down LAB=suricata-lab CLEAN=--clean # Tear down containers &amp; volumes</c
           "</article>"
         );
       }).join("");
+    })();
+  </script>
+  <script>
+    (function () {
+      var labs = (window.CYBER_DATA && window.CYBER_DATA.LABS) || [];
+      var card = document.getElementById("lod-card");
+      var btn = document.getElementById("lod-btn");
+      if (!card || !labs.length) return;
+      function esc(s) { return window.CyberSite.escapeHtml(s); }
+      function pick() {
+        var lab = labs[Math.floor(Math.random() * labs.length)];
+        var tagCls = lab.collection === "soc" ? "tag-soc" : "tag-pt";
+        card.innerHTML =
+          '<article class="card card-interactive">' +
+            '<div class="badges">' +
+              '<span class="tag ' + tagCls + '">' + esc(lab.category) + '</span>' +
+              '<span class="tag tag-tier">' + esc(lab.tier) + '</span>' +
+            '</div>' +
+            '<h3><a href="lab.html?id=' + encodeURIComponent(lab.id) + '">' + esc(lab.name) + '</a></h3>' +
+            '<p>' + esc(lab.summary) + '</p>' +
+            '<div class="meta"><code>' + esc(lab.cliUp) + '</code></div>' +
+            '<div class="card-footer">' +
+              '<a href="lab.html?id=' + encodeURIComponent(lab.id) + '">Open Lab Page &rarr;</a>' +
+              '<a href="' + esc(lab.githubUrl) + '" target="_blank" rel="noopener" style="color: var(--muted); font-size: 0.8rem;">GitHub Source</a>' +
+            '</div>' +
+          '</article>';
+      }
+      pick();
+      if (btn) btn.addEventListener("click", pick);
     })();
   </script>
 </body>
