@@ -1,0 +1,14 @@
+# Malicious IPs (RFC 5737 documentation range)
+203.0.113.77
+198.51.100.42
+# Malicious domains
+evil.example
+badactor.test
+# Malicious URLs
+http://evil.example/payload
+# Malicious file hashes (synthetic)
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+5d41402abc4b2a76b9719d911017c592
+# Malicious user agents
+BadBot/1.0
+Mimikatz

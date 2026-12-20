@@ -4,7 +4,7 @@ window.CYBER_DATA = (function () {
   var REPO_TREE = "https://github.com/taha123618/CyberProjects/tree/main/";
 
   var LABS = [
-    // ================= SOC-LABS (17) =================
+    // ================= SOC-LABS (21) =================
     {
       id: "enterprise-soc-lab",
       name: "Enterprise Hardened SOC Lab",
@@ -452,6 +452,39 @@ window.CYBER_DATA = (function () {
         "Feed session logs into `scripts/purple-team/cowrie-to-misp.py` to auto-generate MISP & Wazuh IOCs."
       ],
       defensiveContext: "Never bound to `0.0.0.0`; internal network has no outbound Internet route."
+    },
+    {
+      id: "ioc-hunting-lab",
+      name: "IOC Hunting Lab",
+      collection: "soc",
+      featured: false,
+      category: "Threat Hunting & IOC Analysis",
+      tier: "1 GB",
+      ramGb: 1,
+      weight: "light",
+      roles: ["role-soc", "role-detect"],
+      deployment: "Docker Compose (Zero Host Ports)",
+      ports: ["No host ports (isolated CLI workstation)"],
+      repoPath: "SOC-Labs/ioc-hunting-lab",
+      cliUp: "make up LAB=ioc-hunting-lab",
+      cliDown: "make down LAB=ioc-hunting-lab CLEAN=--clean",
+      cliValidate: "bash SOC-Labs/ioc-hunting-lab/scripts/validate.sh",
+      cliExercise: "python3 SOC-Labs/ioc-hunting-lab/scripts/scan.py --log SOC-Labs/ioc-hunting-lab/samples/malicious.log",
+      summary: "Offline IOC hunter that scans log files against a threat-intel feed and reports matches.",
+      overview: "Trains analysts to triage indicators of compromise across log data using a self-contained Python scanner and a curated IOC feed. No network access required.",
+      architecture: ["IOC Feed (config/iocs.txt)", "Log Samples", "Offline Python Scanner", "Match Report"],
+      tools: ["Python 3", "Docker Compose"],
+      capabilities: [
+        "Scan logs for malicious IPs, domains, URLs, hashes, and user agents",
+        "Zero network access; fully offline",
+        "Clean vs malicious sample comparison"
+      ],
+      mitre: ["T1071"],
+      exercises: [
+        "Run the scanner against samples/malicious.log and review the matches.",
+        "Confirm samples/clean.log produces zero hits."
+      ],
+      defensiveContext: "All indicators are synthetic; no real malware or C2 endpoints."
     },
     {
       id: "memory-forensics-lab",
