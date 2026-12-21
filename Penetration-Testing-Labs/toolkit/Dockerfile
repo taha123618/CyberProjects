@@ -1,7 +1,7 @@
 # Shared, pinned offensive-security toolkit for the Penetration-Testing-Labs.
 # Built once and reused by labs that need real scanners rather than tool names in a README.
 # Every third-party binary is pinned to a version and a SHA-256 checksum.
-FROM alpine:3.24
+FROM alpine:3.25
 
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
