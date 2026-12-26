@@ -20,7 +20,7 @@ $ bash ../scripts/manage-lab.sh down reconnaissance-osint
 ## Validate the repository
 
 ```sh
-make validate     # static checks for all 36 labs
+make validate     # static checks for all 39 labs
 make grade        # 13-check offline self-grader
 make list         # list all labs
 ```
