@@ -174,7 +174,7 @@ From the repository root:
 ```sh
 make validate        # run image-pinning, port-registry, SOC, and pentest validators
 make grade           # run offline 13-check self-grading scorecard
-make list            # list all 36 labs across both collections
+make list            # list all 39 labs across both collections
 make up LAB=suricata-lab   # start any lab via unified scripts/lab.sh CLI
 make check-ports     # verify zero :latest tags and zero port collisions
 make lab-of-the-day  # print a random lab and how to start it

@@ -6,7 +6,7 @@ This guided capstone chains reconnaissance, web/API validation, NIDS/NSM detecti
 
 ```sh
 make preflight   # Confirm RAM, disk, Docker daemon, and free 127.0.0.1 ports
-make validate    # Confirm all 36 labs pass static & safety checks
+make validate    # Confirm all 39 labs pass static & safety checks
 make grade       # Confirm 13/13 offline self-grading checks pass
 ```
 

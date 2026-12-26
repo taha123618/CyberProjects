@@ -19,7 +19,7 @@ See [docs/demo.md](docs/demo.md) for a sample first lab run. See [docs/glossary.
 | Collection | Purpose | Start Here |
 |---|---|---|
 | [SOC-Labs](SOC-Labs/README.md) | SIEM, XDR, NIDS/NIPS, NSM, SOAR, Graylog, AD Telemetry, CTI, DFIR, detection engineering (20 labs) | [SOC lab index](SOC-Labs/README.md) |
-| [Penetration-Testing-Labs](Penetration-Testing-Labs/README.md) | Reconnaissance, network/pivoting, OWASP web/API, infrastructure, AD/ADCS, cloud/LocalStack, DFIR, CVSS reporting, secrets scanning, and isolated analyst workstation (17 labs + toolkit) | [Pentest lab index](Penetration-Testing-Labs/README.md) |
+| [Penetration-Testing-Labs](Penetration-Testing-Labs/README.md) | Reconnaissance, network/pivoting, OWASP web/API, infrastructure, AD/ADCS, cloud/LocalStack, DFIR, CVSS reporting, secrets scanning, and isolated analyst workstation (18 labs + toolkit) | [Pentest lab index](Penetration-Testing-Labs/README.md) |
 
 ## Validation
 
@@ -121,4 +121,4 @@ CyberProjects/
     └── scripts/                    # manage-lab.sh, validate-pentest-labs.sh
 ```
 
-`SOC-Labs/` contains 21 labs (the three-tier Wazuh progression plus 17 standalone platforms). `Penetration-Testing-Labs/` contains 18 labs (12 domain labs and 5 multi-service ranges) plus the shared toolkit and management scripts. That is 37 labs in total.
+`SOC-Labs/` contains 21 labs (the three-tier Wazuh progression plus 18 standalone platforms). `Penetration-Testing-Labs/` contains 18 labs (13 domain labs and 5 multi-service ranges) plus the shared toolkit and management scripts. That is 39 labs in total.
